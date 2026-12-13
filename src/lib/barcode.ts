@@ -1,0 +1,103 @@
+import { mapFoodGroup } from './nutrition'
+
+export interface BarcodeProduct {
+  barcode: string
+  name: string
+  brand: string
+  quantity?: number
+  unit?: string
+  imageUrl?: string
+  categoriesTags: string[]
+  nutriments: Record<string, number>
+  foodGroup: string
+}
+
+const FIELDS = [
+  'product_name_it',
+  'product_name',
+  'brands',
+  'quantity',
+  'product_quantity',
+  'product_quantity_unit',
+  'categories_tags',
+  'nutriments',
+  'image_url',
+].join(',')
+
+function normalizeQuantity(
+  rawQty: unknown,
+  rawUnit: unknown,
+  quantityText?: string,
+): { quantity?: number; unit?: string } {
+  let qty = typeof rawQty === 'number' && rawQty > 0 ? rawQty : undefined
+  let unit = typeof rawUnit === 'string' ? rawUnit.trim().toLowerCase() : ''
+
+  if ((qty === undefined || !unit) && quantityText) {
+    const m = quantityText.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|mg|ml|cl|l)\b/i)
+    if (m) {
+      qty = Number(m[1].replace(',', '.'))
+      unit = m[2].toLowerCase()
+    }
+  }
+  if (qty === undefined) return {}
+
+  if (unit === 'kg') return { quantity: qty * 1000, unit: 'g' }
+  if (unit === 'mg') return { quantity: qty / 1000, unit: 'g' }
+  if (unit === 'l' || unit === 'lt') return { quantity: qty * 1000, unit: 'ml' }
+  if (unit === 'cl') return { quantity: qty * 10, unit: 'ml' }
+  if (unit === 'g' || unit === 'ml') return { quantity: qty, unit }
+  if (unit) return { quantity: qty, unit }
+  return { quantity: qty }
+}
+
+/**
+ * Cerca un prodotto su Open Food Facts tramite codice a barre (EAN/UPC).
+ * API pubblica e gratuita, senza chiave. Ritorna null se il prodotto
+ * non esiste nel database (molti prodotti piccoli non sono presenti).
+ */
+export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | null> {
+  const code = rawCode.replace(/\D/g, '')
+  if (code.length < 8) throw new Error('Codice troppo corto: deve avere almeno 8 cifre')
+
+  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`
+  const res = await fetch(url, { headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new Error(`Open Food Facts ha risposto ${res.status}`)
+  const data = (await res.json()) as { status?: number; product?: Record<string, unknown> }
+  if (data.status !== 1 || !data.product) return null
+
+  const p = data.product
+  const name =
+    (typeof p.product_name_it === 'string' && p.product_name_it.trim()) ||
+    (typeof p.product_name === 'string' && p.product_name.trim()) ||
+    `Prodotto ${code}`
+  const brandRaw = typeof p.brands === 'string' ? p.brands : ''
+  const brand = brandRaw.split(',')[0]?.trim() ?? ''
+  const { quantity, unit } = normalizeQuantity(
+    p.product_quantity,
+    p.product_quantity_unit,
+    typeof p.quantity === 'string' ? p.quantity : undefined,
+  )
+  const categoriesTags = Array.isArray(p.categories_tags)
+    ? p.categories_tags.filter((t): t is string => typeof t === 'string')
+    : []
+  const nutrimentsRaw =
+    p.nutriments && typeof p.nutriments === 'object'
+      ? (p.nutriments as Record<string, unknown>)
+      : {}
+  const nutriments: Record<string, number> = {}
+  for (const [k, v] of Object.entries(nutrimentsRaw)) {
+    if (typeof v === 'number' && Number.isFinite(v)) nutriments[k] = v
+  }
+
+  return {
+    barcode: code,
+    name,
+    brand,
+    quantity,
+    unit,
+    imageUrl: typeof p.image_url === 'string' ? p.image_url : undefined,
+    categoriesTags,
+    nutriments,
+    foodGroup: mapFoodGroup({ categoriesTags, name }),
+  }
+}

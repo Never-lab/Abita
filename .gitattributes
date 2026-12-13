@@ -1,0 +1,6 @@
+# LF ovunque: gli script shell e i Dockerfile devono restare LF anche
+# con checkout Windows (autocrlf), altrimenti il container non parte.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

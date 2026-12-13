@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.development
+pb_data
+*.log
+.DS_Store
+scripts/smoke-test.mjs

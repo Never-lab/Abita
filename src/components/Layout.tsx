@@ -1,0 +1,164 @@
+import { NavLink, Outlet } from 'react-router-dom'
+import { Home, ShoppingCart, Package, ListChecks, LayoutGrid } from 'lucide-react'
+import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
+import { useAuth } from '../lib/AuthContext'
+import type { ShoppingItem, PantryItem, Task } from '../lib/pb'
+import { dateFromField, isExpiringSoon, isExpired, todayISO } from '../lib/utils'
+import { cn } from '../lib/cn'
+
+function countBadge(count: number, className?: string) {
+  if (count <= 0) return null
+  return (
+    <span
+      className={cn(
+        'flex min-w-5 shrink-0 items-center justify-center rounded-full bg-clay px-1.5 py-0.5 text-[10px] font-bold leading-none text-white',
+        className,
+      )}
+    >
+      {count > 9 ? '9+' : count}
+    </span>
+  )
+}
+
+export default function Layout() {
+  useRealtimeSync()
+  useOfflineFlush()
+  const { user } = useAuth()
+
+  const shopping = useCollection<ShoppingItem>('shopping_items', {
+    filter: "status = 'to_buy'",
+  })
+  const pantry = useCollection<PantryItem>('pantry_items')
+  const tasks = useCollection<Task>('tasks', { filter: 'is_active = true' })
+
+  const shoppingCount = shopping.data?.length ?? 0
+  const pantryCount =
+    pantry.data?.filter((p) => {
+      const exp = dateFromField(p.expiry_date)
+      return exp && (isExpiringSoon(exp) || isExpired(exp))
+    }).length ?? 0
+  const today = todayISO()
+  const taskCount =
+    tasks.data?.filter((t) => {
+      const due = dateFromField(t.next_due_date)
+      return due && due <= today
+    }).length ?? 0
+
+  const tabs = [
+    { to: '/', label: 'Oggi', icon: Home, badge: 0 },
+    { to: '/spesa', label: 'Spesa', icon: ShoppingCart, badge: shoppingCount },
+    { to: '/dispensa', label: 'Dispensa', icon: Package, badge: pantryCount },
+    { to: '/task', label: 'Task', icon: ListChecks, badge: taskCount },
+    { to: '/altro', label: 'Altro', icon: LayoutGrid, badge: 0 },
+  ]
+
+  return (
+    <div className="min-h-dvh bg-cream">
+      {/* ---------- Sidebar (solo desktop/tablet grandi) ---------- */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-stone-200/80 bg-paper md:flex">
+        <div className="flex items-center gap-2.5 px-5 py-5">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-leaf text-white">
+            <Home className="size-5" strokeWidth={2.2} />
+          </span>
+          <div className="leading-tight">
+            <p className="font-display text-xl font-bold tracking-tight text-ink">Abita</p>
+            <p className="text-[11px] font-medium text-stone-500">Gestione familiare</p>
+          </div>
+        </div>
+
+        <nav className="flex flex-col gap-1 px-3" aria-label="Navigazione principale">
+          {tabs.map(({ to, label, icon: Icon, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-12 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition',
+                  isActive
+                    ? 'bg-leaf-soft text-leaf-dark'
+                    : 'text-stone-500 hover:bg-stone-100 hover:text-ink',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className="size-5 shrink-0" strokeWidth={isActive ? 2.4 : 2} />
+                  <span className="flex-1">{label}</span>
+                  {countBadge(badge)}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto px-3 pb-5">
+          <div className="rounded-2xl bg-cream px-4 py-3">
+            <p className="flex items-center gap-2 text-xs font-semibold text-leaf-dark">
+              <span className="size-2 rounded-full bg-leaf" />
+              Famiglia connessa
+            </p>
+            <p className="mt-1 truncate text-xs text-stone-500">
+              {user?.name || user?.email || ''}
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* ---------- Colonna contenuto (con offset sidebar su desktop) ---------- */}
+      <div className="md:pl-64">
+        {/* Header superiore: solo mobile, su desktop c'è la sidebar */}
+        <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-cream/90 backdrop-blur md:hidden">
+          <div className="flex items-center gap-2.5 px-4 py-3">
+            <span className="flex size-9 items-center justify-center rounded-2xl bg-leaf text-white">
+              <Home className="size-5" strokeWidth={2.2} />
+            </span>
+            <div className="leading-tight">
+              <p className="font-display text-lg font-bold tracking-tight text-ink">Abita</p>
+              <p className="text-[11px] font-medium text-stone-500">Gestione familiare</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-xl px-4 pb-32 pt-4 md:max-w-6xl md:px-8 md:pb-16 md:pt-8">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* ---------- Bottom-nav (solo mobile) ---------- */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        aria-label="Navigazione principale"
+      >
+        <div className="grid w-full grid-cols-5 border-t border-stone-200/80 bg-paper/95 backdrop-blur">
+          {tabs.map(({ to, label, icon: Icon, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                cn(
+                  'relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition',
+                  isActive ? 'text-leaf-dark' : 'text-stone-400 active:text-stone-600',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className="relative">
+                    <Icon className="size-6" strokeWidth={isActive ? 2.4 : 2} />
+                    <span className="absolute -right-2 -top-1.5">
+                      {countBadge(badge)}
+                    </span>
+                  </span>
+                  {label}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  )
+}

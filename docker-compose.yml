@@ -1,0 +1,33 @@
+# Sviluppo locale (anche su un vecchio PC): stessa immagine che va su Railway.
+#   docker compose up --build
+# Poi apri http://localhost:8080
+#
+# Le credenziali qui sotto sono SOLO per l'avvio locale la prima volta.
+# Prima di un deploy pubblico impostale tu con variabili d'ambiente o un
+# file .env nella stessa cartella (vedi .env.example).
+
+name: abita
+
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-admin@abita.local}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-Admin1234!}
+      FAMILY_EMAIL_1: ${FAMILY_EMAIL_1:-famiglia@abita.local}
+      FAMILY_PASSWORD_1: ${FAMILY_PASSWORD_1:-Abita1234!}
+      FAMILY_NAME_1: ${FAMILY_NAME_1:-Famiglia}
+      FAMILY_EMAIL_2: ${FAMILY_EMAIL_2:-}
+      FAMILY_PASSWORD_2: ${FAMILY_PASSWORD_2:-}
+      FAMILY_NAME_2: ${FAMILY_NAME_2:-}
+      SEED_DEMO: ${SEED_DEMO:-1}
+    volumes:
+      - pb_data:/pb_data
+      # pb_public è già dentro l'immagine: in locale la build Docker la crea da sola.
+
+volumes:
+  pb_data:
+    name: abita_pb_data
