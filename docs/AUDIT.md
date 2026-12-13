@@ -37,7 +37,7 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 | Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
 | Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
 | Copertura alimentare + stime | ✅ | Ruoli multipli per prodotto con qualità (Nutri-Score/fibre/zuccheri); stati per gruppo con esempi; stime macro (kcal, proteine) |
-| Volantini offerte in spesa | ✅ | Upload foto/PDF del volantino, validità, selezione prodotti con prezzo offerta collegati alla lista |
+| Volantini offerte in spesa | ✅ | Upload foto/PDF del volantino (dal PDF: supermercato e validità estratti dal testo e precompilati), promemoria in Home penultimo/ultimo giorno, eliminazione automatica a fine validità (client + bootstrap), selezione prodotti con prezzo offerta collegati alla lista |
 | Task ricorrenti | ✅ | 4 tipi di frequenza, assegnatario, storico |
 | Menu settimanale | ✅ | Ingredienti → spesa; niente ricette riutilizzabili |
 | Spese + saldi | ⚠️ | Split pari tra utenti; valuta impostabile (ISO 4217); niente modifica voce |

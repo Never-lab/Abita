@@ -78,6 +78,9 @@ home:
   open: Open
   andOthers: "{count} more items…"
   suggestionsTitle: "Suggested for you"
+  flyersExpiringTitle: "Flyers expiring"
+  flyerExpiresToday: "Last day: {date}"
+  flyerExpiresTomorrow: "Expires tomorrow ({date}): grab the offers today"
   suggestionFrequent: "bought {count} times"
   suggestionVarietyLong: "not bought since {when}"
   suggestionVarietyGroup: "alternative in the {group} group"
@@ -150,6 +153,7 @@ shopping:
   offerPrice: "Offer price"
   offerPriceInvalid: "Enter a valid offer price"
   offerBadge: "Offer {price}"
+  flyerReading: "Reading the flyer…"
 
 pantry:
   inHomeNone: Nothing in the pantry

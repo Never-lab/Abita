@@ -1,9 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { pb, type KnownProduct, type PantryItem, type ShoppingItem, type Task, type TemplateItem } from './pb'
+import { pb, type Flyer, type KnownProduct, type PantryItem, type ShoppingItem, type Task, type TemplateItem } from './pb'
 import { canonicalBarcode } from './barcode'
 import { createRecord, updateRecord, deleteRecord } from './hooks'
 import { mutateOrQueue } from './queue'
-import { computeNextDue, dateFieldValue, normalizeName, todayISO } from './utils'
+import { computeNextDue, dateFieldValue, dateFromField, normalizeName, todayISO } from './utils'
 
 /** Cerca un prodotto nella memoria locale per codice a barre. */
 export async function findKnownProduct(barcode: string): Promise<KnownProduct | null> {
@@ -81,6 +81,46 @@ export async function rememberProduct(input: RememberProductInput): Promise<void
 
 export function invalidate(queryClient: QueryClient, collection: string) {
   queryClient.invalidateQueries({ queryKey: [collection] })
+}
+
+let flyerCleanupPromise: Promise<void> | null = null
+
+/**
+ * Pulizia volantini scaduti: una volta per sessione, alla prima apertura di
+ * Home/Spesa. Le voci in lista collegate restano (col prezzo offerta) ma
+ * vengono sganciate dal volantino eliminato. Se fallisce (offline), si
+ * riprova alla prossima sessione. Il bootstrap a ogni avvio del container
+ * fa la stessa pulizia lato server.
+ */
+export function cleanupExpiredFlyers(queryClient: QueryClient): Promise<void> {
+  if (!flyerCleanupPromise) {
+    flyerCleanupPromise = (async () => {
+      const today = todayISO()
+      const flyers = (await pb.collection('flyers').getFullList({
+        filter: `valid_until != "" && valid_until < "${today}"`,
+      })) as Flyer[]
+      const expired = flyers.filter((f) => {
+        const until = dateFromField(f.valid_until)
+        return until !== '' && until < today
+      })
+      for (const flyer of expired) {
+        const linked = (await pb
+          .collection('shopping_items')
+          .getFullList({ filter: `flyer = "${flyer.id}"` })) as ShoppingItem[]
+        for (const item of linked) {
+          await pb.collection('shopping_items').update(item.id, { flyer: '' })
+        }
+        await pb.collection('flyers').delete(flyer.id)
+      }
+      if (expired.length > 0) {
+        invalidate(queryClient, 'flyers')
+        invalidate(queryClient, 'shopping_items')
+      }
+    })().catch(() => {
+      flyerCleanupPromise = null
+    })
+  }
+  return flyerCleanupPromise
 }
 
 export interface ShoppingPayload {

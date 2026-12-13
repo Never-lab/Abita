@@ -141,6 +141,51 @@ async function ensureField(token, collectionName, field) {
   return true
 }
 
+/**
+ * Pulizia volantini scaduti a ogni avvio: sgancia le voci in spesa collegate
+ * (restano in lista col prezzo offerta) ed elimina i volantini con validità
+ * terminata, file incluso — niente accumuli inutili nel volume.
+ */
+async function cleanupExpiredFlyers(token) {
+  // Data odierna a Roma via formatToParts: il formato stringa di en-CA non è
+  // affidabile nel Node Alpine del container (restituisce MM/DD/YYYY).
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const part = (type) => parts.find((p) => p.type === type)?.value ?? ''
+  const today = `${part('year')}-${part('month')}-${part('day')}`
+  const flyers = await listRecords(token, 'flyers', 'perPage=200')
+  let removed = 0
+  for (const flyer of flyers) {
+    const until = (flyer.valid_until ?? '').slice(0, 10)
+    if (!until || until >= today) continue
+    const linked = await listRecords(
+      token,
+      'shopping_items',
+      `filter=${encodeURIComponent(`flyer = "${flyer.id}"`)}&perPage=200`,
+    )
+    for (const item of linked) {
+      await api(`/api/collections/shopping_items/records/${item.id}`, {
+        method: 'PATCH',
+        token,
+        body: { flyer: '' },
+      })
+    }
+    const del = await api(`/api/collections/flyers/records/${flyer.id}`, {
+      method: 'DELETE',
+      token,
+    })
+    if (del.ok) {
+      removed++
+      log(`volantino scaduto rimosso: ${flyer.supermarket} (valido fino al ${until})`)
+    }
+  }
+  if (removed > 0) log(`pulizia volantini: rimossi ${removed} volantini scaduti`)
+}
+
 /** Crea/aggiorna una chiave in app_meta (stato pubblico letto dalla UI). */
 async function upsertMeta(token, key, value) {
   const existing = await listRecords(
@@ -848,6 +893,7 @@ async function main() {
   })
   await ensureField(token, 'shopping_items', rel('flyer', flyers.id))
   await ensureField(token, 'shopping_items', num('offer_price'))
+  await cleanupExpiredFlyers(token)
 
   // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
   // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla

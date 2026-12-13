@@ -5,6 +5,7 @@ import { flushQueue, isNetworkError } from './queue'
 
 export const COLLECTIONS = [
   'shopping_items',
+  'flyers',
   'pantry_items',
   'tasks',
   'task_completions',

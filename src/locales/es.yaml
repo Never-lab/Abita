@@ -78,6 +78,9 @@ home:
   open: Abrir
   andOthers: "y {count} artículos más…"
   suggestionsTitle: "Sugerido para ti"
+  flyersExpiringTitle: "Folletos que caducan"
+  flyerExpiresToday: "Último día: {date}"
+  flyerExpiresTomorrow: "Caduca mañana ({date}): aprovecha las ofertas hoy"
   suggestionFrequent: "comprado {count} veces"
   suggestionVarietyLong: "sin comprar desde {when}"
   suggestionVarietyGroup: "alternativa en el grupo {group}"
@@ -150,6 +153,7 @@ shopping:
   offerPrice: "Precio de oferta"
   offerPriceInvalid: "Introduce un precio de oferta válido"
   offerBadge: "Oferta {price}"
+  flyerReading: "Leyendo el folleto…"
 
 pantry:
   inHomeNone: Nada en la despensa

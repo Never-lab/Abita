@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -5,6 +6,7 @@ import {
   CalendarClock,
   Check,
   ListChecks,
+  Newspaper,
   Package,
   PartyPopper,
   Plus,
@@ -14,12 +16,14 @@ import { useCollection } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
-import { addShoppingItem, completeTask, finishPantryItem } from '../lib/actions'
+import { addShoppingItem, cleanupExpiredFlyers, completeTask, finishPantryItem } from '../lib/actions'
 import { computeHabits, normalizeProductName, suggestRestock, suggestVariety } from '../lib/habits'
-import type { FrequentItem, KnownProduct, PantryItem, ShoppingItem, Task } from '../lib/pb'
+import type { Flyer, FrequentItem, KnownProduct, PantryItem, ShoppingItem, Task } from '../lib/pb'
 import {
   dateFromField,
+  daysUntil,
   expiryLabel,
+  formatDateIT,
   formatQuantity,
   greeting,
   initials,
@@ -53,6 +57,13 @@ export default function Oggi() {
     expand: 'category',
   })
   const knownQuery = useCollection<KnownProduct>('known_products')
+  const flyersQuery = useCollection<Flyer>('flyers')
+
+  // Volantini scaduti: eliminati alla prima apertura (stessa pulizia lato
+  // bootstrap a ogni avvio del container).
+  useEffect(() => {
+    void cleanupExpiredFlyers(queryClient)
+  }, [queryClient])
 
   const dueTasks = (tasksQuery.data ?? []).filter((task) => {
     const due = dateFromField(task.next_due_date)
@@ -67,6 +78,16 @@ export default function Oggi() {
       (a, b) =>
         dateFromField(a.expiry_date).localeCompare(dateFromField(b.expiry_date)),
     )
+  // Promemoria volantini: solo penultimo giorno (domani) e ultimo giorno
+  // (oggi) di validità — prima sono in spesa, dopo vengono eliminati.
+  const expiringFlyers = (flyersQuery.data ?? [])
+    .map((f) => ({ flyer: f, until: dateFromField(f.valid_until) }))
+    .filter(({ until }) => {
+      if (!until) return false
+      const days = daysUntil(until)
+      return days === 0 || days === 1
+    })
+    .sort((a, b) => a.until.localeCompare(b.until))
   const toBuy = (shoppingQuery.data ?? [])
     .filter((s) => s.status === 'to_buy')
     .sort((a, b) => (a.created ?? a.id).localeCompare(b.created ?? b.id))
@@ -328,6 +349,49 @@ export default function Oggi() {
               </ul>
             )}
           </section>
+
+          {expiringFlyers.length > 0 && (
+            <section className="lg:col-span-2">
+              <SectionTitle
+                action={
+                  <Link to="/spesa" className="flex items-center gap-1 text-sm font-semibold text-leaf">
+                    {t('shopping.flyersTitle')} <ArrowRight className="size-4" />
+                  </Link>
+                }
+              >
+                {t('home.flyersExpiringTitle')}
+              </SectionTitle>
+              <ul className="flex flex-col gap-2.5">
+                {expiringFlyers.map(({ flyer, until }) => {
+                  const lastDay = daysUntil(until) === 0
+                  return (
+                    <li key={flyer.id} className="card flex items-center gap-3">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                        <Newspaper className="size-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-ink">{flyer.supermarket}</p>
+                        <p
+                          className={
+                            lastDay
+                              ? 'text-sm font-semibold text-red-600'
+                              : 'text-sm font-medium text-honey'
+                          }
+                        >
+                          {lastDay
+                            ? t('home.flyerExpiresToday', { date: formatDateIT(until) })
+                            : t('home.flyerExpiresTomorrow', { date: formatDateIT(until) })}
+                        </p>
+                      </div>
+                      <Link to="/spesa" className="btn-ghost shrink-0 !px-3.5 text-sm">
+                        {t('shopping.flyersTitle')}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
           {suggestions.length > 0 && (
             <section className="lg:col-span-2">

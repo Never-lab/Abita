@@ -78,6 +78,9 @@ home:
   open: Apri
   andOthers: "e altre {count} voci…"
   suggestionsTitle: "Consigliati per te"
+  flyersExpiringTitle: "Volantini in scadenza"
+  flyerExpiresToday: "Ultimo giorno: {date}"
+  flyerExpiresTomorrow: "Scade domani ({date}): approfittane oggi"
   suggestionFrequent: "comprato {count} volte"
   suggestionVarietyLong: "non compri da {when}"
   suggestionVarietyGroup: "alternativa nel gruppo {group}"
@@ -150,6 +153,7 @@ shopping:
   offerPrice: "Prezzo offerta"
   offerPriceInvalid: "Inserisci un prezzo offerta valido"
   offerBadge: "Offerta {price}"
+  flyerReading: "Lettura del volantino in corso…"
 
 pantry:
   inHomeNone: Niente in dispensa

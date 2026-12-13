@@ -28,6 +28,9 @@ jobs:
       - name: Check nutrition classification
         run: npm run check-nutrition
 
+      - name: Check flyer info extraction
+        run: npm run check-flyers
+
       - name: Lint
         run: npm run lint
 

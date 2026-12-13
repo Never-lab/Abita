@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Bookmark,
@@ -29,6 +29,7 @@ import { useToast } from '../components/Toast'
 import {
   addShoppingItem,
   applyTemplate,
+  cleanupExpiredFlyers,
   invalidate,
   moveShoppingToPantry,
   setShoppingStatus,
@@ -91,6 +92,7 @@ export default function Spesa() {
   const [flyerUntil, setFlyerUntil] = useState('')
   const [flyerFile, setFlyerFile] = useState<File | null>(null)
   const [flyerBusy, setFlyerBusy] = useState(false)
+  const [flyerReading, setFlyerReading] = useState(false)
   const flyerInputRef = useRef<HTMLInputElement>(null)
   const [openFlyerId, setOpenFlyerId] = useState<string | null>(null)
   const [ofName, setOfName] = useState('')
@@ -103,6 +105,11 @@ export default function Spesa() {
     expand: 'category,added_by,flyer',
   })
   const flyersQuery = useCollection<Flyer>('flyers')
+
+  // Pulizia dei volantini scaduti alla prima apertura della spesa.
+  useEffect(() => {
+    void cleanupExpiredFlyers(queryClient)
+  }, [queryClient])
   const frequentQuery = useCollection<FrequentItem>('frequent_items', {
     sort: '-is_favorite,-last_used_at',
     expand: 'category',
@@ -444,6 +451,31 @@ export default function Spesa() {
       toast(t('shopping.flyerSaveFailed'), 'offline')
     } finally {
       setFlyerBusy(false)
+    }
+  }
+
+  // PDF dei volantini scaricati dal sito del supermercato: il testo nascosto
+  // contiene spesso supermercato e validità — li leggiamo e precompiliamo il
+  // modulo (l'utente conferma prima di salvare). Foto a piena pagina e PDF
+  // scansionati non hanno testo: restano compilazione manuale.
+  const onFlyerFileChange = async (file: File | null) => {
+    setFlyerFile(file)
+    if (!file) return
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+    if (!isPdf) return
+    setFlyerReading(true)
+    try {
+      const { extractFlyerInfoFromPdf } = await import('../lib/pdfFlyer')
+      const { info } = await extractFlyerInfoFromPdf(file)
+      if (info.supermarket) {
+        setFlyerMarket((prev) => (prev.trim() ? prev : info.supermarket ?? ''))
+      }
+      if (info.validFrom) setFlyerFrom((prev) => prev || info.validFrom || '')
+      if (info.validUntil) setFlyerUntil((prev) => prev || info.validUntil || '')
+    } catch {
+      /* PDF illeggibile: i campi si compilano a mano */
+    } finally {
+      setFlyerReading(false)
     }
   }
 
@@ -857,15 +889,24 @@ export default function Spesa() {
                 ref={flyerInputRef}
                 type="file"
                 accept="image/*,application/pdf"
-                onChange={(e) => setFlyerFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => void onFlyerFileChange(e.target.files?.[0] ?? null)}
                 className="field"
               />
               <p className="mt-1.5 text-xs text-stone-400">{t('shopping.flyerFileHint')}</p>
+              {flyerReading && (
+                <p className="mt-1 text-sm font-medium text-leaf-dark">
+                  {t('shopping.flyerReading')}
+                </p>
+              )}
               {flyerFile && (
                 <p className="mt-1 truncate text-sm font-medium text-ink">{flyerFile.name}</p>
               )}
             </div>
-            <button type="submit" disabled={flyerBusy} className="btn-primary w-full md:col-span-2">
+            <button
+              type="submit"
+              disabled={flyerBusy || flyerReading}
+              className="btn-primary w-full md:col-span-2"
+            >
               <Newspaper className="size-5" />
               {t('shopping.flyerUpload')}
             </button>

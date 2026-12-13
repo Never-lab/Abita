@@ -36,7 +36,13 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
         // Lo scanner ZXing è grande e serve di rado: fuori dal precache,
         // in cache runtime al primo uso (niente ~480 kB al primo avvio).
-        globIgnores: ['**/BarcodeScanner-*.js'],
+        // Stesso discorso per pdfjs-dist (lettura PDF dei volantini).
+        globIgnores: [
+          '**/BarcodeScanner-*.js',
+          '**/pdfFlyer-*.js',
+          '**/pdf-*.js',
+          '**/pdf.worker*.mjs',
+        ],
         runtimeCaching: [
           {
             urlPattern: /BarcodeScanner-.*\.js$/,
@@ -44,6 +50,14 @@ export default defineConfig({
             options: {
               cacheName: 'scanner-chunk',
               expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+          {
+            urlPattern: /(pdfFlyer|pdf)-[A-Za-z0-9_-]+\.js$|pdf\.worker.*\.mjs$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'flyer-pdf',
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],
