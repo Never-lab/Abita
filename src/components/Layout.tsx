@@ -11,9 +11,11 @@ import {
   NotebookTabs,
   Users,
   CalendarDays,
+  BookOpenText,
 } from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
 import VoiceAssistant from './VoiceAssistant'
+import OnboardingTutorial from './OnboardingTutorial'
 import { NotificationBell, NotificationBanners, NotificationPanel } from './Notifications'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
@@ -83,6 +85,7 @@ export default function Layout() {
     { to: '/menu', label: t('nav.menu'), icon: UtensilsCrossed, badge: 0 },
     { to: '/expenses', label: t('nav.expenses'), icon: Wallet, badge: 0 },
     { to: '/calendario', label: t('nav.calendar'), icon: CalendarDays, badge: 0 },
+    { to: '/guida', label: t('nav.guide'), icon: BookOpenText, badge: 0 },
     { to: '/contacts', label: t('nav.contacts'), icon: NotebookTabs, badge: docsExpiringCount },
     { to: '/members', label: t('nav.members'), icon: Users, badge: 0 },
     tabs[4],
@@ -168,6 +171,7 @@ export default function Layout() {
       </div>
 
       <VoiceAssistant />
+      <OnboardingTutorial />
       <NotificationBanners onOpenPanel={() => setNotifOpen(true)} />
       <NotificationPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
 

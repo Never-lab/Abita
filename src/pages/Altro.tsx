@@ -222,6 +222,12 @@ export default function Altro() {
       text: t('more.phase2CalendarText'),
     },
     {
+      icon: BookOpenText,
+      route: '/guida',
+      title: t('more.phase2GuideTitle'),
+      text: t('more.phase2GuideText'),
+    },
+    {
       icon: Wallet,
       route: '/expenses',
       title: t('more.phase2ExpensesTitle'),
@@ -357,6 +363,20 @@ export default function Altro() {
           </button>
         </div>
         <p className="mt-2 text-xs text-stone-400">{t('settings.familySizeHint')}</p>
+      </section>
+
+      <section className="flex flex-wrap gap-2">
+        <Link to="/guida" className="btn-ghost !min-h-11 !px-4 text-sm">
+          <BookOpenText className="size-4" />
+          {t('settings.guideButton')}
+        </Link>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('abita-show-tutorial'))}
+          className="btn-ghost !min-h-11 !px-4 text-sm"
+        >
+          {t('settings.tutorialButton')}
+        </button>
       </section>
 
       <section>

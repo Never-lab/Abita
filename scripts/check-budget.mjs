@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
-const PRECACHE_MAX_KIB = 1200
+const PRECACHE_MAX_KIB = 1300
 const INDEX_MAX_KIB = 650
 
 let failed = false

@@ -15,6 +15,7 @@ nav:
   contacts: Contatti
   members: Famiglia
   calendar: Calendario
+  guide: Guida
 
 common:
   add: Aggiungi
@@ -41,6 +42,8 @@ settings:
   themeLight: Chiaro
   themeDark: Scuro
   themeHint: "«Automatico» segue la preferenza del dispositivo; la scelta resta salvata su questo dispositivo."
+  tutorialButton: "Rivedi il tutorial iniziale"
+  guideButton: "Apri la guida completa"
   familySize: "Dimensione della famiglia"
   familySizeHint: "Quante persone mangiano di solito a casa: serve alle stime nutrizionali per persona nella copertura dispensa."
   familySizeInvalid: "Inserisci un numero tra 1 e 20"
@@ -307,6 +310,8 @@ more:
   phase2MealsText: "Pranzo e cena della settimana, con gli ingredienti mancanti che finiscono in spesa."
   phase2CalendarTitle: Calendario
   phase2CalendarText: "Bollette, scadenze e promemoria della famiglia in un unico posto."
+  phase2GuideTitle: Guida
+  phase2GuideText: "Tutorial iniziale e risposte a domande e dubbi su ogni modulo."
   phase2ExpensesTitle: Spese comuni
   phase2ExpensesText: "Registro di chi ha pagato cosa, con totali del mese e saldi tra adulti."
   phase2DocsTitle: Contatti e documenti
@@ -570,6 +575,171 @@ notifications:
     template_items: "tra i modelli spesa"
     known_products: "tra i prodotti noti"
     users: "tra gli utenti"
+
+onboarding:
+  skip: Salta
+  back: Indietro
+  next: Avanti
+  finish: Inizia
+  openGuide: "Apri la guida completa"
+  step1Title: "Benvenuto in Abita"
+  step1Text: "Abita è la casa condivisa della tua famiglia: spesa, dispensa, task, menu, spese e scadenze in un unico posto, sincronizzati in tempo reale tra tutti i dispositivi. Questo breve giro ti mostra dove si trova tutto."
+  step2Title: "La lista della spesa"
+  step2Text: "Da Spesa aggiungi prodotti a voce o con un tap: la lista è condivisa in tempo reale, funziona anche offline e si spunta dal negozio. Qui trovi anche i volantini delle offerte e i prodotti abituali."
+  step3Title: "Dispensa e scadenze"
+  step3Text: "In Dispensa scansiona i codici a barre dei prodotti: nome, quantità e valori nutrizionali si compilano da soli. La copertura ti dice cosa manca per una dieta varia, e gli avvisi ti ricordano le scadenze."
+  step4Title: "Task e menu settimanale"
+  step4Text: "I Task sono le cose da fare di casa, ricorrenti o una tantum, assegnabili a un membro. Nel Menu pianifichi pranzi e cene della settimana e mandi gli ingredienti mancanti direttamente in spesa."
+  step5Title: "Spese, bollette e calendario"
+  step5Text: "In Spese registri chi ha pagato cosa (con valuta propria per voce e totali convertiti). Le bollette con scadenza finiscono nel Calendario, insieme a scadenze, documenti, menu e promemoria."
+  step6Title: "Assistente vocale"
+  step6Text: "Tocca il microfono in basso a destra e parla: «aggiungi alla lista della spesa latte e uova», «quali task ho oggi?», «nuova bolletta luce 62 euro». Funziona anche scrivendo, se il microfono non è disponibile."
+  step7Title: "Notifiche in tempo reale"
+  step7Text: "Quando qualcuno della famiglia aggiunge o rimuove qualcosa, gli altri lo vedono subito: banner in alto sul telefono, in basso a sinistra da computer. La campanella raccoglie le ultime notifiche, con il tag Voce per le azioni fatte a voce."
+  step8Title: "Impostazioni e backup"
+  step8Text: "In Altro trovi lingua, valuta, tema chiaro/scuro, dimensione della famiglia, categorie e l'esportazione di backup in JSON. La guida completa spiega ogni modulo e risolve i dubbi più comuni."
+
+guide:
+  title: Guida
+  subtitle: "Tutto quello che Abita sa fare, spiegato modulo per modulo. Cerca una parola per filtrare."
+  searchPlaceholder: "Cerca nella guida…"
+  noResults: "Nessun argomento trovato per questa ricerca."
+  gettingStartedTitle: "Primi passi: accesso e dispositivi"
+  gettingStartedBody: >-
+    Al primo avvio scegli la lingua, poi accedi con l'account familiare creato
+    dall'amministratore (o dal setup guidato se è la tua prima installazione).
+    Su ogni telefono o computer puoi installare Abita come app (PWA): dal menu
+    del browser scegli «Installa app» o «Aggiungi alla Home» e ti ritrovi
+    l'icona come WhatsApp. I dati viaggiano su PocketBase e si sincronizzano
+    in tempo reale tra dispositivi; la lista della spesa funziona anche
+    offline e si sincronizza al ritorno della rete.
+  shoppingTitle: "Lista della spesa e prodotti abituali"
+  shoppingBody: >-
+    Da Spesa aggiungi voci a mano, dai chip dei prodotti abituali o dai
+    suggerimenti dalle abitudini. Il segnalibro sui prodotti comprati li salva
+    tra gli abituali. Spunta con il cerchio per segnare «comprato» (torni
+    indietro con un altro tap), usa i modelli di spesa tipo per riempire la
+    lista in un tap, e il cestino per rimuovere. La matita modifica nome,
+    quantità e reparto. Offline, aggiunte e modifiche restano in coda e
+    partono appena torna la rete.
+  flyersTitle: "Volantini delle offerte"
+  flyersBody: >-
+    Nella sezione Volantini di Spesa carichi la foto o il PDF del volantino di
+    un supermercato, con inizio e fine validità. Dai PDF con testo (quelli
+    scaricati dal sito) supermercato e date vengono letti e precompilati; dalle
+    foto li ricava l'OCR nel browser, più lentamente. Poi apri il volantino e
+    aggiungi le offerte che ti interessano con il loro prezzo: in lista
+    compaiono con badge «Offerta». La Home ricorda il volantino al penultimo e
+    ultimo giorno; a fine validità viene eliminato automaticamente (file
+    incluso) per non accumulare dati inutili.
+  pantryTitle: "Dispensa, scansione e copertura alimentare"
+  pantryBody: >-
+    Scansiona i codici EAN con la fotocamera o digita il codice: nome, marca,
+    quantità e valori nutrizionali arrivano da Open Food Facts (con fallback
+    Open Products Facts per i prodotti non alimentari) e vengono memorizzati
+    sul tuo server per le prossime volte, anche offline. Attenzione: l'EAN
+    normale non contiene la scadenza — va scritta a mano dal campo sulla
+    confezione; se invece il prodotto ha un codice 2D GS1/DataMatrix con data,
+    la scadenza si compila da sola. La copertura assegna a ogni prodotto più
+    ruoli (un prodotto può essere cereale e dolce insieme) e valuta la qualità
+    da Nutri-Score, fibre e zuccheri. Con «Finito» il prodotto va in spesa.
+  tasksTitle: "Task e attività ricorrenti"
+  tasksBody: >-
+    I task sono le faccende di casa: una tantum o ricorrenti (ogni N giorni,
+    settimanali in un giorno scelto, mensili), assegnabili a un membro o a
+    tutta la famiglia. «Fatto» chiude l'occorrenza e calcola la prossima
+    scadenza dalla data di completamento. La Home mostra task dovuti e
+    contiene anche i suggerimenti di riacquisto dalle abitudini.
+  menuTitle: "Menu settimanale"
+  menuBody: >-
+    Tocca uno slot pranzo/cena per aggiungere un piatto con ingredienti
+    (autocomplete dai prodotti abituali e dai pasti storici). «Aggiungi alla
+    spesa» manda gli ingredienti mancanti in lista. «Copia settimana scorsa»
+    ripropone il menu precedente senza duplicati, la matita modifica, e
+    l'icona copia ripete il piatto al giorno dopo.
+  expensesTitle: "Spese, bollette e saldi"
+  expensesBody: >-
+    Registra chi ha pagato cosa, in quale valuta (ogni voce ha la sua: i
+    totali e i saldi si convertono nella valuta del dispositivo con i cambi
+    del giorno; senza rete restano gli importi originali). Se è una bolletta
+    da pagare, imposta la «Scadenza pagamento» e lascia vuota la data di
+    pagamento: compare nella sezione «Da pagare», con avviso se è scaduta, e
+    nel calendario. Puoi collegare lo scontrino (documento) alla voce e
+    aprirlo con la graffetta.
+  calendarTitle: "Calendario, promemoria ed export"
+  calendarBody: >-
+    Il Calendario unisce in un mese ciò che sta per accadere: task (con le
+    ricorrenze espanse), scadenze dispensa e documenti, bollette in scadenza o
+    pagate, fine volantini, piatti pianificati e i tuoi promemoria (bottone
+    «Nuovo promemoria»). Sotto trovi le prossime scadenze. «Esporta .ics»
+    scarica i prossimi 180 giorni per importarli dove vuoi; la sezione
+    abbonamento genera invece un indirizzo feed da sottoscrivere una sola
+    volta in Google/Apple Calendar, che poi si aggiorna da solo.
+  voiceTitle: "Assistente vocale e comandi rapidi"
+  voiceBody: >-
+    Il pulsante microfono in basso a destra apre l'assistente: parli (Chrome
+    ne è il browser migliore; su altri browser o senza permesso microfono usa
+    la casella di testo, stessa sintassi). Esempi: «aggiungi alla lista della
+    spesa latte e uova», «aggiungi 2 litri di latte», «mi manca il latte»,
+    «aggiungi alla dispensa pasta», «crea task domani chiamare l'idraulico»,
+    «aggiungi un evento domani alle 10…», «nuova bolletta luce 62 euro da
+    pagare entro venerdì», «ho speso cinquanta euro per la benzina», «quali
+    task ho oggi?», «cosa ho in programma oggi?», «quanto ho speso questo
+    mese?», «cosa scade?», «vai al calendario». Le azioni di scrittura
+    mostrano un'anteprima e partono solo al tap su Esegui; le domande
+    rispondono subito nel foglio.
+  notificationsTitle: "Notifiche in-app"
+  notificationsBody: >-
+    Quando un familiare aggiunge, modifica o rimuove qualcosa, gli altri
+    dispositivi ricevono un banner: in alto su telefono, in basso a sinistra
+    da browser desktop (posizione modificabile dal pannello). La campanella
+    in alto raccoglie le ultime 15 notifiche con badge dei non letti; le
+    azioni fatte a voce hanno il tag «Voce». Le notifiche vivono 30 giorni.
+    Nota: non sono push di sistema a app chiusa (per quelli serve un servizio
+    sender dedicato, non incluso).
+  documentsTitle: "Documenti e contatti"
+  documentsBody: >-
+    Contatti contiene rubrica (chiamata/mailto) e documenti allegati: garanzie,
+    ricevute, contratti, con data di scadenza facoltativa. «Apri» mostra
+    l'anteprima in-app (foto o PDF incorporato) con uscita verso il file
+    originale. I documenti in scadenza entro 30 giorni compaiono anche in
+    Home e nel calendario. Le foto restano sul server finché le elimini tu.
+  membersTitle: "Membri e ruoli"
+  membersBody: >-
+    Solo un admin attivo crea o modifica account (Famiglia in sidebar/Altro).
+    Ruoli: amministratore (gestisce membri), membro (usa tutto), limitato
+    (sola lettura e spunte spesa/task: non crea né elimina contenuti, è
+    bloccato dal server, non solo dall'interfaccia). Disattivare un account
+    gli impedisce login e API senza cancellarne lo storico; l'ultimo admin
+    attivo è protetto e non può auto-disattivarsi.
+  settingsTitle: "Impostazioni: lingua, valuta, tema, famiglia"
+  settingsBody: >-
+    In Altro: lingua dell'interfaccia (italiano/inglese/spagnolo, per
+    dispositivo), valuta di visualizzazione con elenco ISO 4217 completo,
+    tema chiaro/scuro o automatico da sistema, e dimensione della famiglia
+    (numero di persone a tavola: alimenta le stime per persona nella
+    copertura dispensa). Categorie e reparti si gestiscono qui o in Spesa per
+    gli abituali.
+  backupTitle: "Backup: export e import JSON"
+  backupBody: >-
+    «Esporta dati (JSON)» scarica tutti i record (spesa, dispensa, task, menu,
+    spese, documenti come metadati, volantini con il testo estratto, note) in
+    un unico file da tenere al sicuro. Le foto dei documenti e dei volantini
+    NON sono nel JSON: per quelle serve il backup del volume PocketBase (pannello
+    admin). «Importa da file JSON» ricrea o aggiorna i record per id dopo una
+    conferma esplicita, con conteggio creati/aggiornati/non riusciti; gli
+    account non vengono mai esportati né importati.
+  troubleshootingTitle: "Problemi frequenti"
+  troubleshootingBody: >-
+    Microfono che non parte: controlla il permesso del browser (icona lucchetto
+    nella barra indirizzi) oppure usa la casella di testo dell'assistente.
+    Volantino sparito: se la validità è finita viene eliminato di proposito.
+    Scadenza prodotto mancante dopo la scansione: l'EAN non la contiene, va
+    inserita a mano (i codici 2D GS1 invece la portano). Ricerca per nome senza
+    risultati: Open Food Facts limita i browser senza identificazione, la
+    memoria locale resta disponibile. App «vecchia» dopo un aggiornamento:
+    chiudi e riapri la PWA (gli aggiornamenti si applicano da soli), oppure
+    ricarica la pagina tenendo premuto Maiusc.
 
 contacts:
   subtitle: "Numeri utili e documenti importanti, sempre a portata di mano"

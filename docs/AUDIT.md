@@ -58,6 +58,7 @@ ricerca per nome sono usciti da questa lista: sono fatti (vedi sotto).
 | Categorie e reparti | ✅ | Codici stabili EN nel DB, etichette localizzate, CRUD con guard in-uso |
 | Contatti | ✅ | Tipi, chiamata/mailto, modifica |
 | Documenti (foto/PDF) | ✅ | Expiry alert nelle card e badge sidebar |
+| Guida e tutorial iniziale | ✅ | Tour guidato al primo accesso (riproponibile in Altro) + pagina Guida cercabile con sezioni per modulo e risoluzione problemi |
 | Calendario interno | ✅ | Mese con eventi da task ricorrenti (espansi), scadenze dispensa/documenti, bollette (`due_date` in Spese), fine volantini, menu e note/promemoria (`calendar_notes`); agenda del giorno, prossime scadenze, export .ics dei prossimi 180 giorni |
 | i18n IT/EN/ES + setup guidato | ✅ | YAML a build-time, scelta al primo avvio |
 | Assistente vocale / comandi rapidi | ✅ | Pulsante microfono globale (Web Speech API) + casella comandi testuale: aggiunte a spesa/dispensa (anche più voci in una frase, quantità/unità, sinonimi «compra/prendi/mi manca»), task con data («domani», «tra 3 giorni», giorni della settimana, date esplicite), **eventi/promemoria a calendario con ora**, spesa/bolletta con importo anche a parole («ho speso cinquanta euro per…», «nuova bolletta… entro venerdì»), interrogazioni (task di oggi, agenda del giorno, totale del mese, task aperti, contenuto lista, prossime scadenze) e navigazione; parser locale senza LLM/server (`src/lib/voiceCommands.ts`, test in CI), anteprima prima dell'esecuzione |

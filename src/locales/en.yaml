@@ -15,6 +15,7 @@ nav:
   contacts: Contacts
   members: Family
   calendar: Calendar
+  guide: Guide
 
 common:
   add: Add
@@ -41,6 +42,8 @@ settings:
   themeLight: Light
   themeDark: Dark
   themeHint: "\"Automatic\" follows the device preference; the choice is saved on this device."
+  tutorialButton: "Replay the initial tutorial"
+  guideButton: "Open the full guide"
   familySize: "Family size"
   familySizeHint: "How many people usually eat at home: used for the per-person nutrition estimates in pantry coverage."
   familySizeInvalid: "Enter a number between 1 and 20"
@@ -307,6 +310,8 @@ more:
   phase2MealsText: "Lunch and dinner for the week, with missing ingredients going straight to the shopping list."
   phase2CalendarTitle: Calendar
   phase2CalendarText: "Family bills, deadlines and reminders in one place."
+  phase2GuideTitle: Guide
+  phase2GuideText: "Initial tutorial and answers to questions and doubts about every module."
   phase2ExpensesTitle: Shared expenses
   phase2ExpensesText: "A ledger of who paid for what, with monthly totals and balances between adults."
   phase2DocsTitle: Contacts & documents
@@ -570,6 +575,162 @@ notifications:
     template_items: "to shopping templates"
     known_products: "to known products"
     users: "to users"
+
+onboarding:
+  skip: Skip
+  back: Back
+  next: Next
+  finish: Start
+  openGuide: "Open the full guide"
+  step1Title: "Welcome to Abita"
+  step1Text: "Abita is your family's shared home: shopping, pantry, tasks, menu, expenses and deadlines in one place, synced in real time across every device. This short tour shows where everything lives."
+  step2Title: "The shopping list"
+  step2Text: "In Shopping, add items by voice or with a tap: the list is shared in real time, works offline too, and gets ticked off at the store. You'll also find offer flyers and your staples here."
+  step3Title: "Pantry and expiries"
+  step3Text: "In Pantry, scan product barcodes: name, quantity and nutrition facts fill themselves in. Coverage tells you what's missing for a varied diet, and alerts remind you about expiry dates."
+  step4Title: "Tasks and weekly menu"
+  step4Text: "Tasks are household to-dos, recurring or one-off, assignable to a member. In Menu you plan the week's lunches and dinners and send missing ingredients straight to the shopping list."
+  step5Title: "Expenses, bills and calendar"
+  step5Text: "In Expenses you record who paid for what (each entry keeps its own currency, totals are converted). Bills with a due date land in the Calendar, together with deadlines, documents, meals and reminders."
+  step6Title: "Voice assistant"
+  step6Text: "Tap the microphone at the bottom right and speak: \"add milk and eggs to the shopping list\", \"what tasks do I have today?\". It also works by typing when the microphone isn't available."
+  step7Title: "Real-time notifications"
+  step7Text: "When someone in the family adds or removes something, everyone else sees it right away: banner at the top on phones, bottom-left on desktop. The bell collects the latest notifications, with a Voice tag for voice actions."
+  step8Title: "Settings and backup"
+  step8Text: "In More you'll find language, currency, light/dark theme, family size, categories and the JSON backup export. The full guide explains every module and answers common questions."
+
+guide:
+  title: Guide
+  subtitle: "Everything Abita can do, explained module by module. Search a word to filter."
+  searchPlaceholder: "Search the guide…"
+  noResults: "No topic found for this search."
+  gettingStartedTitle: "Getting started: access and devices"
+  gettingStartedBody: >-
+    On first launch you pick a language, then sign in with the family account
+    created by an admin (or through the guided setup on a brand-new
+    installation). On every phone or computer you can install Abita as an app
+    (PWA): from the browser menu choose "Install app" or "Add to Home Screen"
+    and you'll get an icon like any other app. Data lives on PocketBase and
+    syncs in real time between devices; the shopping list also works offline
+    and syncs when the connection returns.
+  shoppingTitle: "Shopping list and staples"
+  shoppingBody: >-
+    In Shopping, add items by hand, from staple chips, or from habit
+    suggestions. The bookmark on bought items saves them as staples. Tick the
+    circle to mark "bought" (tap again to put it back), use shopping templates
+    to fill the list in one tap, and the bin to remove. The pencil edits name,
+    quantity and aisle. Offline, additions and edits queue up and are sent
+    when the network returns.
+  flyersTitle: "Offer flyers"
+  flyersBody: >-
+    In the Flyers section of Shopping, upload a supermarket flyer's photo or
+    PDF with its validity window. From text PDFs, the supermarket and dates
+    are read and prefilled; from photos the browser OCR extracts them (slowly,
+    and imperfectly on skewed or blurry shots). Then open the flyer and add
+    the offers you want with their price: they appear on the list with an
+    "Offer" badge. Home reminds you on the second-to-last and last day; at
+    expiry the flyer is deleted automatically (file included) so storage
+    doesn't pile up.
+  pantryTitle: "Pantry, scanning and food coverage"
+  pantryBody: >-
+    Scan EAN barcodes with the camera or type the code: name, brand, quantity
+    and nutrition facts come from Open Food Facts (with Open Products Facts
+    fallback for non-food) and are remembered on your server for next time,
+    even offline. Note: a plain EAN doesn't contain the expiry date — type it
+    from the pack; GS1/DataMatrix 2D codes instead carry it automatically.
+    Coverage assigns multiple roles per product (one item can be cereal and
+    sweet at once) and rates quality from Nutri-Score, fiber and sugars.
+    "Finished" sends the item to the shopping list.
+  tasksTitle: "Tasks and recurring activities"
+  tasksBody: >-
+    Tasks are household chores: one-off or recurring (every N days, weekly on
+    a chosen day, monthly), assignable to a member or the whole family.
+    "Done" closes the occurrence and computes the next one from the completion
+    date. Home shows due tasks and also restock suggestions from habits.
+  menuTitle: "Weekly menu"
+  menuBody: >-
+    Tap a lunch/dinner slot to add a dish with ingredients (autocomplete from
+    staples and dish history). "Add missing" sends missing ingredients to the
+    shopping list. "Copy last week" repeats last week's menu without
+    duplicates, the pencil edits, and the copy icon repeats a dish tomorrow.
+  expensesTitle: "Expenses, bills and balances"
+  expensesBody: >-
+    Record who paid for what, in which currency (every entry keeps its own:
+    totals and balances convert into your device currency at the day's rates;
+    offline, original amounts are shown). For a bill to pay, set the "Payment
+    due date" and leave the payment date empty: it appears under "To pay",
+    with an overdue warning, and in the calendar. You can attach a receipt
+    document to an entry and open it with the paperclip button.
+  calendarTitle: "Calendar, reminders and export"
+  calendarBody: >-
+    The Calendar brings together what is coming up in one month: tasks (with
+    recurrences expanded), pantry and document expiries, bills due or paid,
+    flyer ends, planned meals and your reminders ("New reminder" button).
+    Below you'll find the nearest deadlines. "Export .ics" downloads the next
+    180 days to import anywhere; the subscription section instead gives you a
+    feed address to add once to Google/Apple Calendar, which then updates by
+    itself.
+  voiceTitle: "Voice assistant and quick commands"
+  voiceBody: >-
+    The microphone button at the bottom right opens the assistant: speak
+    (Chrome is the best-supported browser; elsewhere, or without microphone
+    permission, use the text box with the same syntax). Examples: "add milk
+    and eggs to the shopping list", "add 2 liters of milk", "I'm missing
+    milk", "add pasta to the pantry", "create a task tomorrow call the
+    plumber", "add an event tomorrow at 10…", "new electricity bill 62 euros
+    due Friday", "I spent fifty euros on fuel", "what tasks do I have today?",
+    "what's on my agenda today?", "how much did I spend this month?", "what's
+    expiring?", "go to the calendar". Write actions show a preview and only
+    run after you tap Run; questions answer instantly in the sheet.
+  notificationsTitle: "In-app notifications"
+  notificationsBody: >-
+    When a family member adds, edits or removes something, other devices get
+    a banner: at the top on phones, bottom-left in desktop browsers (position
+    is changeable in the panel). The bell at the top collects the latest 15
+    notifications with an unread badge; voice actions carry the "Voice" tag.
+    Notifications live for 30 days. Note: these are not system push
+    notifications when the app is closed (that needs a dedicated sender
+    service, not included).
+  documentsTitle: "Documents and contacts"
+  documentsBody: >-
+    Contacts holds your address book (call/mailto) and attached documents:
+    warranties, receipts, contracts, with an optional expiry date. "Open"
+    shows an in-app preview (photo or embedded PDF) with a way out to the
+    original file. Documents expiring within 30 days also appear on Home and
+    in the calendar. Photos stay on the server until you delete them.
+  membersTitle: "Members and roles"
+  membersBody: >-
+    Only an active admin can create or edit accounts (Family in the sidebar /
+    More). Roles: administrator (manages members), member (full use), limited
+    (read-only plus tick-offs: cannot add or remove content, enforced by the
+    server, not just the UI). Deactivating an account blocks sign-in and API
+    access without deleting its history; the last active admin is protected
+    and cannot deactivate themselves.
+  settingsTitle: "Settings: language, currency, theme, family"
+  settingsBody: >-
+    In More: interface language (Italian/English/Spanish, per device), display
+    currency with the full ISO 4217 list, light/dark or automatic system
+    theme, and family size (how many people usually eat at home: it feeds the
+    per-person nutrition estimates in pantry coverage). Categories and aisles
+    are managed here and staples in Shopping.
+  backupTitle: "Backup: JSON export and import"
+  backupBody: >-
+    "Export data (JSON)" downloads every record (shopping, pantry, tasks,
+    menu, expenses, documents as metadata, flyers with extracted text, notes)
+    into one file to keep safe. Document and flyer photos are NOT in the JSON:
+    for those you need the PocketBase volume backup (admin panel). "Import
+    from JSON file" recreates or updates records by id after an explicit
+    confirmation, reporting created/updated/failed counts; accounts are never
+    exported or imported.
+  troubleshootingTitle: "Common problems"
+  troubleshootingBody: >-
+    Microphone doesn't start: check the browser permission (padlock icon in
+    the address bar) or use the assistant's text box. Flyer disappeared: if
+    its validity ended, it was deleted on purpose. Missing expiry after a
+    scan: plain EANs don't carry it, type it by hand (GS1 2D codes do). No
+    results from name search: Open Food Facts limits unidentified browsers,
+    the local memory still works. App looks "old" after an update: close and
+    reopen the PWA (updates apply automatically), or reload holding Shift.
 
 contacts:
   subtitle: "Useful numbers and important documents, always at hand"
