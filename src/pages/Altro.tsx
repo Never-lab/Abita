@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpenText,
+  CalendarDays,
   CalendarRange,
   ChevronRight,
   Check,
@@ -137,6 +138,12 @@ export default function Altro() {
       route: '/menu',
       title: t('more.phase2MealsTitle'),
       text: t('more.phase2MealsText'),
+    },
+    {
+      icon: CalendarDays,
+      route: '/calendario',
+      title: t('more.phase2CalendarTitle'),
+      text: t('more.phase2CalendarText'),
     },
     {
       icon: Wallet,

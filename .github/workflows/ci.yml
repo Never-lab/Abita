@@ -31,6 +31,9 @@ jobs:
       - name: Check flyer info extraction
         run: npm run check-flyers
 
+      - name: Check calendar aggregation
+        run: npm run check-calendar
+
       - name: Lint
         run: npm run lint
 

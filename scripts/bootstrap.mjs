@@ -823,6 +823,8 @@ async function main() {
       num('amount'),
       rel('paid_by', usersId),
       date('paid_at'),
+      // Scadenza pagamento (bollette da pagare): vuota = nessun promemoria.
+      date('due_date'),
       {
         name: 'category',
         type: 'select',
@@ -830,6 +832,18 @@ async function main() {
         maxSelect: 1,
       },
       text('note'),
+    ],
+  })
+  await ensureField(token, 'expenses', date('due_date'))
+
+  // Note e piccoli promemoria sul calendario interno.
+  await ensureCollection(token, {
+    name: 'calendar_notes',
+    fields: [
+      text('title', true),
+      text('note'),
+      { name: 'date', type: 'date', required: true },
+      rel('added_by', usersId),
     ],
   })
 

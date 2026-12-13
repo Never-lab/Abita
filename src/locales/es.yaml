@@ -14,6 +14,7 @@ nav:
   expenses: Gastos
   contacts: Contactos
   members: Familia
+  calendar: Calendario
 
 common:
   add: Añadir
@@ -279,6 +280,8 @@ more:
   phase2Badge: "Fase 2"
   phase2MealsTitle: Menú semanal
   phase2MealsText: "Comida y cena de la semana, con los ingredientes que faltan directos a la lista."
+  phase2CalendarTitle: Calendario
+  phase2CalendarText: "Facturas, vencimientos y recordatorios de la familia en un solo lugar."
   phase2ExpensesTitle: Gastos comunes
   phase2ExpensesText: "Registro de quién pagó qué, con totales mensuales y saldos entre adultos."
   phase2DocsTitle: Contactos y documentos
@@ -386,6 +389,8 @@ expenses:
   amount: Importe
   paidBy: "Pagado por"
   date: Fecha
+  dueDate: "Fecha de vencimiento (opcional)"
+  payBy: "pagar antes del {date}"
   category: Categoría
   note: Nota
   notePlaceholder: Opcional
@@ -406,6 +411,41 @@ expenses:
     health: Salud
     leisure: Ocio
     other: Otro
+
+calendar:
+  subtitle: "Facturas, vencimientos, documentos y recordatorios en un solo lugar"
+  addNote: "Nuevo recordatorio"
+  noteTitle: "Título del recordatorio"
+  noteTitlePlaceholder: "Ej.: Llamar al fontanero"
+  noteDate: Fecha
+  noteText: "Nota (opcional)"
+  noteTextPlaceholder: "Detalles útiles…"
+  saveNote: "Guardar recordatorio"
+  noteSaved: "Recordatorio \"{title}\" guardado"
+  noteSaveFailed: "No he podido guardar el recordatorio"
+  noteDeleted: "Recordatorio eliminado"
+  noteDeleteFailed: "No he podido eliminar el recordatorio"
+  deleteNoteAria: "Eliminar {title}"
+  prevMonth: "Mes anterior"
+  nextMonth: "Mes siguiente"
+  today: Hoy
+  dayAgenda: "Agenda del {date}"
+  dayEmpty: "Nada programado en este día."
+  nearestTitle: "Próximos vencimientos"
+  nearestEmpty: "Sin vencimientos próximos."
+  exportIcs: "Exportar .ics"
+  exportDone: "{count} eventos exportados"
+  exportEmpty: "Sin eventos próximos para exportar"
+  paid: Pagada
+  toPay: "Por pagar"
+  types:
+    task: Tarea
+    expense: Pagos
+    document: Documento
+    pantry: Despensa
+    flyer: Folleto
+    meal: Menú
+    note: Recordatorio
 
 contacts:
   subtitle: "Números útiles y documentos importantes, siempre a mano"

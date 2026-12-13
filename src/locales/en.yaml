@@ -14,6 +14,7 @@ nav:
   expenses: Expenses
   contacts: Contacts
   members: Family
+  calendar: Calendar
 
 common:
   add: Add
@@ -279,6 +280,8 @@ more:
   phase2Badge: "Phase 2"
   phase2MealsTitle: Weekly menu
   phase2MealsText: "Lunch and dinner for the week, with missing ingredients going straight to the shopping list."
+  phase2CalendarTitle: Calendar
+  phase2CalendarText: "Family bills, deadlines and reminders in one place."
   phase2ExpensesTitle: Shared expenses
   phase2ExpensesText: "A ledger of who paid for what, with monthly totals and balances between adults."
   phase2DocsTitle: Contacts & documents
@@ -386,6 +389,8 @@ expenses:
   amount: Amount
   paidBy: "Paid by"
   date: Date
+  dueDate: "Payment due date (optional)"
+  payBy: "pay by {date}"
   category: Category
   note: Note
   notePlaceholder: Optional
@@ -406,6 +411,41 @@ expenses:
     health: Health
     leisure: Leisure
     other: Other
+
+calendar:
+  subtitle: "Bills, deadlines, documents and reminders in one place"
+  addNote: "New reminder"
+  noteTitle: "Reminder title"
+  noteTitlePlaceholder: "E.g. Call the plumber"
+  noteDate: Date
+  noteText: "Note (optional)"
+  noteTextPlaceholder: "Useful details…"
+  saveNote: "Save reminder"
+  noteSaved: "Reminder \"{title}\" saved"
+  noteSaveFailed: "I could not save the reminder"
+  noteDeleted: "Reminder deleted"
+  noteDeleteFailed: "I could not delete the reminder"
+  deleteNoteAria: "Delete {title}"
+  prevMonth: "Previous month"
+  nextMonth: "Next month"
+  today: Today
+  dayAgenda: "Agenda for {date}"
+  dayEmpty: "Nothing scheduled on this day."
+  nearestTitle: "Nearest deadlines"
+  nearestEmpty: "No upcoming deadlines."
+  exportIcs: "Export .ics"
+  exportDone: "{count} events exported"
+  exportEmpty: "No upcoming events to export"
+  paid: Paid
+  toPay: "To pay"
+  types:
+    task: Task
+    expense: Payments
+    document: Document
+    pantry: Pantry
+    flyer: Flyer
+    meal: Menu
+    note: Reminder
 
 contacts:
   subtitle: "Useful numbers and important documents, always at hand"

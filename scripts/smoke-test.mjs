@@ -296,10 +296,36 @@ async function main() {
   const expense = await api('/api/collections/expenses/records', {
     method: 'POST',
     token,
-    body: { title: `SMOKE bolletta ${Date.now()}`, amount: 42.5, category: 'bills' },
+    body: {
+      title: `SMOKE bolletta ${Date.now()}`,
+      amount: 42.5,
+      category: 'bills',
+      due_date: '2026-12-20 12:00:00.000Z',
+    },
   })
-  check('creazione spesa comune', expense.ok && expense.data?.amount === 42.5, `status ${expense.status}`)
+  check(
+    'creazione spesa con scadenza pagamento (da pagare)',
+    expense.ok &&
+      expense.data?.amount === 42.5 &&
+      (expense.data?.due_date ?? '').startsWith('2026-12-20'),
+    `status ${expense.status}`,
+  )
   let expenseId = expense.ok ? expense.data.id : null
+
+  const calendarNote = await api('/api/collections/calendar_notes/records', {
+    method: 'POST',
+    token,
+    body: {
+      title: `SMOKE promemoria ${Date.now()}`,
+      date: '2026-12-18 12:00:00.000Z',
+    },
+  })
+  check(
+    'creazione nota/promemoria calendario',
+    calendarNote.ok && (calendarNote.data?.date ?? '').startsWith('2026-12-18'),
+    `status ${calendarNote.status}`,
+  )
+  let calendarNoteId = calendarNote.ok ? calendarNote.data.id : null
 
   const contact = await api('/api/collections/contacts/records', {
     method: 'POST',
@@ -472,6 +498,7 @@ async function main() {
   if (taskId) await api(`/api/collections/tasks/records/${taskId}`, { method: 'DELETE', token })
   if (mealId) await api(`/api/collections/meal_entries/records/${mealId}`, { method: 'DELETE', token })
   if (expenseId) await api(`/api/collections/expenses/records/${expenseId}`, { method: 'DELETE', token })
+  if (calendarNoteId) await api(`/api/collections/calendar_notes/records/${calendarNoteId}`, { method: 'DELETE', token })
   if (contactId) await api(`/api/collections/contacts/records/${contactId}`, { method: 'DELETE', token })
   if (documentId) await api(`/api/collections/documents/records/${documentId}`, { method: 'DELETE', token })
   if (offerItemId) await api(`/api/collections/shopping_items/records/${offerItemId}`, { method: 'DELETE', token })

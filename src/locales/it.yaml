@@ -14,6 +14,7 @@ nav:
   expenses: Spese
   contacts: Contatti
   members: Famiglia
+  calendar: Calendario
 
 common:
   add: Aggiungi
@@ -279,6 +280,8 @@ more:
   phase2Badge: "Fase 2"
   phase2MealsTitle: Menu settimanale
   phase2MealsText: "Pranzo e cena della settimana, con gli ingredienti mancanti che finiscono in spesa."
+  phase2CalendarTitle: Calendario
+  phase2CalendarText: "Bollette, scadenze e promemoria della famiglia in un unico posto."
   phase2ExpensesTitle: Spese comuni
   phase2ExpensesText: "Registro di chi ha pagato cosa, con totali del mese e saldi tra adulti."
   phase2DocsTitle: Contatti e documenti
@@ -386,6 +389,8 @@ expenses:
   amount: Importo
   paidBy: "Pagato da"
   date: Data
+  dueDate: "Scadenza pagamento (facoltativa)"
+  payBy: "da pagare entro {date}"
   category: Categoria
   note: Nota
   notePlaceholder: Facoltativo
@@ -406,6 +411,41 @@ expenses:
     health: Salute
     leisure: "Tempo libero"
     other: Altro
+
+calendar:
+  subtitle: "Bollette, scadenze, documenti e promemoria in un unico posto"
+  addNote: "Nuovo promemoria"
+  noteTitle: "Titolo del promemoria"
+  noteTitlePlaceholder: "Es. Chiamare l'idraulico"
+  noteDate: Data
+  noteText: "Nota (facoltativa)"
+  noteTextPlaceholder: "Dettagli utili…"
+  saveNote: "Salva promemoria"
+  noteSaved: "Promemoria «{title}» salvato"
+  noteSaveFailed: "Non sono riuscito a salvare il promemoria"
+  noteDeleted: "Promemoria eliminato"
+  noteDeleteFailed: "Non sono riuscito a eliminare il promemoria"
+  deleteNoteAria: "Elimina {title}"
+  prevMonth: "Mese precedente"
+  nextMonth: "Mese successivo"
+  today: Oggi
+  dayAgenda: "Programma del {date}"
+  dayEmpty: "Nessun impegno in questo giorno."
+  nearestTitle: "Scadenze più vicine"
+  nearestEmpty: "Nessuna scadenza in arrivo."
+  exportIcs: "Esporta .ics"
+  exportDone: "{count} eventi esportati"
+  exportEmpty: "Nessun evento futuro da esportare"
+  paid: Pagata
+  toPay: "Da pagare"
+  types:
+    task: Task
+    expense: Pagamenti
+    document: Documento
+    pantry: Dispensa
+    flyer: Volantino
+    meal: Menu
+    note: Promemoria
 
 contacts:
   subtitle: "Numeri utili e documenti importanti, sempre a portata di mano"

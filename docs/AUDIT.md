@@ -16,7 +16,9 @@ coda offline (con volantini offerte dei supermercati da cui selezionare i
 prodotti in offerta), dispensa con scadenze e scansione barcode (EAN + GS1 2D),
 copertura alimentare a ruoli multipli con qualità nutrizionale, task
 ricorrenti, menu settimanale, spese con saldi, contatti e documenti con
-allegati. Tre lingue complete (IT/EN/ES) con controllo di parità in CI.
+allegati, e un calendario interno che riunisce bollette da pagare,
+scadenze e promemoria. Tre lingue complete (IT/EN/ES) con controllo di
+parità in CI.
 
 I limiti principali non sono più nelle funzioni base, ma attorno ad esse:
 **modifica completa degli oggetti** (spese e prodotti in dispensa non sono
@@ -48,6 +50,7 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 | Categorie e reparti | ✅ | Codici stabili EN nel DB, etichette localizzate, CRUD con guard in-uso |
 | Contatti | ✅ | Tipi, chiamata/mailto, modifica |
 | Documenti (foto/PDF) | ✅ | Expiry alert nelle card e badge sidebar |
+| Calendario interno | ✅ | Mese con eventi da task ricorrenti (espansi), scadenze dispensa/documenti, bollette (`due_date` in Spese), fine volantini, menu e note/promemoria (`calendar_notes`); agenda del giorno, prossime scadenze, export .ics dei prossimi 180 giorni |
 | i18n IT/EN/ES + setup guidato | ✅ | YAML a build-time, scelta al primo avvio |
 | Notifiche push / promemoria esterni | ❌ | Solo badge in-app |
 
@@ -111,6 +114,20 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
   — così lo storage non si accumula e non restano offerte scadute. Per le
   foto dei volantini cartacei nessuna estrazione possibile: niente testo,
   i campi si compilano a mano (OCR in P2).
+- **Calendario interno**: pagina `/calendario` (sidebar desktop, card in
+  Altro su mobile) che aggrega in mesi/agenda le fonti già presenti —
+  task con ricorrenze espanse nel mese, scadenze dispensa e documenti,
+  volantini in fine validità, pasti pianificati — più due novità: le
+  **bollette da pagare** (campo `due_date` sulle spese, badge «da pagare
+  entro…» in Spese, la voce senza `paid_at` non entra nei saldi) e le
+  **note/promemoria** (`calendar_notes`: titolo, nota, data). Sezione
+  «Scadenze più vicine» con gli scaduti in testa. Export **.ics** in un
+  tap dai prossimi 180 giorni (logica pura testata in CI). Esclusa
+  deliberatamente la sincronizzazione bidirezionale Gmail/Apple
+  (OAuth/CalDAV richiedono un servizio backend dedicato con credenziali
+  per utente): il passo successivo leggero è un **feed .ics in
+  abbonamento** con token (Google/Apple Calendar lo interrogano da soli,
+  niente riesportazioni manuali) — vedi P2.
 - **Fix bootstrap su volume fresco**: il seed demo usava la vecchia
   `catByName` (crash con `SEED_DEMO=1` su DB vuoto, intercettato dalla CI);
   la pipeline ora attende la riga "bootstrap completato" prima dello smoke
@@ -180,8 +197,13 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
   documenti in scadenza, promemoria spesa completata. È la funzione più
   chiesta in assoluto per questo tipo di app; in alternativa ponte
   calendariale (sotto).
-- **Esportazione calendario (.ics)** per task e menu: compatibilità totale
-  con Google/Apple Calendar senza account né segreti.
+- **Feed calendario in abbonamento (.ics con token)**: l'export .ics
+  manuale esiste già (pagina Calendario); il passo successivo è un URL
+  feed protetto da token segreto per-istanza che Google/Apple Calendar
+  interrogano da soli dopo un'unica sottoscrizione — sync automatica
+  in sola lettura senza riesportare a mano. Il vero sync bidirezionale
+  (OAuth Google, CalDAV Apple con password per-utente) resta fuori
+  scope finché non esiste un servizio backend dedicato.
 - **Impostazione dimensione famiglia** per le stime nutrizionali: target
   indicativi (kcal/proteine a settimana) proporzionali ai membri.
 - **Insight nutrizionali mirati**: in copertura sono già esposti qualità,
@@ -233,7 +255,7 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 | Area | Oggi | Da aggiungere |
 |---|---|---|
-| Logica pura (`gs1`, `nutrition`, `barcode`, `flyerText`) | In CI senza framework (script Node): coverage/ruoli/qualità (`check-nutrition`), estrazione info volantini (`check-flyers`); parser GS1 provato a mano su 4 formati | Unit test estesi (vitest o script) per: GS1 tutti i formati, quantità multipack, totals, date relative |
+| Logica pura (`gs1`, `nutrition`, `barcode`, `flyerText`, `calendar`) | In CI senza framework (script Node): coverage/ruoli/qualità (`check-nutrition`), estrazione info volantini (`check-flyers`), aggregazione calendario ed export .ics (`check-calendar`); parser GS1 provato a mano su 4 formati | Unit test estesi (vitest o script) per: GS1 tutti i formati, quantità multipack, totals, date relative |
 | Flussi UI | Smoke API (23 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, copertura v2, volantino PDF→offerta→lista, promemoria ed eliminazione automatica) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
 | Device reali | Emulazione CDP 390px | Matrice fisica Android/iOS/desktop (P0-1) |
 | Offline | Coda spesa provata a codice | Test airplane-mode su device |

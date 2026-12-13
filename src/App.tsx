@@ -14,6 +14,7 @@ const TaskPage = lazy(() => import('./pages/Task'))
 const Menu = lazy(() => import('./pages/Menu'))
 const Spese = lazy(() => import('./pages/Spese'))
 const Contatti = lazy(() => import('./pages/Contatti'))
+const Calendario = lazy(() => import('./pages/Calendario'))
 const Members = lazy(() => import('./pages/Members'))
 const Setup = lazy(() => import('./pages/Setup'))
 const Altro = lazy(() => import('./pages/Altro'))
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="menu" element={<Menu />} />
         <Route path="expenses" element={<Spese />} />
         <Route path="contacts" element={<Contatti />} />
+        <Route path="calendario" element={<Calendario />} />
         <Route path="members" element={<Members />} />
         <Route path="altro" element={<Altro />} />
       </Route>

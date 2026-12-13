@@ -18,7 +18,7 @@ import { formatMoney, storedCurrency } from '../lib/currency'
 import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
 import type { AppUser, Expense, ExpenseCategory } from '../lib/pb'
-import { dateFieldValue, dateFromField, formatDateIT, todayISO } from '../lib/utils'
+import { dateFieldValue, dateFromField, daysUntil, formatDateIT, todayISO } from '../lib/utils'
 import { Badge, EmptyState, Label } from '../components/ui'
 
 const CATEGORIES: ExpenseCategory[] = [
@@ -48,6 +48,7 @@ export default function Spese() {
   const [amount, setAmount] = useState('')
   const [paidBy, setPaidBy] = useState('')
   const [paidAt, setPaidAt] = useState(todayISO())
+  const [dueDate, setDueDate] = useState('')
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [currency] = useState(() => storedCurrency())
   const [note, setNote] = useState('')
@@ -146,6 +147,7 @@ export default function Spese() {
     setAmount('')
     setPaidBy('')
     setPaidAt(todayISO())
+    setDueDate('')
     setCategory('other')
     setNote('')
     setShowForm(false)
@@ -157,11 +159,19 @@ export default function Spese() {
     const value = Number(amount.trim().replace(',', '.'))
     if (!trimmed || Number.isNaN(value) || value <= 0) return
     try {
+      // Senza data di pagamento è una bolletta da pagare: finisce nel
+      // calendario alla due_date e non nei saldi del mese.
+      const isPaid = paidAt.trim() !== ''
       await createRecord('expenses', {
         title: trimmed,
         amount: value,
-        paid_by: paidBy || user?.id || undefined,
-        paid_at: dateFieldValue(paidAt || todayISO()),
+        ...(isPaid
+          ? {
+              paid_by: paidBy || user?.id || undefined,
+              paid_at: dateFieldValue(paidAt),
+            }
+          : {}),
+        ...(dueDate ? { due_date: dateFieldValue(dueDate) } : {}),
         category,
         ...(note.trim() ? { note: note.trim() } : {}),
       })
@@ -257,6 +267,15 @@ export default function Spese() {
             />
           </div>
           <div>
+            <Label>{t('expenses.dueDate')}</Label>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="field"
+            />
+          </div>
+          <div>
             <Label>{t('expenses.category')}</Label>
             <select
               value={category}
@@ -342,6 +361,11 @@ export default function Spese() {
                   <span className="truncate">{expense.title}</span>
                   {expense.category && (
                     <Badge>{t(`expenses.cat.${expense.category}`)}</Badge>
+                  )}
+                  {expense.due_date && !expense.paid_at && (
+                    <Badge tone={daysUntil(dateFromField(expense.due_date)) < 0 ? 'red' : 'amber'}>
+                      {t('expenses.payBy', { date: formatDateIT(dateFromField(expense.due_date)) })}
+                    </Badge>
                   )}
                 </p>
                 <p className="text-sm text-stone-500">

@@ -151,9 +151,18 @@ export interface Expense extends BaseRecord {
   amount?: number
   paid_by?: string
   paid_at?: string
+  /** Scadenza pagamento (bollette): vuota = nessun promemoria. */
+  due_date?: string
   category?: ExpenseCategory | string
   note?: string
   expand?: { paid_by?: AppUser }
+}
+
+export interface CalendarNote extends BaseRecord {
+  title: string
+  note?: string
+  date?: string
+  added_by?: string
 }
 
 export type ContactType = 'emergency' | 'professional' | 'personal' | 'other'
