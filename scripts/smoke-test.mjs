@@ -343,12 +343,18 @@ async function main() {
   let knownId = known.ok ? known.data.id : null
 
   // Stato setup leggibile pubblicamente (la UI decide se mostrare il setup guidato)
-  const meta = await api('/api/collections/app_meta/records?perPage=5')
-  check(
-    'app_meta pubblico con initialized=true',
-    meta.ok && (meta.data?.items ?? []).some((m) => m.key === 'initialized' && m.value === 'true'),
-    `status ${meta.status}`,
-  )
+  // Il bootstrap parte in parallelo al server: attendi che scriva initialized=true
+  let metaOk = false
+  let metaStatus = 0
+  for (let attempt = 0; attempt < 20 && !metaOk; attempt++) {
+    const meta = await api('/api/collections/app_meta/records?perPage=5')
+    metaStatus = meta.status
+    metaOk =
+      meta.ok &&
+      (meta.data?.items ?? []).some((m) => m.key === 'initialized' && m.value === 'true')
+    if (!metaOk) await new Promise((r) => setTimeout(r, 500))
+  }
+  check('app_meta pubblico con initialized=true', metaOk, `status ${metaStatus}`)
 
   // 9. Cleanup
   if (createdId) await api(`/api/collections/shopping_items/records/${createdId}`, { method: 'DELETE', token })
