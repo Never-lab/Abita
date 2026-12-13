@@ -6,8 +6,11 @@
 > Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 23 controlli
 > più `check-nutrition` e `check-flyers` in CI), test UI nel browser (desktop e
 > mobile emulato), deploy reale su Railway.
-> Aggiornato al 13/12/2026 dopo P1 (membri, abituali, categorie), copertura
-> alimentare v2 e volantini offerte in spesa.
+> Aggiornato al 13/12/2026 dopo P1 completa (membri, abituali, categorie,
+> modifica oggetti, valuta con conversione, export/import, documenti in
+> Home, ricerca per nome), copertura alimentare v2, volantini offerte,
+> calendario interno, più scansione di sicurezza e due giri di revisione
+> completa del codice con fix (vedi sezioni dedicate).
 
 ## Sintesi
 
@@ -21,12 +24,12 @@ scadenze e promemoria. Tre lingue complete (IT/EN/ES) con controllo di
 parità in CI.
 
 I limiti principali non sono più nelle funzioni base, ma attorno ad esse:
-**modifica completa degli oggetti** (spese e prodotti in dispensa non sono
-modificabili), **template spesa senza UI di creazione**, **backup esterno**
+**template spesa senza UI di creazione**, **backup esterno**
 (non solo il volume), **promemoria** (nessuna notifica push) e **maturità
-dei test** (manca una suite automatica su logica pura e flussi UI;
-camera/torcia/GS1 certificati solo in emulazione). Gestione membri,
-abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
+dei test** (manca una suite E2E su flussi UI; camera/torcia/GS1 certificati
+solo in emulazione). Gestione membri, abituali, categorie, modifica
+oggetti, valuta con conversione, export/import, documenti in Home e
+ricerca per nome sono usciti da questa lista: sono fatti (vedi sotto).
 
 ## Inventario attuale
 
@@ -169,22 +172,34 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
    ordine; eliminazione bloccata se la categoria è in uso; nomi delle
    categorie di sistema locked perché tradotti da codice). Le categorie
    personalizzate non hanno codice e mostrano il loro nome letterale.
-4. **Modifica completa degli oggetti**: spesa (mancante), prodotto in
-   dispensa (nome/scadenza/categoria oggi non editabili senza ricreare),
-   voce di menu esistente ✓ (già c'è).
-5. **Conversione multi-valuta**: il selettore valuta (elenco ISO 4217
-   completo, default EUR) esiste già come formato di visualizzazione e gli
-   importi si registrano nella valuta scelta; la conversione automatica tra
-   valute diverse resta fuori scope (per un'istanza familiare singola è
-   quasi sempre inutile).
-6. **Export/import JSON** di tutti i dati (portabilità e backup lato utente,
-   coerente con la filosofia self-hosted).
-7. **Documenti in scadenza in Home** (oggi solo badge sidebar desktop):
-   la home deve mostrare anche garanzie/bollette in scadenza ≤30 giorni.
-8. **Ricerca prodotto per nome** come fallback quando l'EAN non è in
-   Open Food Facts: l'endpoint di ricerca pubblico ora richiede login,
-   quindi serve un token account *opzionale dell'utente* oppure restare a
-   inserimento manuale + memoria locale (già presente). Da valutare.
+4. **Modifica completa degli oggetti** — ✅ FATTA: dispensa con modulo
+   inline nella card (nome/quantità/scadenza/categoria/nota, ruoli
+   ricalcolati al cambio nome); spesa e spese con il rispettivo form in
+   modalità modifica (pencil → form precompilato; per le bollette si può
+   così impostare la data di pagamento). Voce di menu già modificabile.
+5. **Conversione multi-valuta** — ✅ FATTA (forma scoped): ogni spesa salva
+   la propria valuta ISO 4217 (scelta nel form, default = valuta del
+   dispositivo); totali, saldi e importi in lista si convertono nella
+   valuta del dispositivo con i cambi giornalieri gratuiti di
+   open.er-api.com (cache su dispositivo, fallback offline = importi
+   originali). I record storici senza valuta sono trattati come già nella
+   valuta corrente.
+6. **Export/import JSON** — ✅ FATTA: in Altro, export di tutte le
+   collezioni dati in un file JSON (account esclusi, foto binarie escluse
+   e dichiarate in UI: per quelle serve il backup del volume) e import
+   con conferma esplicita, upsert per id in ordine di dipendenza, conteggi
+   creati/aggiornati/falliti nel feedback.
+7. **Documenti in scadenza in Home** — ✅ FATTA: sezione in Home per
+   garanzie/bollette/contratti con scadenza ≤30 giorni (inclusi scaduti),
+   ordinati per urgenza.
+8. **Ricerca prodotto per nome** — ✅ FATTA con limite noto: nel modulo
+   aggiungi dispensa, prima la memoria locale (sempre disponibile, anche
+   offline), poi Open Food Facts (endpoint legacy). Limite verificato:
+   OFF richiede uno User-Agent identificabile e i browser non possono
+   impostarlo (risponde 503 «pagina per utenti con account») — la parte
+   remota dal browser è quindi spesso vuota e resta il presidio locale +
+   inserimento manuale. Per sbloccarla servirebbe un token account
+   Open Food Facts opzionale dell'utente o un proxy lato PocketBase.
 9. **Coda offline estesa** a dispensa/task/menu/spese (oggi solo spesa):
    almeno le creazioni, con gli stessi toast di sincronizzazione.
 
@@ -276,16 +291,38 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
   documentato).
 - Rate-limit e lockout tentativi login: affidati a PocketBase; valutare
   messaggio anti-enumerazione già presente lato UI.
+- **Scansione di sicurezza (13/12/2026)**: `npm audit` = 0 critical/high,
+  4 moderate solo build-time (`minimatch` via workbox-build di
+  vite-plugin-pwa: il fix richiede un upgrade breaking, accettato perché
+  il codice vulnerabile gira solo in fase di build su file locali, mai
+  nel bundle servito). Nessun sink XSS nel frontend (grep: zero
+  `dangerouslySetInnerHTML`/`eval`/`innerHTML=`), link esterni tutti con
+  `rel=noreferrer`, nessun segreto in git (`.env` ignorato; le sole
+  credenziali tracciate sono i default demo locali dichiarati in
+  compose/CI). Lo zip di PocketBase nel Dockerfile è verificato con
+  SHA256 pinnato per architettura (amd64/arm64). Token di sessione in
+  localStorage (default SDK PocketBase): impatto ridotto dall'assenza di
+  sink di injection, resta il tradeoff standard. L'import JSON richiede
+  un utente attivo autenticato e fa upsert per id: nel modello familiare
+  un membro potrebbe sovrascrivere record altrui — accettato, è lo stesso
+  livello di fiducia di eliminazioni/modifiche esistenti. Invio a terzi:
+  barcode e termini di ricerca nome vanno a Open Food Facts (come
+  sempre), valute richieste a open.er-api.com senza dati personali.
+  Restano aperti e già tracciati: container non-root (P2, rischio
+  permessi sul volume Railway) e password superuser generata a schermo
+  nei log di primo avvio (da ruotare in `PB_ADMIN_*`, vedi sopra).
 
 ## Ordine di esecuzione suggerito
 
-1. **0.2** — ✅ gestione membri/abituali/categorie in UI (fatta).
+1. **0.2** — ✅ P1 completa (membri/abituali/categorie, modifica oggetti,
+   valuta con conversione, export/import JSON, documenti in Home, ricerca
+   per nome, calendario interno; vedi sezioni sopra).
    Prossimo blocco: P0-2 backup esterno documentato/provato, gestione
-   template spesa, P1-4 modifica spesa e dispensa, P1-7 documenti in Home.
+   template spesa in UI, feed calendario in abbonamento.
    Criterio: un'installazione fresca si usa senza mai aprire PocketBase
    admin né variabili BE, e si può ripristinare da un backup esterno.
-2. **0.3** — P1-5/6/8/9 (valuta, export, offline esteso), P2 ruoli,
-   calendario .ics, insight nutrizionali estesi, dark mode.
+2. **0.3** — P1-9 (offline esteso), P2 ruoli, feed .ics in abbonamento,
+   insight nutrizionali estesi, dark mode.
 3. **1.0** — push notifications, matrice device certificata, E2E in CI,
    documentazione completa per terzi (installazione in 1 comando,
    aggiornamenti, backup/restore provato).

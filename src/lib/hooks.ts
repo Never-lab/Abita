@@ -14,6 +14,12 @@ export const COLLECTIONS = [
   'shopping_templates',
   'template_items',
   'users',
+  'expenses',
+  'meal_entries',
+  'contacts',
+  'documents',
+  'known_products',
+  'calendar_notes',
 ] as const
 
 interface ListOptions {

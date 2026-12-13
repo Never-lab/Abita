@@ -21,7 +21,7 @@ import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
 import type { AppUser, Expense, ExpenseCategory } from '../lib/pb'
 import { dateFieldValue, dateFromField, daysUntil, formatDateIT, todayISO } from '../lib/utils'
-import { Badge, EmptyState, Label } from '../components/ui'
+import { Badge, EmptyState, Label, SectionTitle } from '../components/ui'
 
 const CATEGORIES: ExpenseCategory[] = [
   'shopping',
@@ -96,6 +96,16 @@ export default function Spese() {
         (e) => dateFromField(e.paid_at).slice(0, 7) === monthKey,
       ),
     [expensesQuery.data, monthKey],
+  )
+
+  // Bollette da pagare (scadenza impostata, nessuna data di pagamento):
+  // vivono qui invece che nella lista del mese, e nel calendario.
+  const unpaidBills = useMemo(
+    () =>
+      (expensesQuery.data ?? [])
+        .filter((e) => dateFromField(e.due_date) && !dateFromField(e.paid_at))
+        .sort((a, b) => dateFromField(a.due_date).localeCompare(dateFromField(b.due_date))),
+    [expensesQuery.data],
   )
 
   const monthTotal = useMemo(
@@ -420,6 +430,51 @@ export default function Spese() {
           )}
         </div>
       </div>
+
+      {unpaidBills.length > 0 && (
+        <section>
+          <SectionTitle>{t('expenses.toPayTitle')}</SectionTitle>
+          <ul className="flex flex-col gap-2.5">
+            {unpaidBills.map((expense) => {
+              const due = dateFromField(expense.due_date)
+              return (
+                <li key={expense.id} className="card flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                      <span className="truncate">{expense.title}</span>
+                      <Badge tone={daysUntil(due) < 0 ? 'red' : 'amber'}>
+                        {t('expenses.payBy', { date: formatDateIT(due) })}
+                      </Badge>
+                    </p>
+                    {expense.note && (
+                      <p className="truncate text-sm text-stone-500">{expense.note}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 font-display text-lg font-bold text-ink">
+                    {money(converted(expense))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEditExpense(expense)}
+                    aria-label={t('expenses.editAria', { title: expense.title })}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 hover:text-leaf-dark"
+                  >
+                    <Pencil className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(expense)}
+                    aria-label={t('expenses.deleteAria', { title: expense.title })}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                  >
+                    <Trash2 className="size-5" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       {expensesQuery.isLoading ? (
         <p className="py-10 text-center text-sm text-stone-400">{t('common.loading')}</p>

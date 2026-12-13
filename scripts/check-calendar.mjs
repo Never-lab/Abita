@@ -33,7 +33,10 @@ const events = buildCalendarEvents(
     ],
     flyers: [{ id: 'f1', supermarket: 'Conad', valid_until: '2026-12-31' }],
     meals: [{ id: 'm1', title: 'Lasagna', entry_date: '2026-12-25', slot: 'dinner' }],
-    notes: [{ id: 'n1', title: 'Chiamare idraulico', note: 'per il bagno', date: '2026-12-18' }],
+    notes: [
+      { id: 'n1', title: 'Chiamare idraulico', note: 'per il bagno', date: '2026-12-18' },
+      { id: 'n-bad', title: 'Data invalida', date: '2026-12-32' },
+    ],
   },
   '2026-12-01',
   '2026-12-31',
@@ -77,6 +80,10 @@ check(
   byType('expense').filter((e) => e.title === 'Bolletta gas pagata').length === 1 &&
     byType('expense').find((e) => e.title === 'Bolletta gas pagata')?.paid === true &&
     byType('expense').find((e) => e.title === 'Spesa supermercato')?.paid === true,
+)
+check(
+  'date impossibili (32 dicembre) escluse, non spostate ad altra data',
+  byType('note').every((e) => e.title !== 'Data invalida'),
 )
 check(
   'volantino alla valid_until, pasto alla entry_date, nota con testo',

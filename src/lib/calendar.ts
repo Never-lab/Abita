@@ -99,7 +99,14 @@ const TYPE_ORDER: Record<CalendarEventType, number> = {
 function datePart(value?: string): string {
   if (!value) return ''
   const part = value.slice(0, 10)
-  return /^\d{4}-\d{2}-\d{2}$/.test(part) ? part : ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(part)) return ''
+  // Respinge anche le date impossibili (es. 2026-02-31) che il semplice
+  // controllo di formato lascerebbe passare.
+  const [y, m, d] = part.split('-').map(Number)
+  const dt = new Date(y, (m ?? 1) - 1, d ?? 1)
+  return dt.getFullYear() === y && dt.getMonth() === (m ?? 1) - 1 && dt.getDate() === d
+    ? part
+    : ''
 }
 
 function parseISODate(iso: string): Date {

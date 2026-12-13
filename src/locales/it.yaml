@@ -416,6 +416,7 @@ expenses:
   currencyLabel: "Valuta della spesa"
   convertedHint: "Totali convertiti in {currency} (cambi del {date})"
   updated: "Spesa «{title}» aggiornata"
+  toPayTitle: "Da pagare"
   editAria: "Modifica {title}"
   category: Categoria
   note: Nota

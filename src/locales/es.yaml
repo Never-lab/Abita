@@ -416,6 +416,7 @@ expenses:
   currencyLabel: "Moneda del gasto"
   convertedHint: "Totales convertidos a {currency} (cambios del {date})"
   updated: "Gasto \"{title}\" actualizado"
+  toPayTitle: "Por pagar"
   editAria: "Editar {title}"
   category: Categoría
   note: Nota

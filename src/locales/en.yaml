@@ -416,6 +416,7 @@ expenses:
   currencyLabel: "Expense currency"
   convertedHint: "Totals converted to {currency} (rates of {date})"
   updated: "Expense \"{title}\" updated"
+  toPayTitle: "To pay"
   editAria: "Edit {title}"
   category: Category
   note: Note

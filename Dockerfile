@@ -17,6 +17,12 @@ ARG TARGETARCH
 RUN apk add --no-cache ca-certificates nodejs sqlite unzip \
   && wget -q -O /tmp/pocketbase.zip \
        "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
+  && case "$TARGETARCH" in \
+       amd64) PB_SHA256=0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f ;; \
+       arm64) PB_SHA256=d22c66ceb67ca92b7d767f36d826e848a276bcfa3c197ead20bf87c42208984f ;; \
+       *) echo "architettura non supportata: $TARGETARCH" && exit 1 ;; \
+     esac \
+  && echo "$PB_SHA256  /tmp/pocketbase.zip" | sha256sum -c - \
   && unzip -o /tmp/pocketbase.zip -d /usr/local/bin \
   && chmod +x /usr/local/bin/pocketbase \
   && rm /tmp/pocketbase.zip

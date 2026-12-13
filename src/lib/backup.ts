@@ -67,9 +67,12 @@ export interface ImportResult {
 }
 
 function parseBackup(jsonText: string): Record<string, RawRecord[]> {
-  const data = JSON.parse(jsonText) as { collections?: Record<string, unknown> }
+  const data = JSON.parse(jsonText) as { app?: unknown; collections?: Record<string, unknown> }
   if (!data || typeof data !== 'object' || !data.collections || typeof data.collections !== 'object') {
     throw new Error('Formato backup non valido')
+  }
+  if (data.app !== undefined && data.app !== 'abita') {
+    throw new Error('File di un\'altra app: importazione annullata')
   }
   const out: Record<string, RawRecord[]> = {}
   for (const [name, value] of Object.entries(data.collections)) {
