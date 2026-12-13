@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Build Docker image
+        run: docker build -t abita:ci .
+
+      - name: Start app container
+        run: |
+          docker run -d --name abita -p 8080:8080 \
+            -e PORT=8080 \
+            -e PB_ADMIN_EMAIL=admin@abita.local \
+            -e PB_ADMIN_PASSWORD=Admin1234! \
+            -e FAMILY_EMAIL_1=famiglia@abita.local \
+            -e FAMILY_PASSWORD_1=Abita1234! \
+            -e SEED_DEMO=1 \
+            abita:ci
+
+      - name: Wait for health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:8080/api/health >/dev/null; then
+              echo "PocketBase is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for PocketBase"
+          exit 1
+
+      - name: Smoke test (API + realtime)
+        run: node scripts/smoke-test.mjs
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs abita || true

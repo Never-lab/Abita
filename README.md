@@ -1,183 +1,222 @@
-# Abita — Gestione familiare
+<p align="center">
+  <img src="public/icons/icon-512.png" alt="Abita logo" width="96">
+</p>
 
-**Abita** (dal verbo *abitare*: "vivi qui") è una PWA mobile-first per la gestione domestica di **2 adulti**: lista della spesa
-condivisa in tempo reale, dispensa con scadenze, task ricorrenti e una home
-«Oggi» che riassume tutto.
+<h1 align="center">Abita</h1>
 
-- **Frontend:** React + TypeScript + Vite + Tailwind CSS (PWA installabile)
-- **Backend:** PocketBase (API REST, Realtime, Auth, file statici) — un solo
-  servizio Docker serve app e API sullo stesso dominio
-- **Deploy:** Railway (1 servizio + 1 volume) oppure Docker in locale
+<p align="center"><strong>La casa, insieme.</strong> — your home, together.</p>
 
-## Moduli MVP
+<p align="center">
+  A self-hosted, open-source home manager for families: shared shopping, smart pantry,
+  barcode scanning, expiry tracking and recurring tasks — in one responsive web app
+  that works as well on a phone in the supermarket as on the kitchen desktop.
+</p>
 
-| Schermata | Cosa fa |
+<p align="center">
+  <a href="https://github.com/Never-lab/Abita/actions/workflows/ci.yml"><img src="https://github.com/Never-lab/Abita/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/backend-PocketBase%200.40-1e6b52?style=flat-square" alt="Backend: PocketBase">
+  <img src="https://img.shields.io/badge/frontend-React%2019-61dafb?style=flat-square" alt="Frontend: React 19">
+  <img src="https://img.shields.io/badge/PWA-ready-1e6b52?style=flat-square" alt="PWA ready">
+  <img src="https://img.shields.io/badge/self--hosted-Docker-2496ed?style=flat-square" alt="Self-hosted with Docker">
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.it.md">Italiano</a> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home-desktop.jpg" alt="Abita dashboard on desktop" width="860">
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile-login.png" alt="Abita login on phone" width="230">
+</p>
+
+---
+
+## Features
+
+| | |
 |---|---|
-| **Oggi** | Task dovuti/in ritardo, prodotti in scadenza ≤3 giorni, spesa aperta |
-| **Spesa** | Aggiunta rapida con autocompletamento, prodotti abituali con un tap, gruppi per reparto, template settimanali, realtime, offline con coda di sincronizzazione |
-| **Dispensa** | Prodotti in casa con quantità e scadenza, badge di allerta, «Finito» → va in spesa senza duplicati, «+ Dispensa» dalla spesa. **Scansione barcode** con fotocamera (o codice digitato) e ricerca su Open Food Facts: nome, marca, quantità, foto e valori nutrizionali precompilati. Pannello **Copertura alimentare**: gruppi presenti/mancanti — toccando un gruppo mancante finisce in spesa — e stima indicativa di kcal/proteine in dispensa dalle etichette |
-| **Task** | Ricorrenti (una tantum, ogni N giorni, settimanale, mensile) con assegnatario; «Fatto» registra chi/quando e ricalcola la prossima scadenza dal giorno del completamento |
-| **Altro** | Account, installazione PWA, backup — Menu/Spese/Documenti sono in Fase 2 |
+| 🛒 **Real-time shared shopping** | Add items from home, check them off at the store — everyone sees changes instantly. Frequent items in one tap, supermarket-aisle grouping, weekly list templates, and an offline queue that syncs when the signal returns. |
+| 📦 **Pantry & expiry tracking** | Quantities, optional expiry dates with 3-day warnings, one-tap *Finished* that moves the item to the shopping list (without duplicates) and *+ Pantry* from bought items. |
+| 📷 **Barcode scanning** | Point the camera at the package (or type the EAN): Open Food Facts fills in name, brand, quantity, photo and nutrition facts automatically. GS1 2D codes also provide the real expiry date when printed on the pack. |
+| 🥗 **Food-group coverage** | Every product is classified (vegetables, fruit, cereals, protein, dairy, fats, sweets, drinks). Missing groups are highlighted — tap one and it lands in the shopping list — with an indicative kcal/protein estimate of your stocks from label data. |
+| ✅ **Recurring tasks** | Bins, cleaning rota, filter changes, bills: one-off or recurring (every N days, weekly, monthly), assignable to a family member. *Done* records who and when, and the next due date always restarts from the completion day. |
+| 🏠 **Today dashboard** | Due tasks, products expiring soon and the open shopping list in a single glance — no digging through screens. |
+| 📱 **Phone & desktop** | Bottom navigation on mobile, sidebar and multi-column grids on desktop. Installable PWA, big touch targets, Italian UI (codebase ready for more). |
+| 🔒 **Private by design** | One Docker service, your data in one SQLite volume, no telemetry, no accounts except the family's. Public registration is closed; only authenticated users can read or write. |
 
-Accesso: solo i 2 account familiari (email + password). La registrazione
-pubblica è **chiusa** — gli account li crea il bootstrap, nessuno dall'esterno
-può registrarsi. Le collezioni accettano solo utenti autenticati.
+<p align="center">
+  <img src="docs/screenshots/shopping-desktop.jpg" alt="Shared shopping list" width="49%">
+  <img src="docs/screenshots/pantry-desktop.jpg" alt="Pantry with food-group coverage" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/tasks-desktop.jpg" alt="Recurring tasks" width="49%">
+</p>
 
-### Barcode e nutrizione (Dispensa)
+## Quick start
 
-- **Scansiona** apre la fotocamera (libreria ZXing, caricata solo quando serve)
-  e legge EAN/UPC; in alternativa si digita il codice a mano. La fotocamera
-  richiede un contesto sicuro: `localhost` va bene, da telefono serve il
-  dominio **HTTPS** (quello di Railway) — su HTTP in LAN il browser la blocca
-  e resta disponibile l'inserimento manuale.
-- Il codice viene cercato su **Open Food Facts** (API pubblica gratuita, vedi
-  `src/lib/barcode.ts`): nome in italiano, marca, quantità, foto e nutrienti
-  per 100g compilano il modulo. In dispensa si salvano anche `barcode`,
-  `brand`, `food_group`, `image_url` e `nutriments` (JSON). Se il prodotto non
-  esiste su Open Food Facts, i dati si inseriscono a mano e il codice viene
-  comunque salvato.
-- **Scadenza**: un EAN normale non la contiene (identifica solo il prodotto,
-  stessa data per tutti i lotti) e il campo `expiration_date` di Open Food
-  Facts è un valore storico di un contributor (per la Nutella è fermo al
-  12-2024), quindi non va mai usato come scadenza. Automatica arriva solo
-  dai codici 2D GS1 con Application Identifier 17, se la confezione li ha:
-  il parser in `src/lib/gs1.ts` estrae GTIN e scadenza e li inserisce nel
-  modulo. In tutti gli altri casi restano i chip rapidi (+7 giorni, +30,
-  +6 mesi, durata "tipica" per gruppo alimentare) da correggere con la data
-  stampata sulla confezione.
-- Il gruppo alimentare (Verdura, Frutta, Cereali, Proteine, Latticini, Grassi
-  e oli, Dolci, Bevande) è dedotto dai tag Open Food Facts o dalle parole
-  chiave del nome (`src/lib/nutrition.ts`). La card «Copertura alimentare»
-  mostra i gruppi presenti e quelli mancanti: toccando un gruppo mancante,
-  il suggerimento (es. «Verdura fresca») finisce nella lista della spesa.
-- I totali kcal/proteine sono una **stima indicativa** dalle etichette
-  (valori per 100g × quantità dei prodotti che li hanno), non un consiglio
-  medico. Al codice a barre viene inviato solo il numero del prodotto:
-  nessun dato personale lascia questo server verso Open Food Facts.
-
-## Avvio locale (Docker, consigliato)
-
-Serve Docker Desktop. Dalla cartella del progetto:
+Requirements: [Docker](https://docs.docker.com/get-docker/) (with Compose v2).
 
 ```bash
+git clone https://github.com/Never-lab/Abita.git
+cd Abita
 docker compose up --build
 ```
 
-Poi apri <http://localhost:8080> e accedi con l'utente creato dal bootstrap:
+Open <http://localhost:8080> and sign in with the demo account created on first boot:
 
-| Ruolo | Email | Password |
+| Role | Email | Password |
 |---|---|---|
-| Utente familiare (demo locale) | `famiglia@abita.local` | `Abita1234!` |
-| Superuser PocketBase (`http://localhost:8080/_/`) | `admin@abita.local` | `Admin1234!` |
+| Family user (local demo) | `famiglia@abita.local` | `Abita1234!` |
+| PocketBase superuser (`/_/`) | `admin@abita.local` | `Admin1234!` |
 
-Le collezioni, i reparti e i prodotti abituali vengono creati automaticamente
-al primo avvio (`scripts/bootstrap.mjs`, idempotente a ogni riavvio).
-`SEED_DEMO=1` in locale aggiunge dispensa/task di esempio: in produzione va
-impostato a `0`.
+> ⚠️ These credentials are **only for the first local run**. Before any public
+> deployment, set your own via environment variables (see below) — copying
+> `.env.example` to `.env` in the project folder is the easiest way.
 
-Per fermare tutto: `docker compose down` (i dati restano nel volume
-`abita_pb_data`; `docker compose down -v` li cancella).
+Collections, supermarket categories, frequent items and sample data are created
+automatically and idempotently on every boot (`scripts/bootstrap.mjs`).
+Stop with `docker compose down` — data stays in the `abita_pb_data` volume
+(`docker compose down -v` deletes it).
 
-### Credenziali diverse in locale
+## Deployment
 
-Copia `.env.example` in `.env` e cambia email/password, poi riavvia con
-`docker compose up -d`. Le password di demo qui sopra sono **solo per la
-prima prova locale**: non usarle mai su un deploy pubblico.
+### Docker Compose (any server, NAS, old PC…)
 
-## Sviluppo frontend
+Same image as local dev. Set strong secrets in a `.env` file next to
+`docker-compose.yml`:
 
-Con PocketBase in esecuzione su `localhost:8080` (da `docker compose up`):
+```bash
+PB_ADMIN_EMAIL=you@example.com
+PB_ADMIN_PASSWORD=a-long-unique-password
+FAMILY_EMAIL_1=adult1@example.com
+FAMILY_PASSWORD_1=another-long-password
+FAMILY_NAME_1=Alex
+FAMILY_EMAIL_2=adult2@example.com
+FAMILY_PASSWORD_2=another-long-password
+FAMILY_NAME_2=Sam
+SEED_DEMO=0
+```
+
+Then `docker compose up -d --build`. For use outside your LAN, terminate HTTPS
+in front of it (Caddy, Traefik, Cloudflare Tunnel, Tailscale…) — the PWA is
+also *much* happier on HTTPS (camera access for barcode scanning requires a
+secure context).
+
+### Railway
+
+1. Push/fork this repo to your GitHub account.
+2. Railway → **New Project → Deploy from GitHub repo** (it detects the
+   multi-stage `Dockerfile`; if the repo root is not this folder, set
+   *Root Directory* to `abita`).
+3. Add a **Volume** mounted at **`/pb_data`** — ⚠️ without it, SQLite lives in
+   the ephemeral container filesystem and **all data is lost on every redeploy**.
+4. Set the variables from the table below (`SEED_DEMO=0`). Don't set `PORT` by
+   hand: Railway provides it and the entrypoint uses it automatically.
+5. **Generate a domain** (Settings → Networking): you get HTTPS for free, which
+   the PWA and the camera scanner need.
+6. Open the domain, sign in, install the PWA on both phones.
+
+### Backups
+
+⚠️ **The volume is not a backup.** Enable scheduled backups in PocketBase
+(`/_/` → Settings → Backups) and download a copy regularly: it's a single file
+containing database and settings. Keep it somewhere safe (old PC, cloud storage).
+
+## Configuration
+
+| Variable | Required | Description |
+|---|---|---|
+| `PB_ADMIN_EMAIL` | ✅ | PocketBase superuser (admin panel). Created/updated at every boot from this value. |
+| `PB_ADMIN_PASSWORD` | ✅ | Superuser password. |
+| `FAMILY_EMAIL_1` / `FAMILY_PASSWORD_1` / `FAMILY_NAME_1` | ✅ | First adult account (public registration is closed; accounts are created by the bootstrap). |
+| `FAMILY_EMAIL_2` / `FAMILY_PASSWORD_2` / `FAMILY_NAME_2` | — | Second adult account. |
+| `SEED_DEMO` | — | `1` adds sample pantry/tasks (local dev only, keep `0` in production). |
+| `APP_PORT` | — | Host port for local Compose (default `8080`). On Railway, `PORT` is provided automatically. |
+| `VITE_PB_URL` | — | Dev only: PocketBase URL when running `npm run dev` against a containerized backend. |
+
+## Barcode, nutrition & expiry dates — the honest version
+
+- A plain **EAN/UPC identifies the product, not the lot**: there is no expiry
+  date inside it, for any product. Open Food Facts' own `expiration_date`
+  field is a stale, crowd-sourced value (for Nutella it still says 12-2024),
+  so Abita deliberately ignores it.
+- Automatic expiry comes only from **GS1 2D codes** (DataMatrix/QR with
+  Application Identifier 17) when the package prints one:
+  `src/lib/gs1.ts` extracts GTIN + expiry and pre-fills the form.
+- Otherwise, quick chips (*+7 days*, *+30 days*, *+6 months*, …) set a typical
+  shelf life by food group in one tap — always to be corrected against the
+  date printed on the pack.
+- Nutrition totals are an **indicative estimate** from label values
+  (per-100g × quantity), not medical advice. Only the barcode number is sent
+  to Open Food Facts; no personal data leaves your server.
+- Product data is provided by [Open Food Facts](https://openfoodfacts.org/)
+  under the ODbL / CC BY-SA license.
+
+## Architecture
+
+```text
+Phone / desktop browser (installable PWA)
+        │  HTTPS
+        ▼
+┌──────────────────────────────────────────────┐
+│  One Docker service (Railway / any host)     │
+│  PocketBase serves:                          │
+│    ├─ REST API + Realtime (SSE)              │
+│    ├─ Auth (2 family users, closed signup)   │
+│    └─ the built PWA from pb_public           │
+│  Volume /pb_data → SQLite + backups          │
+└──────────────────────────────────────────────┘
+        ▲
+        └── Open Food Facts API (barcode lookups only, from the client)
+```
+
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS 4, React Router,
+  TanStack Query, `vite-plugin-pwa` (app-shell cache + offline mutation queue
+  for the shopping list), ZXing lazy-loaded only when the scanner opens.
+- **Backend:** PocketBase 0.40.6 (pinned in the `Dockerfile`) — collections,
+  API rules ("authenticated family users only") and realtime live there;
+  `scripts/bootstrap.mjs` creates and migrates the schema idempotently.
+- **Images:** multi-stage build (Node 24 → static bundle copied into
+  `pb_public`; Alpine runtime with the PocketBase binary + Node for bootstrap).
+
+## Development
+
+With the backend running via Docker (`docker compose up -d`):
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 (VITE_PB_URL già in .env.development)
-```
-
-In produzione la PWA e PocketBase condividono il dominio, quindi l'URL API
-non serve configurarlo (`src/lib/pb.ts` usa `window.location.origin`).
-
-```bash
-npm run build      # type-check + build + service worker PWA
+npm run dev        # http://localhost:5173 (.env.development points to :8080)
 npm run lint       # oxlint
-node scripts/smoke-test.mjs   # test end-to-end API + Realtime (server deve girare)
+npm run build      # type-check + production build + service worker
+node scripts/smoke-test.mjs   # end-to-end API + realtime checks (server must be up)
 ```
 
-Lo smoke test verifica: health, blocco anonimi, login (giusto/sbagliato),
-CRUD spesa/dispensa/task e la **ricezione realtime di una modifica fatta da
-un secondo client**.
+The smoke test covers the health endpoint, anonymous access denial, login,
+shopping/pantry/task CRUD (including the barcode/nutrition fields) and a real
+realtime round-trip between two clients. CI runs lint, build, the Docker image
+build and this smoke test on every push and pull request.
 
-## Deploy su Railway
+## Roadmap
 
-1. **Metti il repo su GitHub** (la cartella `abita/` deve essere la root
-   del repo, oppure imposta *Root Directory* su `abita` nelle impostazioni
-   del servizio Railway).
-2. Su Railway: **New Project → Deploy from GitHub repo** → seleziona il repo.
-   Railway rileva il `Dockerfile` e costruisce l'immagine (nessun Nixpacks
-   Node separato: il Dockerfile è multi-stage e tutto-in-uno).
-3. **Aggiungi un volume** al servizio con mount path **`/pb_data`**.
-   ⚠️ Senza volume, SQLite vive nel filesystem effimero del container e
-   **perdi tutti i dati a ogni redeploy**.
-4. **Imposta le variabili** (Settings → Variables). Non impostare `PORT`
-   a mano: lo fornisce Railway, l'entrypoint lo usa da solo.
+- [ ] Weekly meal planner → missing ingredients to the shopping list
+- [ ] Shared expenses ledger with monthly totals and balances
+- [ ] Contacts & documents (utility numbers, warranty photos)
+- [ ] Push reminders for due tasks and expiring products
 
-   | Variabile | Valore |
-   |---|---|
-   | `PB_ADMIN_EMAIL` | email superuser, es. `tu@esempio.it` |
-   | `PB_ADMIN_PASSWORD` | password lunga e diversa da tutto il resto |
-   | `FAMILY_EMAIL_1` / `FAMILY_PASSWORD_1` / `FAMILY_NAME_1` | primo adulto |
-   | `FAMILY_EMAIL_2` / `FAMILY_PASSWORD_2` / `FAMILY_NAME_2` | secondo adulto (facoltativo) |
-   | `SEED_DEMO` | `0` |
-5. **Genera un dominio pubblico** (Settings → Networking → Generate Domain):
-   ottieni l'HTTPS automatico, necessario per la PWA e per usarla dal telefono.
-6. Apri il dominio, accedi con `FAMILY_EMAIL_1`, installa la PWA su entrambi
-   i telefoni (Android: «Installa app»; iPhone: Condividi → «Aggiungi a Home»).
+## Contributing
 
-Al primo avvio il bootstrap crea collezioni, reparti, prodotti abituali e i
-due account. Ai riavvii successivi è idempotente (salta ciò che esiste) e
-riallinea la password del superuser a `PB_ADMIN_PASSWORD`.
+Issues and pull requests are welcome. Please run `npm run lint`,
+`npm run build` and the smoke test (with the stack up) before submitting.
+For anything larger than a small fix, open an issue first to discuss scope.
 
-### Backup
+## License
 
-⚠️ **Il volume non è un backup.** In PocketBase (`/_/` → Settings → Backups)
-attiva i backup automatici e scarica una copia periodica: è un unico file
-con dentro database e impostazioni. Consérvala al sicuro (PC vecchio, cloud).
+MIT — see [LICENSE](LICENSE). Product information and photos via
+[Open Food Facts](https://openfoodfacts.org/), used under ODbL / CC BY-SA.
 
-### Aggiornamenti
+---
 
-La versione di PocketBase è fissata nel `Dockerfile` (`PB_VERSION=0.40.6`).
-Per aggiornarla cambia quel valore e fai redeploy: le migrazioni automatiche
-di PocketBase aggiornano il database nel volume.
-
-## Vecchio PC in alternativa a Railway
-
-Puoi usare lo stesso `docker compose` su un PC sempre acceso in casa, ma
-l'app sarà raggiungibile solo dalla rete locale (o tramite VPN tipo
-Tailscale sul telefono). Per il supermercato serve un URL pubblico: Railway
-è la via più semplice. Il PC vecchio resta comodissimo per sviluppo locale
-e come archivio dei backup.
-
-## Note su offline e notifiche
-
-- La PWA mette in cache l'app: si apre anche senza rete.
-- Le azioni sulla spesa fatte offline (aggiungi, spunta, rimuovi) finiscono
-  in una coda locale e si sincronizzano al ritorno della rete
-  (conflitti: ultima modifica vince — adeguato per una lista condivisa).
-- Nessuna push notification nell'MVP: le scadenze si vedono aprendo l'app,
-  nella Home e nei badge della navigazione.
-
-## Struttura
-
-```
-abita/
-├── Dockerfile            # build Vite + PocketBase 0.40.6 (immagine unica)
-├── entrypoint.sh         # superuser upsert -> serve -> bootstrap
-├── docker-compose.yml    # avvio locale con volume pb_data
-├── scripts/
-│   ├── bootstrap.mjs     # collezioni, regole, utenti, seed (idempotente)
-│   └── smoke-test.mjs    # verifica end-to-end API + Realtime
-└── src/
-    ├── pages/            # Login, Oggi, Spesa, Dispensa, Task, Altro
-    ├── components/       # Layout (bottom-nav), Toast, UI
-    └── lib/              # client PocketBase, hook realtime, coda offline, date,
-                          # lookup barcode Open Food Facts, gruppi alimentari
-```
+<p align="center">Made for families, self-hosted by design. 🏠</p>
