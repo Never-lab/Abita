@@ -13,6 +13,7 @@ nav:
   menu: Menu
   expenses: Expenses
   contacts: Contacts
+  members: Family
 
 common:
   add: Add
@@ -448,3 +449,68 @@ categories:
   drinks: Drinks
   cleaning: "Household Cleaning"
   personal: "Personal Care"
+
+members:
+  subtitle: "Family accounts: who can sign in and with which role"
+  addMember: "Add member"
+  editMember: "Edit member"
+  name: Name
+  role: Role
+  roleAdmin: Administrator
+  roleMember: Member
+  active: Active
+  inactive: Deactivated
+  you: You
+  save: "Save member"
+  cancel: Cancel
+  passwordKeepHint: "Leave blank to keep the current password."
+  saved: "Member \"{name}\" saved"
+  saveFailed: "Couldn't save the member (email already in use?)"
+  activated: "\"{name}\" reactivated"
+  deactivated: "\"{name}\" deactivated"
+  actionFailed: "Something went wrong"
+  deactivate: Deactivate
+  activate: Reactivate
+  lastAdmin: "At least one active administrator must remain: assign another admin first."
+  empty: "No members yet."
+  hint: "Only administrators create and edit members. Deactivating blocks sign-in but keeps history (expenses, tasks, meals)."
+  editAria: "Edit {name}"
+
+frequentManage:
+  manage: Manage
+  addFrequent: "Add to staples"
+  editFrequent: "Edit staple"
+  namePlaceholder: "E.g. Whole milk"
+  favorite: Favorite
+  save: "Save staple"
+  cancel: Cancel
+  saved: "\"{name}\" saved to your staples"
+  removed: "\"{name}\" removed from your staples"
+  saveFailed: "Couldn't save the staple"
+  deleteFailed: "Couldn't remove it"
+  empty: "No saved staples yet."
+  hint: "Staples are your shortcut in Shopping. Your most-bought items also appear automatically from your habits."
+  editAria: "Edit {name}"
+  deleteAria: "Remove {name} from staples"
+  bookmarkAria: "Save {name} to staples"
+  unbookmarkAria: "Remove {name} from staples"
+
+categoriesManage:
+  title: "Categories & aisles"
+  subtitle: "The aisles used in Shopping and Pantry"
+  addCategory: "New category"
+  editCategory: "Edit category"
+  name: Name
+  icon: "Icon (emoji)"
+  sortOrder: Order
+  save: "Save category"
+  cancel: Cancel
+  saved: "Category saved"
+  deleted: "Category deleted"
+  saveFailed: "Couldn't save the category"
+  deleteFailed: "Couldn't delete the category"
+  inUse: "Category in use: remove it from the products that use it first."
+  empty: "No categories."
+  systemHint: "System categories: the displayed name follows the interface language."
+  editAria: "Edit {name}"
+  deleteAria: "Delete {name}"

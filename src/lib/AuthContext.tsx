@@ -21,10 +21,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const sync = () => {
-      setUser((pb.authStore.record as AppUser | null) ?? null)
+      const record = pb.authStore.record as (AppUser & { collectionName?: string }) | null
+      // Account disattivato da un admin: chiudi la sessione anche lato client
+      // (le regole API con is_active sono la barriera vera, questa è la UX).
+      if (record?.collectionName === 'users' && record.is_active === false) {
+        pb.authStore.clear()
+        setUser(null)
+        setIsLoading(false)
+        return
+      }
+      setUser(record)
       setIsLoading(false)
     }
     sync()
+    // Il record salvato nel token può essere più vecchio del DB (es. campo
+    // `role` aggiunto dopo): riallinea i campi custom con un refresh auth.
+    if (pb.authStore.record?.collectionName === 'users') {
+      pb.collection('users')
+        .authRefresh()
+        .catch(() => {
+          /* token non più valido: la route protetta gestirà il redirect */
+        })
+    }
     const unsubscribe = pb.authStore.onChange(() => sync())
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe()

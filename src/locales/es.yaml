@@ -13,6 +13,7 @@ nav:
   menu: Menú
   expenses: Gastos
   contacts: Contactos
+  members: Familia
 
 common:
   add: Añadir
@@ -448,3 +449,68 @@ categories:
   drinks: Bebidas
   cleaning: Limpieza del hogar
   personal: "Cuidado personal"
+
+members:
+  subtitle: "Cuentas de la familia: quién puede entrar y con qué rol"
+  addMember: "Añadir miembro"
+  editMember: "Editar miembro"
+  name: Nombre
+  role: Rol
+  roleAdmin: Administrador
+  roleMember: Miembro
+  active: Activo
+  inactive: Desactivado
+  you: Tú
+  save: "Guardar miembro"
+  cancel: Cancelar
+  passwordKeepHint: "Déjalo vacío para mantener la contraseña actual."
+  saved: "Miembro \"{name}\" guardado"
+  saveFailed: "No he podido guardar el miembro (¿correo ya en uso?)"
+  activated: "\"{name}\" reactivado"
+  deactivated: "\"{name}\" desactivado"
+  actionFailed: "Algo salió mal"
+  deactivate: Desactivar
+  activate: Reactivar
+  lastAdmin: "Debe quedar al menos un administrador activo: asigna otro administrador primero."
+  empty: "Aún no hay miembros."
+  hint: "Solo los administradores crean y editan miembros. Desactivar bloquea el inicio de sesión pero conserva el historial (gastos, tareas, comidas)."
+  editAria: "Editar {name}"
+
+frequentManage:
+  manage: Gestionar
+  addFrequent: "Añadir a habituales"
+  editFrequent: "Editar producto habitual"
+  namePlaceholder: "Ej. Leche entera"
+  favorite: Favorito
+  save: "Guardar habitual"
+  cancel: Cancelar
+  saved: "\"{name}\" guardado en tus habituales"
+  removed: "\"{name}\" eliminado de tus habituales"
+  saveFailed: "No he podido guardar el producto habitual"
+  deleteFailed: "No he podido eliminarlo"
+  empty: "Aún no hay productos habituales guardados."
+  hint: "Los habituales son tu atajo en la Compra. Los más comprados también aparecen automáticamente desde tus hábitos."
+  editAria: "Editar {name}"
+  deleteAria: "Quitar {name} de habituales"
+  bookmarkAria: "Guardar {name} en habituales"
+  unbookmarkAria: "Quitar {name} de habituales"
+
+categoriesManage:
+  title: "Categorías y pasillos"
+  subtitle: "Los pasillos usados en Compra y Despensa"
+  addCategory: "Nueva categoría"
+  editCategory: "Editar categoría"
+  name: Nombre
+  icon: "Icono (emoji)"
+  sortOrder: Orden
+  save: "Guardar categoría"
+  cancel: Cancelar
+  saved: "Categoría guardada"
+  deleted: "Categoría eliminada"
+  saveFailed: "No he podido guardar la categoría"
+  deleteFailed: "No he podido eliminar la categoría"
+  inUse: "Categoría en uso: quítala primero de los productos que la usan."
+  empty: "Sin categorías."
+  systemHint: "Categorías del sistema: el nombre mostrado sigue el idioma de la interfaz."
+  editAria: "Editar {name}"
+  deleteAria: "Eliminar {name}"

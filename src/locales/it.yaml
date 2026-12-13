@@ -13,6 +13,7 @@ nav:
   menu: Menu
   expenses: Spese
   contacts: Contatti
+  members: Famiglia
 
 common:
   add: Aggiungi
@@ -448,3 +449,68 @@ categories:
   drinks: Bevande
   cleaning: "Pulizia casa"
   personal: "Cura persona"
+
+members:
+  subtitle: "Account della famiglia: chi può entrare e con quale ruolo"
+  addMember: "Aggiungi membro"
+  editMember: "Modifica membro"
+  name: Nome
+  role: Ruolo
+  roleAdmin: Amministratore
+  roleMember: Membro
+  active: Attivo
+  inactive: Disattivato
+  you: Tu
+  save: "Salva membro"
+  cancel: Annulla
+  passwordKeepHint: "Lascia vuoto per non cambiare la password."
+  saved: "Membro «{name}» salvato"
+  saveFailed: "Non sono riuscito a salvare il membro (email già in uso?)"
+  activated: "«{name}» riattivato"
+  deactivated: "«{name}» disattivato"
+  actionFailed: "Operazione non riuscita"
+  deactivate: Disattiva
+  activate: Riattiva
+  lastAdmin: "Deve restare almeno un amministratore attivo: assegna un altro admin prima di modificare questo."
+  empty: "Nessun membro ancora."
+  hint: "Solo gli amministratori creano e modificano i membri. Disattivare blocca il login ma conserva lo storico (spese, task, pasti)."
+  editAria: "Modifica {name}"
+
+frequentManage:
+  manage: Gestisci
+  addFrequent: "Aggiungi agli abituali"
+  editFrequent: "Modifica abituale"
+  namePlaceholder: "Es. Latte intero"
+  favorite: Preferito
+  save: "Salva abituale"
+  cancel: Annulla
+  saved: "«{name}» salvato negli abituali"
+  removed: "«{name}» rimosso dagli abituali"
+  saveFailed: "Non sono riuscito a salvare il prodotto abituale"
+  deleteFailed: "Non sono riuscito a rimuoverlo"
+  empty: "Nessun prodotto abituale salvato."
+  hint: "Gli abituali sono la tua scorciatoia in Spesa. Quelli più acquistati compaiono anche in automatico dalle tue abitudini."
+  editAria: "Modifica {name}"
+  deleteAria: "Rimuovi {name} dagli abituali"
+  bookmarkAria: "Salva {name} negli abituali"
+  unbookmarkAria: "Rimuovi {name} dagli abituali"
+
+categoriesManage:
+  title: "Categorie e reparti"
+  subtitle: "I reparti usati in Spesa e Dispensa"
+  addCategory: "Nuova categoria"
+  editCategory: "Modifica categoria"
+  name: Nome
+  icon: "Icona (emoji)"
+  sortOrder: Ordine
+  save: "Salva categoria"
+  cancel: Annulla
+  saved: "Categoria salvata"
+  deleted: "Categoria eliminata"
+  saveFailed: "Non sono riuscito a salvare la categoria"
+  deleteFailed: "Non sono riuscito a eliminare la categoria"
+  inUse: "Categoria in uso: usala prima di eliminarla dai prodotti che la usano."
+  empty: "Nessuna categoria."
+  systemHint: "Categorie di sistema: il nome mostrato segue la lingua dell'interfaccia."
+  editAria: "Modifica {name}"
+  deleteAria: "Elimina {name}"

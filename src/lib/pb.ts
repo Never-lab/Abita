@@ -20,6 +20,8 @@ export interface BaseRecord {
 export interface AppUser extends BaseRecord {
   email: string
   name?: string
+  role?: 'admin' | 'member' | string
+  is_active?: boolean
 }
 
 export interface Category extends BaseRecord {

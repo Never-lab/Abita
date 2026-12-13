@@ -342,6 +342,65 @@ async function main() {
   check('creazione prodotto in memoria locale (EAN)', known.ok, `status ${known.status}`)
   let knownId = known.ok ? known.data.id : null
 
+  // Gestione membri: l'admin familiare crea un membro; il membro non-admin no
+  // (in CI l'utente di smoke è l'admin da env; in locale può essere member:
+  // SMOKE_ADMIN_EMAIL/SMOKE_ADMIN_PASSWORD permettono di indicare l'admin)
+  let adminToken = token
+  if (process.env.SMOKE_ADMIN_EMAIL && process.env.SMOKE_ADMIN_PASSWORD) {
+    const adminLogin = await login(
+      process.env.SMOKE_ADMIN_EMAIL,
+      process.env.SMOKE_ADMIN_PASSWORD,
+    )
+    if (adminLogin.ok) adminToken = adminLogin.data.token
+  }
+  const memberEmail = `smoke-${Date.now()}@example.com`
+  const createdMember = await api('/api/collections/users/records', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      email: memberEmail,
+      password: 'SmokeMember123!',
+      passwordConfirm: 'SmokeMember123!',
+      name: 'SMOKE Member',
+      role: 'member',
+      is_active: true,
+    },
+  })
+  check(
+    'admin familiare crea un membro con ruolo',
+    createdMember.ok && createdMember.data?.role === 'member',
+    `status ${createdMember.status}`,
+  )
+  let memberId = createdMember.ok ? createdMember.data.id : null
+  if (memberId) {
+    const mLogin = await login(memberEmail, 'SmokeMember123!')
+    const tryCreate = await api('/api/collections/users/records', {
+      method: 'POST',
+      token: mLogin.data?.token,
+      body: {
+        email: `smoke2-${Date.now()}@example.com`,
+        password: 'SmokeMember123!',
+        passwordConfirm: 'SmokeMember123!',
+        name: 'SMOKE Member2',
+      },
+    })
+    check('membro non-admin NON può creare account', !tryCreate.ok, `status ${tryCreate.status}`)
+    // pulizia come superuser (credenziali dai default CI/locale)
+    const suLogin = await api('/api/collections/_superusers/auth-with-password', {
+      method: 'POST',
+      body: {
+        identity: process.env.PB_ADMIN_EMAIL || 'admin@abita.local',
+        password: process.env.PB_ADMIN_PASSWORD || 'Admin1234!',
+      },
+    })
+    if (suLogin.ok) {
+      await api(`/api/collections/users/records/${memberId}`, {
+        method: 'DELETE',
+        token: suLogin.data.token,
+      })
+    }
+  }
+
   // Stato setup leggibile pubblicamente (la UI decide se mostrare il setup guidato)
   // Il bootstrap parte in parallelo al server: attendi che scriva initialized=true
   let metaOk = false

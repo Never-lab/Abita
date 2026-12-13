@@ -8,6 +8,7 @@ import {
   UtensilsCrossed,
   Wallet,
   NotebookTabs,
+  Users,
 } from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
@@ -77,6 +78,7 @@ export default function Layout() {
     { to: '/menu', label: t('nav.menu'), icon: UtensilsCrossed, badge: 0 },
     { to: '/expenses', label: t('nav.expenses'), icon: Wallet, badge: 0 },
     { to: '/contacts', label: t('nav.contacts'), icon: NotebookTabs, badge: docsExpiringCount },
+    { to: '/members', label: t('nav.members'), icon: Users, badge: 0 },
     tabs[4],
   ]
 

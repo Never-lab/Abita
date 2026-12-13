@@ -1,19 +1,23 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  Bookmark,
+  BookmarkCheck,
   Check,
   ChevronDown,
   Circle,
   LayoutTemplate,
   PackagePlus,
+  Pencil,
   Plus,
   ShoppingCart,
   Sparkles,
+  Star,
   Trash2,
   Undo2,
   X,
 } from 'lucide-react'
-import { useCollection, updateRecord, deleteRecord } from '../lib/hooks'
+import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
@@ -52,6 +56,13 @@ export default function Spesa() {
   const [note, setNote] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [templateId, setTemplateId] = useState('')
+  const [manageMode, setManageMode] = useState(false)
+  const [editingFrequentId, setEditingFrequentId] = useState<string | null>(null)
+  const [fName, setFName] = useState('')
+  const [fQty, setFQty] = useState('')
+  const [fUnit, setFUnit] = useState('')
+  const [fCategoryId, setFCategoryId] = useState('')
+  const [fFavorite, setFFavorite] = useState(false)
 
   const shoppingQuery = useCollection<ShoppingItem>('shopping_items', {
     expand: 'category,added_by',
@@ -214,6 +225,88 @@ export default function Spesa() {
     )
   }
 
+  const frequentByName = (name: string) =>
+    frequent.find((f) => normalizeName(f.name) === normalizeName(name))
+
+  const resetFrequentForm = () => {
+    setEditingFrequentId(null)
+    setFName('')
+    setFQty('')
+    setFUnit('')
+    setFCategoryId('')
+    setFFavorite(false)
+  }
+
+  const openEditFrequent = (f: FrequentItem) => {
+    setEditingFrequentId(f.id)
+    setFName(f.name)
+    setFQty(f.default_quantity !== undefined ? String(f.default_quantity) : '')
+    setFUnit(f.unit ?? '')
+    setFCategoryId(f.category ?? '')
+    setFFavorite(!!f.is_favorite)
+  }
+
+  const onSubmitFrequent = async (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = fName.trim()
+    if (!trimmed) return
+    const qty = fQty.trim() ? Number(fQty.trim().replace(',', '.')) : undefined
+    const payload: Record<string, unknown> = {
+      name: trimmed,
+      is_favorite: fFavorite,
+      ...(qty !== undefined && !Number.isNaN(qty) ? { default_quantity: qty } : {}),
+      ...(fUnit.trim() ? { unit: fUnit.trim() } : { unit: '' }),
+      ...(fCategoryId ? { category: fCategoryId } : {}),
+    }
+    try {
+      if (editingFrequentId) {
+        await updateRecord('frequent_items', editingFrequentId, payload)
+      } else {
+        await createRecord('frequent_items', payload)
+      }
+      invalidate(queryClient, 'frequent_items')
+      toast(t('frequentManage.saved', { name: trimmed }))
+      resetFrequentForm()
+    } catch {
+      toast(t('frequentManage.saveFailed'), 'offline')
+    }
+  }
+
+  const onDeleteFrequent = async (f: FrequentItem) => {
+    try {
+      await deleteRecord('frequent_items', f.id)
+      invalidate(queryClient, 'frequent_items')
+      if (editingFrequentId === f.id) resetFrequentForm()
+      toast(t('frequentManage.removed', { name: f.name }))
+    } catch {
+      toast(t('frequentManage.deleteFailed'), 'offline')
+    }
+  }
+
+  const onToggleBookmark = async (item: ShoppingItem) => {
+    const existing = frequentByName(item.name)
+    try {
+      if (existing) {
+        await deleteRecord('frequent_items', existing.id)
+        invalidate(queryClient, 'frequent_items')
+        toast(t('frequentManage.removed', { name: item.name }))
+      } else {
+        await createRecord('frequent_items', {
+          name: item.name,
+          ...(item.quantity !== undefined ? { default_quantity: item.quantity } : {}),
+          ...(item.unit ? { unit: item.unit } : {}),
+          ...(item.note ? { note: item.note } : {}),
+          ...(item.category ? { category: item.category } : {}),
+          is_favorite: true,
+        })
+        invalidate(queryClient, 'frequent_items')
+        toast(t('frequentManage.saved', { name: item.name }))
+      }
+    } catch {
+      toast(t('frequentManage.saveFailed'), 'offline')
+    }
+  }
+
   const onApplyTemplate = async () => {
     if (!templateId) return
     const templateItems = (templateItemsQuery.data ?? []).filter(
@@ -366,9 +459,25 @@ export default function Spesa() {
         </form>
       )}
 
-      {chips.length > 0 && (
+      {(chips.length > 0 || frequent.length > 0) && (
         <section>
-          <SectionTitle>{t('shopping.frequentTitle')}</SectionTitle>
+          <SectionTitle
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setManageMode((v) => !v)
+                  if (manageMode) resetFrequentForm()
+                }}
+                className="btn-ghost !min-h-10 !px-3.5 text-sm"
+              >
+                {manageMode ? <X className="size-4" /> : <Pencil className="size-4" />}
+                {t('frequentManage.manage')}
+              </button>
+            }
+          >
+            {t('shopping.frequentTitle')}
+          </SectionTitle>
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
             {chips.map((chip) => (
               <button
@@ -387,6 +496,124 @@ export default function Spesa() {
               </button>
             ))}
           </div>
+
+          {manageMode && (
+            <div className="mt-4 flex flex-col gap-3">
+              <p className="text-sm text-stone-500">{t('frequentManage.hint')}</p>
+              {frequent.length === 0 ? (
+                <EmptyState>{t('frequentManage.empty')}</EmptyState>
+              ) : (
+                <ul className="card flex flex-col divide-y divide-stone-100 !p-0">
+                  {frequent.map((f) => (
+                    <li key={f.id} className="flex items-center gap-2 px-3 py-2">
+                      <Star
+                        className={cn(
+                          'size-4 shrink-0',
+                          f.is_favorite ? 'fill-amber-400 text-amber-500' : 'text-stone-300',
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-ink">
+                          {f.name}
+                          {formatQuantity(f.default_quantity, f.unit) && (
+                            <span className="font-normal text-stone-500">
+                              {' '}
+                              · {formatQuantity(f.default_quantity, f.unit)}
+                            </span>
+                          )}
+                        </p>
+                        {f.expand?.category && (
+                          <p className="truncate text-xs text-stone-400">
+                            {categoryDisplayName(f.expand.category, t)}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditFrequent(f)}
+                        aria-label={t('frequentManage.editAria', { name: f.name })}
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full text-stone-500 transition active:scale-90 hover:text-leaf-dark"
+                      >
+                        <Pencil className="size-4.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteFrequent(f)}
+                        aria-label={t('frequentManage.deleteAria', { name: f.name })}
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                      >
+                        <Trash2 className="size-4.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <form onSubmit={onSubmitFrequent} className="card flex flex-col gap-3 md:grid md:grid-cols-2">
+                <h3 className="font-display text-base font-semibold text-ink md:col-span-2">
+                  {editingFrequentId ? t('frequentManage.editFrequent') : t('frequentManage.addFrequent')}
+                </h3>
+                <div className="md:col-span-2">
+                  <Label>{t('shopping.product')}</Label>
+                  <input
+                    value={fName}
+                    onChange={(e) => setFName(e.target.value)}
+                    placeholder={t('frequentManage.namePlaceholder')}
+                    className="field"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label>{t('shopping.quantity')}</Label>
+                  <input
+                    value={fQty}
+                    onChange={(e) => setFQty(e.target.value)}
+                    inputMode="decimal"
+                    placeholder="2"
+                    className="field"
+                  />
+                </div>
+                <div>
+                  <Label>{t('shopping.unit')}</Label>
+                  <input
+                    value={fUnit}
+                    onChange={(e) => setFUnit(e.target.value)}
+                    placeholder={t('shopping.unitPlaceholder')}
+                    className="field"
+                  />
+                </div>
+                <div>
+                  <Label>{t('shopping.category')}</Label>
+                  <select value={fCategoryId} onChange={(e) => setFCategoryId(e.target.value)} className="field">
+                    <option value="">{t('shopping.categoryNone')}</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.icon ? `${c.icon} ` : ''}
+                        {categoryDisplayName(c, t)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={fFavorite}
+                    onChange={(e) => setFFavorite(e.target.checked)}
+                    className="size-5 shrink-0 accent-[#1e6b52]"
+                  />
+                  {t('frequentManage.favorite')}
+                </label>
+                <div className="flex gap-2 md:col-span-2">
+                  <button type="submit" className="btn-primary flex-1">
+                    {t('frequentManage.save')}
+                  </button>
+                  <button type="button" onClick={resetFrequentForm} className="btn-ghost">
+                    {t('frequentManage.cancel')}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
         </section>
       )}
 
@@ -497,7 +724,9 @@ export default function Spesa() {
           </button>
           {showBought && (
             <ul className="card flex flex-col divide-y divide-stone-100 !p-0">
-              {bought.map((item) => (
+              {bought.map((item) => {
+                const savedFrequent = frequentByName(item.name)
+                return (
                 <li key={item.id} className="flex items-center gap-1 px-3 py-1.5 opacity-80">
                   <button
                     type="button"
@@ -528,6 +757,25 @@ export default function Spesa() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => onToggleBookmark(item)}
+                    aria-label={
+                      savedFrequent
+                        ? t('frequentManage.unbookmarkAria', { name: item.name })
+                        : t('frequentManage.bookmarkAria', { name: item.name })
+                    }
+                    className={cn(
+                      'flex size-11 shrink-0 items-center justify-center rounded-full transition active:scale-90',
+                      savedFrequent ? 'text-leaf' : 'text-stone-400',
+                    )}
+                  >
+                    {savedFrequent ? (
+                      <BookmarkCheck className="size-5" />
+                    ) : (
+                      <Bookmark className="size-5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onDelete(item)}
                     aria-label={t('shopping.deleteItem', { name: item.name })}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:text-red-600"
@@ -535,7 +783,8 @@ export default function Spesa() {
                     <Trash2 className="size-5" />
                   </button>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
           <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-400">

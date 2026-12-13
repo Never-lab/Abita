@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpenText,
   CalendarRange,
@@ -9,19 +10,126 @@ import {
   HardDriveDownload,
   LogOut,
   NotebookTabs,
+  Pencil,
+  Plus,
+  Trash2,
+  Users,
   Wallet,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { SUPPORTED_LOCALES } from '../lib/i18n'
 import { persistCurrency, storedCurrency, supportedCurrencies } from '../lib/currency'
-import { SectionTitle } from '../components/ui'
+import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
+import { invalidate } from '../lib/actions'
+import { useToast } from '../components/Toast'
+import type {
+  Category,
+  FrequentItem,
+  KnownProduct,
+  PantryItem,
+  ShoppingItem,
+} from '../lib/pb'
+import { categoryDisplayName, Label, SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
 
 export default function Altro() {
   const { user, logout } = useAuth()
   const { t, locale, setLocale } = useLocale()
+  const toast = useToast()
+  const queryClient = useQueryClient()
   const [currency, setCurrency] = useState(() => storedCurrency())
+
+  // --- Gestione categorie e reparti ---
+  const [showCatForm, setShowCatForm] = useState(false)
+  const [editingCatId, setEditingCatId] = useState<string | null>(null)
+  const [catName, setCatName] = useState('')
+  const [catIcon, setCatIcon] = useState('')
+  const [catSort, setCatSort] = useState('')
+
+  const categoriesQuery = useCollection<Category>('categories', { sort: 'sort_order' })
+  const shoppingAllQuery = useCollection<ShoppingItem>('shopping_items')
+  const pantryAllQuery = useCollection<PantryItem>('pantry_items')
+  const frequentAllQuery = useCollection<FrequentItem>('frequent_items')
+  const knownAllQuery = useCollection<KnownProduct>('known_products')
+
+  const categories = categoriesQuery.data ?? []
+  const editingCategory = editingCatId
+    ? categories.find((c) => c.id === editingCatId)
+    : undefined
+  const usedCategoryIds = new Set<string>([
+    ...(shoppingAllQuery.data ?? []).map((i) => i.category),
+    ...(pantryAllQuery.data ?? []).map((i) => i.category),
+    ...(frequentAllQuery.data ?? []).map((i) => i.category),
+    ...(knownAllQuery.data ?? []).map((i) => i.category),
+  ].filter((id): id is string => !!id))
+
+  const resetCatForm = () => {
+    setEditingCatId(null)
+    setCatName('')
+    setCatIcon('')
+    setCatSort('')
+    setShowCatForm(false)
+  }
+
+  const openNewCategory = () => {
+    resetCatForm()
+    const nextSort = categories.reduce((max, c) => Math.max(max, c.sort_order ?? 0), 0) + 1
+    setCatSort(String(nextSort))
+    setShowCatForm(true)
+  }
+
+  const openEditCategory = (cat: Category) => {
+    setEditingCatId(cat.id)
+    setCatName(cat.name)
+    setCatIcon(cat.icon ?? '')
+    setCatSort(cat.sort_order !== undefined ? String(cat.sort_order) : '')
+    setShowCatForm(true)
+  }
+
+  const onSubmitCategory = async (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = catName.trim()
+    if (!trimmed) return
+    const sortValue = parseInt(catSort, 10)
+    const payload: Record<string, unknown> = {
+      icon: catIcon.trim(),
+      ...(Number.isNaN(sortValue) ? {} : { sort_order: sortValue }),
+    }
+    try {
+      if (editingCatId) {
+        await updateRecord('categories', editingCatId, {
+          ...payload,
+          // Le categorie di sistema (con codice) mantengono il nome nel DB:
+          // la UI mostra l'etichetta tradotta per codice.
+          ...(editingCategory?.code ? {} : { name: trimmed }),
+        })
+      } else {
+        await createRecord('categories', { name: trimmed, ...payload })
+      }
+      invalidate(queryClient, 'categories')
+      toast(t('categoriesManage.saved'))
+      resetCatForm()
+    } catch {
+      toast(t('categoriesManage.saveFailed'), 'offline')
+    }
+  }
+
+  const onDeleteCategory = async (cat: Category) => {
+    if (usedCategoryIds.has(cat.id)) {
+      toast(t('categoriesManage.inUse'), 'offline')
+      return
+    }
+    try {
+      await deleteRecord('categories', cat.id)
+      invalidate(queryClient, 'categories')
+      if (editingCatId === cat.id) resetCatForm()
+      toast(t('categoriesManage.deleted'))
+    } catch {
+      toast(t('categoriesManage.deleteFailed'), 'offline')
+    }
+  }
 
   const phase2 = [
     {
@@ -64,6 +172,15 @@ export default function Altro() {
           {t('more.logout')}
         </button>
       </section>
+
+      <Link
+        to="/members"
+        className="btn-ghost w-full justify-start md:w-auto"
+      >
+        <Users className="size-5 text-leaf" />
+        {t('nav.members')}
+        <ChevronRight className="size-4 text-stone-300" />
+      </Link>
 
       <section className="md:max-w-2xl">
         <SectionTitle>{t('settings.language')}</SectionTitle>
@@ -112,6 +229,111 @@ export default function Altro() {
           ))}
         </select>
         <p className="mt-2 text-xs text-stone-400">{t('settings.currencyHint')}</p>
+      </section>
+
+      <section>
+        <SectionTitle
+          action={
+            <button
+              type="button"
+              onClick={() => (showCatForm ? resetCatForm() : openNewCategory())}
+              className="btn-ghost !min-h-10 !px-3 text-sm"
+            >
+              {showCatForm ? <X className="size-4" /> : <Plus className="size-4" strokeWidth={3} />}
+              {t('categoriesManage.addCategory')}
+            </button>
+          }
+        >
+          {t('categoriesManage.title')}
+        </SectionTitle>
+        <p className="mb-3 text-sm text-stone-500">{t('categoriesManage.subtitle')}</p>
+
+        {showCatForm && (
+          <form onSubmit={onSubmitCategory} className="card mb-3 flex flex-col gap-3 md:grid md:grid-cols-2">
+            <h3 className="font-display text-base font-semibold text-ink md:col-span-2">
+              {editingCatId ? t('categoriesManage.editCategory') : t('categoriesManage.addCategory')}
+            </h3>
+            <div>
+              <Label>{t('categoriesManage.name')}</Label>
+              <input
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                className="field"
+                required
+                disabled={!!editingCategory?.code}
+              />
+              {editingCategory?.code && (
+                <p className="mt-1 text-xs text-stone-400">{t('categoriesManage.systemHint')}</p>
+              )}
+            </div>
+            <div>
+              <Label>{t('categoriesManage.icon')}</Label>
+              <input
+                value={catIcon}
+                onChange={(e) => setCatIcon(e.target.value)}
+                placeholder="🥕"
+                className="field"
+              />
+            </div>
+            <div>
+              <Label>{t('categoriesManage.sortOrder')}</Label>
+              <input
+                type="number"
+                inputMode="numeric"
+                value={catSort}
+                onChange={(e) => setCatSort(e.target.value)}
+                className="field"
+              />
+            </div>
+            <div className="flex gap-2 md:col-span-2">
+              <button type="submit" className="btn-primary flex-1">
+                {t('categoriesManage.save')}
+              </button>
+              <button type="button" onClick={resetCatForm} className="btn-ghost">
+                {t('categoriesManage.cancel')}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {categoriesQuery.isLoading ? (
+          <p className="py-6 text-center text-sm text-stone-400">{t('common.loading')}</p>
+        ) : categories.length === 0 ? (
+          <p className="card text-center text-sm text-stone-500">{t('categoriesManage.empty')}</p>
+        ) : (
+          <ul className="card flex flex-col divide-y divide-stone-100 !p-0">
+            {categories.map((cat) => (
+              <li key={cat.id} className="flex items-center gap-2 px-3 py-2.5">
+                <span className="flex size-9 shrink-0 items-center justify-center text-lg" aria-hidden>
+                  {cat.icon || '•'}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-ink">{categoryDisplayName(cat, t)}</p>
+                  {cat.code && (
+                    <p className="truncate font-mono text-[11px] text-stone-400">{cat.code}</p>
+                  )}
+                </div>
+                <span className="text-xs font-medium text-stone-400">#{cat.sort_order ?? '—'}</span>
+                <button
+                  type="button"
+                  onClick={() => openEditCategory(cat)}
+                  aria-label={t('categoriesManage.editAria', { name: categoryDisplayName(cat, t) })}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-stone-500 transition active:scale-90 hover:text-leaf-dark"
+                >
+                  <Pencil className="size-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteCategory(cat)}
+                  aria-label={t('categoriesManage.deleteAria', { name: categoryDisplayName(cat, t) })}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                >
+                  <Trash2 className="size-4.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section>

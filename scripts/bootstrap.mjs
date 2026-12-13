@@ -12,7 +12,9 @@
  */
 
 const PB_URL = (process.env.PB_URL || 'http://127.0.0.1:8080').replace(/\/$/, '')
-const AUTH_RULE = "@request.auth.id != ''"
+// Regola standard: solo utenti autenticati E attivi. Un membro disattivato
+// (is_active=false) viene bloccato dal server su tutte le collezioni dati.
+const AUTH_RULE = "@request.auth.id != '' && @request.auth.is_active = true"
 const SEED_DEMO = process.env.SEED_DEMO === '1'
 
 function log(...args) {
@@ -124,8 +126,8 @@ async function ensureCollection(token, spec, opts = {}) {
 /** Aggiunge un campo a una collezione esistente (per DB già creati). */
 async function ensureField(token, collectionName, field) {
   const col = await getCollection(token, collectionName)
-  if (!col) return
-  if ((col.fields ?? []).some((f) => f.name === field.name)) return
+  if (!col) return false
+  if ((col.fields ?? []).some((f) => f.name === field.name)) return false
   const res = await api(`/api/collections/${col.id}`, {
     method: 'PATCH',
     token,
@@ -133,9 +135,10 @@ async function ensureField(token, collectionName, field) {
   })
   if (!res.ok) {
     log(`WARN: aggiunta campo ${field.name} a ${collectionName} non riuscita (${res.status})`)
-    return
+    return false
   }
   log(`campo ${field.name} aggiunto a ${collectionName}`)
+  return true
 }
 
 /** Crea/aggiorna una chiave in app_meta (stato pubblico letto dalla UI). */
@@ -180,20 +183,104 @@ async function ensureUserNameField(token) {
   }
 }
 
-async function closePublicRegistration(token) {
+/**
+ * Backfill ruoli/stato per utenti esistenti: primo utente senza ruolo marcato
+ * admin (setup guidato/env), gli altri member. `is_active` è un campo custom
+ * (PocketBase 0.40 non espone `active`): false blocca l'accesso via regole API
+ * senza cancellare lo storico. Quando is_active è stato appena aggiunto
+ * (activateAll), tutti gli utenti esistenti vengono riattivati una tantum.
+ */
+async function backfillUserRoles(token, activateAll = false) {
+  const users = await listRecords(token, 'users')
+  let hasAdmin = users.some((u) => u.role === 'admin')
+  for (const u of users) {
+    const patch = {}
+    if (!u.role) {
+      patch.role = hasAdmin ? 'member' : 'admin'
+      if (!hasAdmin) hasAdmin = true
+    }
+    if (activateAll || u.is_active === undefined) patch.is_active = true
+    if (Object.keys(patch).length > 0) {
+      await api(`/api/collections/users/records/${u.id}`, {
+        method: 'PATCH',
+        token,
+        body: patch,
+      })
+    }
+  }
+}
+
+const ADMIN_CREATE_RULE = '@request.auth.role = "admin" && @request.auth.is_active = true'
+
+const DATA_COLLECTIONS = [
+  'categories',
+  'frequent_items',
+  'shopping_items',
+  'pantry_items',
+  'shopping_templates',
+  'template_items',
+  'tasks',
+  'task_completions',
+  'meal_entries',
+  'expenses',
+  'contacts',
+  'documents',
+  'known_products',
+]
+
+/**
+ * Migra le regole delle collezioni dati esistenti alla versione con
+ * is_active (le collezioni nuove nascono già con quella regola).
+ * app_meta è esclusa: deve restare leggibile pubblicamente.
+ */
+async function applyActiveRules(token) {
+  const LEGACY_AUTH_RULE = "@request.auth.id != ''"
+  let updated = 0
+  for (const name of DATA_COLLECTIONS) {
+    const col = await getCollection(token, name)
+    if (!col) continue
+    const rules = [col.listRule, col.viewRule, col.createRule, col.updateRule, col.deleteRule]
+    if (!rules.includes(LEGACY_AUTH_RULE)) continue
+    const res = await api(`/api/collections/${col.id}`, {
+      method: 'PATCH',
+      token,
+      body: {
+        listRule: AUTH_RULE,
+        viewRule: AUTH_RULE,
+        createRule: AUTH_RULE,
+        updateRule: AUTH_RULE,
+        deleteRule: AUTH_RULE,
+      },
+    })
+    if (res.ok) updated++
+    else log(`WARN: migrazione regole ${name} fallita (${res.status})`)
+  }
+  if (updated > 0) log(`regole di accesso aggiornate (is_active) su ${updated} collezioni`)
+}
+
+/**
+ * Registrazione pubblica chiusa: crea account solo un utente con ruolo
+ * admin (o un superuser). La modifica dei profili è riservata agli admin.
+ */
+async function restrictUserCreationToAdmins(token) {
   const users = await getCollection(token, 'users')
   if (!users) return
-  if (users.createRule === null) return
+  if (users.createRule === ADMIN_CREATE_RULE && users.updateRule === ADMIN_CREATE_RULE) return
   const res = await api(`/api/collections/${users.id}`, {
     method: 'PATCH',
     token,
-    body: { createRule: null, listRule: AUTH_RULE, viewRule: AUTH_RULE },
+    body: {
+      createRule: ADMIN_CREATE_RULE,
+      updateRule: ADMIN_CREATE_RULE,
+      listRule: AUTH_RULE,
+      viewRule: AUTH_RULE,
+    },
   })
   if (!res.ok) {
-    log(`WARN: chiusura registrazione pubblica non riuscita (${res.status})`)
+    log(`WARN: restrizione creazione account non riuscita (${res.status})`)
     return
   }
-  log('registrazione pubblica utenti chiusa (solo superuser può creare account)')
+  log('creazione account riservata agli admin familiari (superuser incluso)')
 }
 
 async function ensureFamilyUser(token, suffix) {
@@ -214,6 +301,8 @@ async function ensureFamilyUser(token, suffix) {
     email,
     password,
     passwordConfirm: password,
+    role: suffix === '1' ? 'admin' : 'member',
+    is_active: true,
     ...(name ? { name } : {}),
   })
   log(`utente ${email} creato`)
@@ -317,6 +406,15 @@ async function seed(token, ids) {
   if (!SEED_DEMO) return
 
   // Dati demo solo per lo sviluppo locale (SEED_DEMO=1)
+  const isoDaysAgo = (days) => {
+    const d = new Date()
+    d.setDate(d.getDate() - days)
+    const p = (n) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} 12:00:00.000Z`
+  }
+  const demoUsers = ids.familyUsers ?? []
+  const demoUser1 = demoUsers[0]?.id || ''
+  const demoUser2 = demoUsers[1]?.id || demoUser1
   const pantry = await listRecords(token, 'pantry_items')
   if (pantry.length === 0) {
     const inDays = (days) => {
@@ -362,7 +460,152 @@ async function seed(token, ids) {
     })
     log('task demo creato (SEED_DEMO)')
   }
-  void ids
+
+  // Storico spesa demo: alimenta abitudini e suggerimenti (Home/Spesa)
+  const shoppingDemo = await listRecords(token, 'shopping_items')
+  if (shoppingDemo.length === 0) {
+    const bought = (name, quantity, unit, catCode, daysAgo) => ({
+      name,
+      quantity,
+      ...(unit ? { unit } : {}),
+      status: 'bought',
+      bought_at: isoDaysAgo(daysAgo),
+      category: catByCode.get(catCode) || '',
+      ...(demoUser1 ? { added_by: demoUser1 } : {}),
+    })
+    const rows = [
+      bought('Latte intero', 1, 'L', 'dairy', 2),
+      bought('Latte intero', 1, 'L', 'dairy', 9),
+      bought('Latte intero', 1, 'L', 'dairy', 16),
+      bought('Pasta', 500, 'g', 'pantry', 3),
+      bought('Pasta', 500, 'g', 'pantry', 10),
+      bought('Pasta', 500, 'g', 'pantry', 17),
+      bought('Pasta', 500, 'g', 'pantry', 24),
+      bought('Pomodori pelati', 2, 'scatole', 'pantry', 5),
+      bought('Pomodori pelati', 2, 'scatole', 'pantry', 19),
+      bought('Uova', 6, 'pz', 'dairy', 4),
+      bought('Uova', 6, 'pz', 'dairy', 18),
+      bought('Pane', 1, '', 'bakery', 1),
+      bought('Pane', 1, '', 'bakery', 8),
+      bought('Pane', 1, '', 'bakery', 15),
+    ]
+    for (const row of rows) await createRecord(token, 'shopping_items', row)
+    await createRecord(token, 'shopping_items', {
+      name: 'Latte intero',
+      quantity: 1,
+      unit: 'L',
+      status: 'to_buy',
+      category: catByCode.get('dairy') || '',
+      ...(demoUser1 ? { added_by: demoUser1 } : {}),
+    })
+    log('storico spesa demo creato (SEED_DEMO)')
+  }
+
+  // Menu storico demo: alimenta chip piatti e ingredienti suggeriti nel planning
+  const mealsDemo = await listRecords(token, 'meal_entries')
+  if (mealsDemo.length === 0) {
+    const meal = (title, daysAgo, slot, ingredients) => ({
+      title,
+      slot,
+      entry_date: isoDaysAgo(daysAgo),
+      ingredients,
+      ...(demoUser1 ? { created_by: demoUser1 } : {}),
+    })
+    await createRecord(token, 'meal_entries', meal('Pasta al pomodoro', 4, 'lunch', [
+      { name: 'Pasta', quantity: 500, unit: 'g' },
+      { name: 'Pomodoro', quantity: 400, unit: 'g' },
+    ]))
+    await createRecord(token, 'meal_entries', meal('Pasta al pomodoro', 18, 'lunch', [
+      { name: 'Pasta', quantity: 500, unit: 'g' },
+      { name: 'Pomodoro', quantity: 400, unit: 'g' },
+    ]))
+    await createRecord(token, 'meal_entries', meal('Pollo al forno', 7, 'dinner', [
+      { name: 'Pollo', quantity: 800, unit: 'g' },
+      { name: 'Patate', quantity: 600, unit: 'g' },
+    ]))
+    await createRecord(token, 'meal_entries', meal('Insalata di riso', 12, 'lunch', [
+      { name: 'Riso', quantity: 300, unit: 'g' },
+      { name: 'Tonno', quantity: 160, unit: 'g' },
+    ]))
+    log('menu demo creato (SEED_DEMO)')
+  }
+
+  // Spese demo del mese corrente
+  const expensesDemo = await listRecords(token, 'expenses')
+  if (expensesDemo.length === 0 && demoUser1) {
+    await createRecord(token, 'expenses', {
+      title: 'Bolletta luce',
+      amount: 84.5,
+      category: 'bills',
+      paid_by: demoUser1,
+      paid_at: isoDaysAgo(3),
+    })
+    await createRecord(token, 'expenses', {
+      title: 'Spesa settimanale',
+      amount: 62.3,
+      category: 'shopping',
+      paid_by: demoUser2,
+      paid_at: isoDaysAgo(6),
+    })
+    await createRecord(token, 'expenses', {
+      title: 'Detersivo lavatrice',
+      amount: 12.99,
+      category: 'home',
+      paid_by: demoUser1,
+      paid_at: isoDaysAgo(10),
+    })
+    log('spese demo create (SEED_DEMO)')
+  }
+
+  // Contatti demo
+  const contactsDemo = await listRecords(token, 'contacts')
+  if (contactsDemo.length === 0) {
+    await createRecord(token, 'contacts', { name: 'Idraulico Mario', type: 'professional', phone: '333 000 0000', notes: 'Demo' })
+    await createRecord(token, 'contacts', { name: 'Pediatra', type: 'professional', phone: '333 000 0001', notes: 'Demo' })
+    await createRecord(token, 'contacts', { name: 'Nonna', type: 'personal', phone: '333 000 0002', notes: 'Demo' })
+    log('contatti demo creati (SEED_DEMO)')
+  }
+
+  // Prodotto noto demo: il caso reale delle barrette (EAN sul fronte)
+  const knownDemo = await listRecords(token, 'known_products')
+  if (knownDemo.length === 0) {
+    await createRecord(token, 'known_products', {
+      barcode: '8003170104297',
+      name: 'Barretta Di Riso E Frumento Integrale Ai Frutti Rossi',
+      brand: 'Piacersi CONAD',
+      quantity: 129,
+      unit: 'g',
+      category: catByCode.get('pantry') || '',
+      food_group: 'dolci',
+      nutriments: { 'energy-kcal_100g': 400 },
+    })
+    log('prodotto noto demo creato (SEED_DEMO)')
+  }
+
+  // Documento demo con upload minimo
+  const docsDemo = await listRecords(token, 'documents')
+  if (docsDemo.length === 0) {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      'base64',
+    )
+    const form = new FormData()
+    form.append('title', 'Garanzia lavatrice (demo)')
+    form.append('category', 'warranty')
+    const d = new Date()
+    d.setDate(d.getDate() + 180)
+    const p = (n) => String(n).padStart(2, '0')
+    form.append('expiry_date', `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} 12:00:00.000Z`)
+    if (demoUser1) form.append('added_by', demoUser1)
+    form.append('file', new Blob([png], { type: 'image/png' }), 'garanzia-demo.png')
+    const res = await fetch(`${PB_URL}/api/collections/documents/records`, {
+      method: 'POST',
+      headers: { Authorization: token },
+      body: form,
+    })
+    if (res.ok) log('documento demo creato (SEED_DEMO)')
+    else log(`WARN: documento demo fallito (${res.status})`)
+  }
 }
 
 async function main() {
@@ -370,14 +613,23 @@ async function main() {
   log(`connesso a PocketBase in ${PB_URL}`)
 
   await ensureUserNameField(token)
-  await closePublicRegistration(token)
+  const roleFieldAdded = await ensureField(token, 'users', {
+    name: 'role',
+    type: 'select',
+    values: ['admin', 'member'],
+    maxSelect: 1,
+  })
+  const activeFieldAdded = await ensureField(token, 'users', bool('is_active'))
 
   const usersCol = await getCollection(token, 'users')
   const usersId = usersCol?.id
   if (!usersId) throw new Error('Collezione users non trovata')
 
   const familyUser1 = await ensureFamilyUser(token, '1')
-  await ensureFamilyUser(token, '2')
+  const familyUser2 = await ensureFamilyUser(token, '2')
+  await backfillUserRoles(token, roleFieldAdded || activeFieldAdded)
+  await restrictUserCreationToAdmins(token)
+  await applyActiveRules(token)
 
   const categories = await ensureCollection(token, {
     name: 'categories',
@@ -600,7 +852,10 @@ async function main() {
     { publicRead: true },
   )
 
-  await seed(token, { usersId })
+  await seed(token, {
+    usersId,
+    familyUsers: [familyUser1, familyUser2].filter(Boolean),
+  })
 
   const allUsers = await listRecords(token, 'users')
   await upsertMeta(token, 'initialized', allUsers.length > 0 ? 'true' : 'no-users')

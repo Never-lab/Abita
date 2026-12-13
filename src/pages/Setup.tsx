@@ -83,6 +83,8 @@ export default function Setup() {
         password: famPassword,
         passwordConfirm: famConfirm,
         name: famName.trim(),
+        role: 'admin',
+        is_active: true,
       })
       if (hasSecond) {
         await pb.collection('users').create({
@@ -90,6 +92,8 @@ export default function Setup() {
           password: fam2Password,
           passwordConfirm: fam2Confirm,
           name: fam2Name.trim(),
+          role: 'member',
+          is_active: true,
         })
       }
 
