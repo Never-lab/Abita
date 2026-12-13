@@ -3,17 +3,20 @@
 > Analisi completa dello stato attuale (dicembre 2026): cosa esiste, cosa va
 > rivisto, cosa manca e in che ordine di priorità — con attenzione a
 > **famiglie numerose** e a **chi vive da solo**.
-> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 21 controlli),
-> test UI nel browser (desktop e mobile emulato), deploy reale su Railway.
-> Aggiornato al 13/12/2026 dopo la P1 (membri, abituali, categorie).
+> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 23 controlli
+> più `check-nutrition` e `check-flyers` in CI), test UI nel browser (desktop e
+> mobile emulato), deploy reale su Railway.
+> Aggiornato al 13/12/2026 dopo P1 (membri, abituali, categorie), copertura
+> alimentare v2 e volantini offerte in spesa.
 
 ## Sintesi
 
 Abita copre già il ciclo domestico quotidiano: spesa condivisa realtime con
-coda offline, dispensa con scadenze e scansione barcode (EAN + GS1 2D),
-copertura alimentare, task ricorrenti, menu settimanale, spese con saldi,
-contatti e documenti con allegati. Tre lingue complete (IT/EN/ES) con
-controllo di parità in CI.
+coda offline (con volantini offerte dei supermercati da cui selezionare i
+prodotti in offerta), dispensa con scadenze e scansione barcode (EAN + GS1 2D),
+copertura alimentare a ruoli multipli con qualità nutrizionale, task
+ricorrenti, menu settimanale, spese con saldi, contatti e documenti con
+allegati. Tre lingue complete (IT/EN/ES) con controllo di parità in CI.
 
 I limiti principali non sono più nelle funzioni base, ma attorno ad esse:
 **modifica completa degli oggetti** (spese e prodotti in dispensa non sono
@@ -27,13 +30,13 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 
 | Modulo | Stato | Note |
 |---|---|---|
-| Home «Oggi» | ✅ | Task dovuti, scadenze ≤3gg, spesa aperta |
+| Home «Oggi» | ✅ | Task dovuti, scadenze ≤3gg, spesa aperta, promemoria volantini al penultimo/ultimo giorno di validità |
 | Spesa realtime + offline | ✅ | Coda offline solo per la spesa |
 | Prodotti abituali | ✅ | CRUD completo in Spesa + segnalibro dai comprati |
 | Template spesa | ⚠️ | Applicazione in UI; creazione/modifica solo via DB |
 | Dispensa + scadenze | ✅ | Batch separati per scadenza possibili |
 | Suggerimenti da abitudini | ✅ | Home (riacquisto/variazione), chip Spesa, consigli copertura, ingredienti e piatti storici nel Menu |
-| Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato» |
+| Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato»; fallback Open Products Facts per il non-food |
 | Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
 | Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
 | Copertura alimentare + stime | ✅ | Ruoli multipli per prodotto con qualità (Nutri-Score/fibre/zuccheri); stati per gruppo con esempi; stime macro (kcal, proteine) |
@@ -92,6 +95,22 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
   richiede un account personale (API di scrittura autenticata): nell'app
   c'è il collegamento diretto, la memoria locale copre il caso d'uso
   familiare senza credenziali condivise.
+- **Volantini offerte in spesa**: upload foto/PDF con supermercato e validità;
+  dai PDF con livello di testo il browser estrae una volta sola testo,
+  supermercato e date (pdfjs in chunk lazy fuori precache, pattern date
+  IT numeriche/testuali in `src/lib/flyerText.ts` con check in CI), e il
+  **testo estratto resta salvato nel record** (`extracted_text`, pochi KB)
+  accanto al PDF per rileggere le info senza riaprire il file — nessun
+  servizio di conversione lato server (decisione: container unico
+  PocketBase, niente sidecar Rust/Python). Da un volantino si aggiungono
+  prodotti in offerta con prezzo (`offer_price`, badge in lista); la Home
+  ricorda il volantino al penultimo e ultimo giorno di validità; a fine
+  validità il volantino viene **eliminato automaticamente** (file incluso,
+  voci in lista sganciate ma conservate col prezzo) sia dal client alla
+  prima apertura di Home/Spesa sia dal bootstrap a ogni avvio del container
+  — così lo storage non si accumula e non restano offerte scadute. Per le
+  foto dei volantini cartacei nessuna estrazione possibile: niente testo,
+  i campi si compilano a mano (OCR in P2).
 - **Fix bootstrap su volume fresco**: il seed demo usava la vecchia
   `catByName` (crash con `SEED_DEMO=1` su DB vuoto, intercettato dalla CI);
   la pipeline ora attende la riga "bootstrap completato" prima dello smoke
@@ -168,21 +187,23 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 - **Insight nutrizionali mirati**: in copertura sono già esposti qualità,
   avviso zuccheri alti e fibre per prodotto; restano target per persona
   (dimensione famiglia) e dettagli sale/fibra per gruppo.
-- **OCR assistito sui volantini**: Tesseract.js (OCR nel browser, supporta
-  l'italiano) può estrarre il testo dalla foto del volantino, ma scarica
-  motore + dati lingua alla prima esecuzione e su impaginazioni a colonne
-  con prezzi grafici l'abbinamento prodotto→prezzo resta da confermare a
-  mano. Nessuna API pubblica gratuita ufficiale delle catene italiane per
-  i volantini è nota: la selezione offerte resta manuale (con barcode→
-  Open Food Facts già automatizzato puntando lo scanner sui codici EAN
-  stampati sul volantino).
+- **OCR assistito per foto e PDF scansionati dei volantini**: i PDF con
+  livello di testo sono già coperti (estrazione info fatta, vedi sopra);
+  resta scoperto il caso foto del volantino cartaceo / PDF immagine.
+  Tesseract.js (OCR nel browser, supporta l'italiano) potrebbe estrarne il
+  testo, ma scarica motore + dati lingua alla prima esecuzione e su
+  impaginazioni a colonne con prezzi grafici l'abbinamento prodotto→prezzo
+  resterebbe da confermare a mano. Nessuna API pubblica gratuita ufficiale
+  delle catene italiane per i volantini è nota: la selezione offerte resta
+  manuale (con barcode→Open Food Facts già automatizzato puntando lo
+  scanner sui codici EAN stampati sul volantino).
 - **Anteprima documenti in-app** (lightbox foto/PDF) e collegamento
   spesa ↔ scontrino fotografato.
 - **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.
 - **Dark mode** (oggi solo tema chiaro) con preferenza di sistema.
 - **Budget di performance in CI** (code-splitting per rotta, font self-hosted,
-  scanner fuori precache e miniature ridotte sono già stati fatti: restano
-  budget numerici in CI e code-split delle librerie più pesanti).
+  scanner ZXing e pdfjs fuori precache con cache runtime al primo uso, e
+  miniature ridotte sono già stati fatti: restano budget numerici in CI).
 - **Container non-root** e aggiornamenti dipendenze (audit npm: 4 moderate
   transitive); policy di aggiornamento PocketBase pinnato documentata.
 
@@ -212,8 +233,8 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 | Area | Oggi | Da aggiungere |
 |---|---|---|
-| Logica pura (`gs1`, `nutrition`, `barcode`) | Test manuali ad hoc (parser GS1 provato a mano su 4 formati) | Unit test in CI (vitest) per: GS1 tutti i formati, mapFoodGroup, quantità multipack, coverage/totals, date relative |
-| Flussi UI | Smoke API (21 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, menu→spesa) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
+| Logica pura (`gs1`, `nutrition`, `barcode`, `flyerText`) | In CI senza framework (script Node): coverage/ruoli/qualità (`check-nutrition`), estrazione info volantini (`check-flyers`); parser GS1 provato a mano su 4 formati | Unit test estesi (vitest o script) per: GS1 tutti i formati, quantità multipack, totals, date relative |
+| Flussi UI | Smoke API (23 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, copertura v2, volantino PDF→offerta→lista, promemoria ed eliminazione automatica) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
 | Device reali | Emulazione CDP 390px | Matrice fisica Android/iOS/desktop (P0-1) |
 | Offline | Coda spesa provata a codice | Test airplane-mode su device |
 | Lingue | Parità chiavi in CI ✓ | Controllo anche dei nuovi testi a ogni PR (già attivo) |
