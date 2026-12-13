@@ -4,6 +4,8 @@ import { pb, type AppUser } from './pb'
 interface AuthState {
   user: AppUser | null
   isLoading: boolean
+  /** False per i profili limitati (sola lettura/spunta): le scritture complete sono bloccate anche lato server. */
+  canWrite: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => void
 }
@@ -11,6 +13,7 @@ interface AuthState {
 const AuthContext = createContext<AuthState>({
   user: null,
   isLoading: true,
+  canWrite: false,
   login: async () => {},
   logout: () => {},
 })
@@ -59,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, canWrite: user?.role !== 'limited', login, logout }}>
       {children}
     </AuthContext.Provider>
   )

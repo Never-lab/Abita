@@ -485,6 +485,47 @@ async function main() {
       },
     })
     check('membro non-admin NON può creare account', !tryCreate.ok, `status ${tryCreate.status}`)
+
+    // Profilo limitato: legge e spunta, ma non crea/elimina contenuti (regole server)
+    const limitedEmail = `smoke-limited-${Date.now()}@example.com`
+    const createdLimited = await api('/api/collections/users/records', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: limitedEmail,
+        password: 'SmokeLimited123!',
+        passwordConfirm: 'SmokeLimited123!',
+        name: 'SMOKE Limited',
+        role: 'limited',
+        is_active: true,
+      },
+    })
+    check(
+      'admin crea un profilo limitato',
+      createdLimited.ok && createdLimited.data?.role === 'limited',
+      `status ${createdLimited.status}`,
+    )
+    let limitedId = createdLimited.ok ? createdLimited.data.id : null
+    if (limitedId) {
+      const lLogin = await login(limitedEmail, 'SmokeLimited123!')
+      const lToken = lLogin.data?.token
+      const tryExpense = await api('/api/collections/expenses/records', {
+        method: 'POST',
+        token: lToken,
+        body: { title: `SMOKE vietato ${Date.now()}`, amount: 1 },
+      })
+      check('profilo limitato NON può creare spese', !tryExpense.ok, `status ${tryExpense.status}`)
+      const toggle = createdId
+        ? await api(`/api/collections/shopping_items/records/${createdId}`, {
+            method: 'PATCH',
+            token: lToken,
+            body: { status: 'to_buy' },
+          })
+        : { ok: false, status: 0 }
+      check('profilo limitato PUÒ spuntare la lista della spesa', toggle.ok, `status ${toggle.status}`)
+      // pulizia limitato come superuser qui sotto insieme al membro
+      var limitedCleanupId = limitedId
+    }
     // pulizia come superuser (credenziali dai default CI/locale)
     const suLogin = await api('/api/collections/_superusers/auth-with-password', {
       method: 'POST',
@@ -498,6 +539,12 @@ async function main() {
         method: 'DELETE',
         token: suLogin.data.token,
       })
+      if (typeof limitedCleanupId !== 'undefined' && limitedCleanupId) {
+        await api(`/api/collections/users/records/${limitedCleanupId}`, {
+          method: 'DELETE',
+          token: suLogin.data.token,
+        })
+      }
     }
   }
 

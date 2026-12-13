@@ -64,7 +64,7 @@ function mondayOfISO(iso: string): string {
 }
 
 export default function Menu() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -322,14 +322,21 @@ export default function Menu() {
           {slotLabel(slot)}
         </p>
         {entries.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => openNew(day, slot)}
-            className="flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-stone-300 bg-white/60 px-2 text-xs font-semibold text-stone-500 transition active:scale-[0.98] hover:border-leaf hover:text-leaf-dark"
-          >
-            <Plus className="size-5" />
-            {t('menu.addMeal', { slot: slotLabel(slot).toLowerCase() })}
-          </button>
+          canWrite ? (
+            <button
+              type="button"
+              onClick={() => openNew(day, slot)}
+              className="flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-stone-300 bg-white/60 px-2 text-xs font-semibold text-stone-500 transition active:scale-[0.98] hover:border-leaf hover:text-leaf-dark"
+            >
+              <Plus className="size-5" />
+              {t('menu.addMeal', { slot: slotLabel(slot).toLowerCase() })}
+            </button>
+          ) : (
+            <div className="flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-stone-300 bg-white/60 px-2 text-xs font-semibold text-stone-400">
+              <Plus className="size-5" />
+              {t('menu.addMeal', { slot: slotLabel(slot).toLowerCase() })}
+            </div>
+          )
         ) : (
           entries.map((entry) => (
             <article key={entry.id} className="rounded-2xl border border-stone-200 bg-white p-3">

@@ -80,7 +80,7 @@ const TYPE_BOX: Record<CalendarEventType, string> = {
 const ALL_TYPES: CalendarEventType[] = ['task', 'expense', 'document', 'pantry', 'flyer', 'meal', 'note']
 
 export default function Calendario() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -288,20 +288,22 @@ export default function Calendario() {
             <CalendarPlus className="size-4" />
             {t('calendar.exportIcs')}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (showNoteForm) resetNoteForm()
-              else {
-                setNoteDate(selected)
-                setShowNoteForm(true)
-              }
-            }}
-            className="btn-primary shrink-0 !px-4"
-          >
-            {showNoteForm ? <X className="size-5" /> : <Plus className="size-5" />}
-            {t('calendar.addNote')}
-          </button>
+          {canWrite && (
+            <button
+              type="button"
+              onClick={() => {
+                if (showNoteForm) resetNoteForm()
+                else {
+                  setNoteDate(selected)
+                  setShowNoteForm(true)
+                }
+              }}
+              className="btn-primary shrink-0 !px-4"
+            >
+              {showNoteForm ? <X className="size-5" /> : <Plus className="size-5" />}
+              {t('calendar.addNote')}
+            </button>
+          )}
         </div>
       </div>
 

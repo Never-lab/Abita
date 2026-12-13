@@ -88,7 +88,7 @@ interface LookupMsg {
 }
 
 export default function Dispensa() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -632,20 +632,22 @@ export default function Dispensa() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.pantry')}</h1>
           <p className="text-sm text-stone-500">{inHomeLabel}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setScannerOpen(true)}
-            className="btn-ghost"
-          >
-            <ScanBarcode className="size-5 text-leaf" />
-            {t('pantry.scan')}
-          </button>
-          <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
-            {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-            {t('common.add')}
-          </button>
-        </div>
+        {canWrite && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="btn-ghost"
+            >
+              <ScanBarcode className="size-5 text-leaf" />
+              {t('pantry.scan')}
+            </button>
+            <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
+              {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+              {t('common.add')}
+            </button>
+          </div>
+        )}
       </div>
 
       <Suspense fallback={null}>
@@ -1139,14 +1141,16 @@ export default function Dispensa() {
                   >
                     <Pencil className="size-5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item)}
-                    aria-label={t('pantry.removeAria', { name: item.name })}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
-                  >
-                    <Trash2 className="size-5" />
-                  </button>
+                  {canWrite && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item)}
+                      aria-label={t('pantry.removeAria', { name: item.name })}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                    >
+                      <Trash2 className="size-5" />
+                    </button>
+                  )}
                 </div>
 
                 {editingPantryId === item.id && (

@@ -65,7 +65,7 @@ function isImageFile(fileName?: string): boolean {
 }
 
 export default function Spesa() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -597,14 +597,16 @@ export default function Spesa() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.shopping')}</h1>
           <p className="text-sm text-stone-500">{toBuyLabel}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((v) => !v)}
-          className="btn-primary shrink-0"
-        >
-          {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-          {t('shopping.addButton')}
-        </button>
+        {canWrite && (
+          <button
+            type="button"
+            onClick={() => setShowForm((v) => !v)}
+            className="btn-primary shrink-0"
+          >
+            {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+            {t('shopping.addButton')}
+          </button>
+        )}
       </div>
 
       {showForm && (
@@ -1159,14 +1161,16 @@ export default function Spesa() {
                     >
                       <Pencil className="size-5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item)}
-                      aria-label={t('shopping.removeItem', { name: item.name })}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
-                    >
-                      <Trash2 className="size-5" />
-                    </button>
+                    {canWrite && (
+                      <button
+                        type="button"
+                        onClick={() => onDelete(item)}
+                        aria-label={t('shopping.removeItem', { name: item.name })}
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                      >
+                        <Trash2 className="size-5" />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1242,14 +1246,16 @@ export default function Spesa() {
                       <Bookmark className="size-5" />
                     )}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item)}
-                    aria-label={t('shopping.deleteItem', { name: item.name })}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:text-red-600"
-                  >
-                    <Trash2 className="size-5" />
-                  </button>
+                  {canWrite && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item)}
+                      aria-label={t('shopping.deleteItem', { name: item.name })}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:text-red-600"
+                    >
+                      <Trash2 className="size-5" />
+                    </button>
+                  )}
                 </li>
                 )
               })}

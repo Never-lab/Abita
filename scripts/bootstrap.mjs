@@ -344,6 +344,9 @@ const DATA_COLLECTIONS = [
   'contacts',
   'documents',
   'known_products',
+  'flyers',
+  'calendar_notes',
+  'notifications',
 ]
 
 /**
@@ -374,6 +377,54 @@ async function applyActiveRules(token) {
     else log(`WARN: migrazione regole ${name} fallita (${res.status})`)
   }
   if (updated > 0) log(`regole di accesso aggiornate (is_active) su ${updated} collezioni`)
+}
+
+const WRITE_RULE =
+  "@request.auth.id != '' && @request.auth.is_active = true && @request.auth.role != 'limited'"
+
+/**
+ * Profili limitati ("sola lettura/spunta", es. ragazzi): lettura per tutti
+ * gli attivi; scritture complete solo ad admin/member. Eccezioni per le
+ * spunte quotidiane: aggiornamento voci spesa (comprato/in lista),
+ * completamento task, passo quantità in dispensa (update pantry/shopping),
+ * memoria prodotti e notifiche (generate anche dalle spunte).
+ * Idempotente: riapplicata a ogni avvio.
+ */
+async function applyLimitedRules(token) {
+  // Il ruolo "limited" deve esistere tra i valori consentiti del campo role.
+  const usersCol = await getCollection(token, 'users')
+  if (usersCol) {
+    const fields = (usersCol.fields ?? []).map((f) =>
+      f.name === 'role' && Array.isArray(f.values) && !f.values.includes('limited')
+        ? { ...f, values: [...f.values, 'limited'] }
+        : f,
+    )
+    await api(`/api/collections/${usersCol.id}`, { method: 'PATCH', token, body: { fields } })
+  }
+
+  const perCollection = {
+    shopping_items: { createRule: WRITE_RULE, updateRule: AUTH_RULE, deleteRule: WRITE_RULE },
+    pantry_items: { createRule: WRITE_RULE, updateRule: AUTH_RULE, deleteRule: WRITE_RULE },
+    task_completions: { createRule: AUTH_RULE, updateRule: WRITE_RULE, deleteRule: WRITE_RULE },
+    known_products: { createRule: AUTH_RULE, updateRule: AUTH_RULE, deleteRule: WRITE_RULE },
+    notifications: { createRule: AUTH_RULE, updateRule: WRITE_RULE, deleteRule: WRITE_RULE },
+  }
+  for (const name of DATA_COLLECTIONS) {
+    const col = await getCollection(token, name)
+    if (!col) continue
+    const specific = perCollection[name] ?? {
+      createRule: WRITE_RULE,
+      updateRule: WRITE_RULE,
+      deleteRule: WRITE_RULE,
+    }
+    const res = await api(`/api/collections/${col.id}`, {
+      method: 'PATCH',
+      token,
+      body: { listRule: AUTH_RULE, viewRule: AUTH_RULE, ...specific },
+    })
+    if (!res.ok) log(`WARN: regole profilo limitato su ${name} fallite (${res.status})`)
+  }
+  log('regole profilo limitato applicate alle collezioni dati')
 }
 
 /**
@@ -1015,6 +1066,7 @@ async function main() {
   })
   await cleanupOldNotifications(token)
   await ensureFeedToken(token)
+  await applyLimitedRules(token)
 
   // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
   // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla

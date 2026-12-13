@@ -41,7 +41,7 @@ interface Settlement {
 }
 
 export default function Spese() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -278,10 +278,12 @@ export default function Spese() {
               </p>
             )}
         </div>
-        <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
-          {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-          {t('expenses.newExpense')}
-        </button>
+        {canWrite && (
+          <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
+            {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+            {t('expenses.newExpense')}
+          </button>
+        )}
       </div>
 
       <div className="flex items-center gap-1.5">
@@ -552,14 +554,16 @@ export default function Spese() {
               >
                 <Pencil className="size-5" />
               </button>
-              <button
-                type="button"
-                onClick={() => onDelete(expense)}
-                aria-label={t('expenses.deleteAria', { title: expense.title })}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
-              >
-                <Trash2 className="size-5" />
-              </button>
+              {canWrite && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(expense)}
+                  aria-label={t('expenses.deleteAria', { title: expense.title })}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                >
+                  <Trash2 className="size-5" />
+                </button>
+              )}
             </li>
           ))}
         </ul>

@@ -93,6 +93,7 @@ home:
   suggestionsTitle: "Suggested for you"
   flyersExpiringTitle: "Flyers expiring"
   docsExpiringTitle: "Documents expiring"
+  limitedHint: "Limited profile: you can browse everything and tick off shopping and tasks, but not add or remove content."
   flyerExpiresToday: "Last day: {date}"
   flyerExpiresTomorrow: "Expires tomorrow ({date}): grab the offers today"
   suggestionFrequent: "bought {count} times"
@@ -661,6 +662,7 @@ members:
   role: Role
   roleAdmin: Administrator
   roleMember: Member
+  roleLimited: Limited
   active: Active
   inactive: Deactivated
   you: You

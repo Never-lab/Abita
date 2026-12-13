@@ -93,6 +93,7 @@ home:
   suggestionsTitle: "Consigliati per te"
   flyersExpiringTitle: "Volantini in scadenza"
   docsExpiringTitle: "Documenti in scadenza"
+  limitedHint: "Profilo limitato: puoi consultare tutto e spuntare spesa e task, ma non aggiungere o eliminare contenuti."
   flyerExpiresToday: "Ultimo giorno: {date}"
   flyerExpiresTomorrow: "Scade domani ({date}): approfittane oggi"
   suggestionFrequent: "comprato {count} volte"
@@ -661,6 +662,7 @@ members:
   role: Ruolo
   roleAdmin: Amministratore
   roleMember: Membro
+  roleLimited: Limitato
   active: Attivo
   inactive: Disattivato
   you: Tu

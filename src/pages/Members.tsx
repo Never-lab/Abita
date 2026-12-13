@@ -11,7 +11,7 @@ import { initials } from '../lib/utils'
 import { Badge, EmptyState, Label } from '../components/ui'
 import { cn } from '../lib/cn'
 
-type Role = 'admin' | 'member'
+type Role = 'admin' | 'member' | 'limited'
 
 export default function Members() {
   const { user } = useAuth()
@@ -51,7 +51,7 @@ export default function Members() {
     setEditingId(member.id)
     setName(member.name ?? '')
     setEmail(member.email)
-    setRole(member.role === 'admin' ? 'admin' : 'member')
+    setRole(member.role === 'admin' || member.role === 'limited' ? member.role : 'member')
     setPassword('')
     setConfirm('')
     setShowForm(true)
@@ -179,6 +179,7 @@ export default function Members() {
             <Label>{t('members.role')}</Label>
             <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="field">
               <option value="member">{t('members.roleMember')}</option>
+              <option value="limited">{t('members.roleLimited')}</option>
               <option value="admin">{t('members.roleAdmin')}</option>
             </select>
           </div>
@@ -246,8 +247,14 @@ export default function Members() {
                     </p>
                     <p className="truncate text-sm text-stone-400">{member.email}</p>
                     <p className="mt-1 flex flex-wrap gap-1.5">
-                      <Badge tone={member.role === 'admin' ? 'green' : 'stone'}>
-                        {member.role === 'admin' ? t('members.roleAdmin') : t('members.roleMember')}
+                      <Badge
+                        tone={member.role === 'admin' ? 'green' : member.role === 'limited' ? 'amber' : 'stone'}
+                      >
+                        {member.role === 'admin'
+                          ? t('members.roleAdmin')
+                          : member.role === 'limited'
+                            ? t('members.roleLimited')
+                            : t('members.roleMember')}
                       </Badge>
                       <Badge tone={isActive ? 'green' : 'red'}>
                         {isActive ? t('members.active') : t('members.inactive')}

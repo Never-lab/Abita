@@ -18,7 +18,7 @@ import {
 import { Badge, EmptyState, Label, SectionTitle } from '../components/ui'
 
 export default function TaskPage() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -214,10 +214,12 @@ export default function TaskPage() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.tasks')}</h1>
           <p className="text-sm text-stone-500">{t('tasks.subtitle')}</p>
         </div>
-        <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
-          {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-          {t('tasks.new')}
-        </button>
+        {canWrite && (
+          <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
+            {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+            {t('tasks.new')}
+          </button>
+        )}
       </div>
 
       {showForm && (

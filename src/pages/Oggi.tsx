@@ -236,6 +236,12 @@ export default function Oggi() {
         </Link>
       </div>
 
+      {user?.role === 'limited' && (
+        <div className="card border-amber-300 bg-amber-50 text-sm font-medium text-amber-900 lg:col-span-2 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+          {t('home.limitedHint')}
+        </div>
+      )}
+
       {loading ? (
         <p className="py-10 text-center text-sm text-stone-400 lg:col-span-2">{t('common.loading')}</p>
       ) : (

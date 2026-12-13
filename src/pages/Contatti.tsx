@@ -37,7 +37,7 @@ function isImageFile(fileName?: string): boolean {
 }
 
 export default function Contatti() {
-  const { user } = useAuth()
+  const { user, canWrite } = useAuth()
   const { t } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -195,17 +195,19 @@ export default function Contatti() {
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.contacts')}</h1>
             <p className="text-sm text-stone-500">{t('contacts.subtitle')}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (showContactForm) resetContactForm()
-              else setShowContactForm(true)
-            }}
-            className="btn-primary shrink-0"
-          >
-            {showContactForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-            {t('contacts.addContact')}
-          </button>
+          {canWrite && (
+            <button
+              type="button"
+              onClick={() => {
+                if (showContactForm) resetContactForm()
+                else setShowContactForm(true)
+              }}
+              className="btn-primary shrink-0"
+            >
+              {showContactForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+              {t('contacts.addContact')}
+            </button>
+          )}
         </div>
 
         {showContactForm && (
@@ -345,17 +347,19 @@ export default function Contatti() {
           <h2 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
             {t('contacts.docsTitle')}
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              if (showDocForm) resetDocForm()
-              else setShowDocForm(true)
-            }}
-            className="btn-primary shrink-0"
-          >
-            {showDocForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-            {t('contacts.addDocument')}
-          </button>
+          {canWrite && (
+            <button
+              type="button"
+              onClick={() => {
+                if (showDocForm) resetDocForm()
+                else setShowDocForm(true)
+              }}
+              className="btn-primary shrink-0"
+            >
+              {showDocForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
+              {t('contacts.addDocument')}
+            </button>
+          )}
         </div>
 
         {showDocForm && (
