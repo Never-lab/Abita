@@ -48,7 +48,7 @@ else
 fi
 
 echo "[entrypoint] avvio PocketBase sulla porta $PORT..."
-pocketbase serve --http="0.0.0.0:$PORT" --dir /pb_data --publicDir /pb_public &
+pocketbase serve --http="0.0.0.0:$PORT" --dir /pb_data --publicDir /pb_public --hooksDir /pb_hooks &
 PB_PID=$!
 
 echo "[entrypoint] attendo che risponda..."

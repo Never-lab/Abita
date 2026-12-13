@@ -175,6 +175,11 @@ export interface AppNotification extends BaseRecord {
   expand?: { actor?: AppUser }
 }
 
+export interface AppSecret extends BaseRecord {
+  key: string
+  value?: string
+}
+
 export interface AppMeta extends BaseRecord {
   key: string
   value?: string

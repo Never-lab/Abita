@@ -30,6 +30,7 @@ RUN apk add --no-cache ca-certificates nodejs sqlite unzip \
 # La build Vite viene servita da PocketBase stesso (pb_public)
 COPY --from=build /app/dist /pb_public
 COPY scripts/bootstrap.mjs /bootstrap.mjs
+COPY pb_hooks/calendar_feed.pb.js /pb_hooks/calendar_feed.pb.js
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

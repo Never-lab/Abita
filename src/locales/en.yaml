@@ -482,6 +482,12 @@ calendar:
   exportIcs: "Export .ics"
   exportDone: "{count} events exported"
   exportEmpty: "No upcoming events to export"
+  feedTitle: "External calendar subscription"
+  feedHint: "Add this address once to Google Calendar or Apple Calendar (new calendar from URL): it updates by itself, no manual re-export. Treat it like a password: anyone holding it can read the deadlines."
+  feedCopy: Copy
+  feedCopied: Copied
+  feedCopyFailed: "Copy failed: select the address and copy it manually"
+  feedUnavailable: "Feed not available yet."
   paid: Paid
   toPay: "To pay"
   types:

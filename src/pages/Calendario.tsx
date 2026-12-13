@@ -3,8 +3,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
   CalendarPlus,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   FileText,
   ListChecks,
   Newspaper,
@@ -32,6 +34,7 @@ import {
 import { formatMoney, storedCurrency } from '../lib/currency'
 import { localeTag } from '../lib/i18n'
 import type {
+  AppSecret,
   CalendarNote,
   Expense,
   Flyer,
@@ -100,6 +103,22 @@ export default function Calendario() {
   const flyersQuery = useCollection<Flyer>('flyers')
   const mealsQuery = useCollection<MealEntry>('meal_entries')
   const notesQuery = useCollection<CalendarNote>('calendar_notes', { sort: 'date' })
+  const feedTokenQuery = useCollection<AppSecret>('app_secrets', {
+    filter: "key = 'calendar_feed_token'",
+  })
+  const feedToken = feedTokenQuery.data?.[0]?.value ?? ''
+  const feedUrl = feedToken ? `${window.location.origin}/api/feed.ics?k=${feedToken}` : ''
+  const [feedCopied, setFeedCopied] = useState(false)
+  const onCopyFeedUrl = async () => {
+    if (!feedUrl) return
+    try {
+      await navigator.clipboard.writeText(feedUrl)
+      setFeedCopied(true)
+      setTimeout(() => setFeedCopied(false), 2000)
+    } catch {
+      toast(t('calendar.feedCopyFailed'), 'offline')
+    }
+  }
 
   useEffect(() => {
     void cleanupExpiredFlyers(queryClient)
@@ -520,6 +539,34 @@ export default function Calendario() {
             })}
           </ul>
         )}
+      </section>
+
+      <section>
+        <SectionTitle>{t('calendar.feedTitle')}</SectionTitle>
+        <div className="card flex flex-col gap-2.5">
+          <p className="text-sm text-stone-500">{t('calendar.feedHint')}</p>
+          {feedUrl ? (
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={feedUrl}
+                aria-label={t('calendar.feedTitle')}
+                className="field min-w-0 flex-1 text-xs"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <button
+                type="button"
+                onClick={() => void onCopyFeedUrl()}
+                className="btn-ghost shrink-0 !px-3.5 text-sm"
+              >
+                {feedCopied ? <Check className="size-4 text-leaf" /> : <Copy className="size-4" />}
+                {feedCopied ? t('calendar.feedCopied') : t('calendar.feedCopy')}
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm text-stone-400">{t('calendar.feedUnavailable')}</p>
+          )}
+        </div>
       </section>
     </div>
   )

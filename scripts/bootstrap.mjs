@@ -11,6 +11,8 @@
  *   SEED_DEMO=1 per dati di esempio (solo sviluppo locale!)
  */
 
+import { randomBytes } from 'node:crypto'
+
 const PB_URL = (process.env.PB_URL || 'http://127.0.0.1:8080').replace(/\/$/, '')
 // Regola standard: solo utenti autenticati E attivi. Un membro disattivato
 // (is_active=false) viene bloccato dal server su tutte le collezioni dati.
@@ -212,6 +214,49 @@ async function cleanupOldNotifications(token) {
     if (del.ok) removed++
   }
   if (removed > 0) log(`pulizia notifiche: rimosse ${removed} notifiche oltre i 30 giorni`)
+}
+
+/**
+ * Token del feed calendario in abbonamento (.ics): collezione non pubblica
+ * in scrittura (solo superuser/bootstrap), leggibile dai familiari attivi
+ * per mostrare l'URL nella pagina Calendario. Generato una volta sola.
+ */
+async function ensureFeedToken(token) {
+  let col = await getCollection(token, 'app_secrets')
+  if (!col) {
+    const res = await api('/api/collections', {
+      method: 'POST',
+      token,
+      body: {
+        name: 'app_secrets',
+        type: 'base',
+        fields: [text('key', true), text('value')],
+        listRule: AUTH_RULE,
+        viewRule: AUTH_RULE,
+        createRule: null,
+        updateRule: null,
+        deleteRule: null,
+      },
+    })
+    if (!res.ok) {
+      log(`WARN: creazione collezione app_secrets non riuscita (${res.status})`)
+      return
+    }
+    col = res.data
+    log('collezione app_secrets creata')
+  }
+  const existing = await listRecords(
+    token,
+    'app_secrets',
+    `filter=${encodeURIComponent(`key = "calendar_feed_token"`)}`,
+  )
+  if (existing.length === 0) {
+    await createRecord(token, 'app_secrets', {
+      key: 'calendar_feed_token',
+      value: randomBytes(24).toString('hex'),
+    })
+    log('token feed calendario generato')
+  }
 }
 
 /** Crea/aggiorna una chiave in app_meta (stato pubblico letto dalla UI). */
@@ -969,6 +1014,7 @@ async function main() {
     ],
   })
   await cleanupOldNotifications(token)
+  await ensureFeedToken(token)
 
   // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
   // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla
