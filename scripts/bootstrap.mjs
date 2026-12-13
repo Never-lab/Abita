@@ -888,9 +888,13 @@ async function main() {
       date('valid_from'),
       date('valid_until'),
       text('note'),
+      // Testo/Markdown estratto dal PDF nel browser all'upload: pochi KB,
+      // rileggibile in futuro senza riaprire il file originale.
+      { name: 'extracted_text', type: 'text', max: 200000 },
       rel('added_by', usersId),
     ],
   })
+  await ensureField(token, 'flyers', { name: 'extracted_text', type: 'text', max: 200000 })
   await ensureField(token, 'shopping_items', rel('flyer', flyers.id))
   await ensureField(token, 'shopping_items', num('offer_price'))
   await cleanupExpiredFlyers(token)

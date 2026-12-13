@@ -93,6 +93,7 @@ export default function Spesa() {
   const [flyerFile, setFlyerFile] = useState<File | null>(null)
   const [flyerBusy, setFlyerBusy] = useState(false)
   const [flyerReading, setFlyerReading] = useState(false)
+  const [flyerText, setFlyerText] = useState('')
   const flyerInputRef = useRef<HTMLInputElement>(null)
   const [openFlyerId, setOpenFlyerId] = useState<string | null>(null)
   const [ofName, setOfName] = useState('')
@@ -423,6 +424,7 @@ export default function Spesa() {
     setFlyerFrom('')
     setFlyerUntil('')
     setFlyerFile(null)
+    setFlyerText('')
     if (flyerInputRef.current) flyerInputRef.current.value = ''
     setShowFlyerForm(false)
   }
@@ -441,6 +443,9 @@ export default function Spesa() {
       formData.append('supermarket', market)
       if (flyerFrom) formData.append('valid_from', dateFieldValue(flyerFrom))
       if (flyerUntil) formData.append('valid_until', dateFieldValue(flyerUntil))
+      // Testo estratto dal PDF (ibrido PDF+MD): in backend resta anche il
+      // testo, così le informazioni sono rileggibili senza riaprire il file.
+      if (flyerText.trim()) formData.append('extracted_text', flyerText.trim().slice(0, 100000))
       if (user?.id) formData.append('added_by', user.id)
       formData.append('file', flyerFile)
       await pb.collection('flyers').create(formData)
@@ -466,7 +471,8 @@ export default function Spesa() {
     setFlyerReading(true)
     try {
       const { extractFlyerInfoFromPdf } = await import('../lib/pdfFlyer')
-      const { info } = await extractFlyerInfoFromPdf(file)
+      const { info, text } = await extractFlyerInfoFromPdf(file)
+      if (text.trim()) setFlyerText(text)
       if (info.supermarket) {
         setFlyerMarket((prev) => (prev.trim() ? prev : info.supermarket ?? ''))
       }

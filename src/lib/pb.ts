@@ -65,6 +65,8 @@ export interface Flyer extends BaseRecord {
   valid_from?: string
   valid_until?: string
   note?: string
+  /** Testo estratto dal PDF all'upload (pochi KB), per rileggere le info senza riaprire il file. */
+  extracted_text?: string
   added_by?: string
 }
 

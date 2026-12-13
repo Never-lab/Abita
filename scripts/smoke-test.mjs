@@ -345,6 +345,7 @@ async function main() {
     )
     const form = new FormData()
     form.append('supermarket', `SMOKE volantino ${Date.now()}`)
+    form.append('extracted_text', 'SMOKE testo estratto dal volantino. '.repeat(50))
     form.append('file', new Blob([png], { type: 'image/png' }), 'volantino.png')
     const uploadFlyer = await fetch(`${PB_URL}/api/collections/flyers/records`, {
       method: 'POST',
@@ -354,9 +355,11 @@ async function main() {
     const flyerData = await uploadFlyer.json().catch(() => null)
     if (uploadFlyer.ok && flyerData?.file) flyerId = flyerData.id
     check(
-      'upload volantino con file',
-      uploadFlyer.ok && !!flyerData?.file,
-      `status ${uploadFlyer.status}`,
+      'upload volantino con file e testo estratto (ibrido PDF+MD)',
+      uploadFlyer.ok &&
+        !!flyerData?.file &&
+        (flyerData.extracted_text?.length ?? 0) > 255,
+      `status ${uploadFlyer.status}, extracted_text=${flyerData?.extracted_text?.length ?? 0} caratteri`,
     )
 
     const offer = await api('/api/collections/shopping_items/records', {
