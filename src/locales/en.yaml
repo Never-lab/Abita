@@ -304,6 +304,15 @@ more:
   installAppText: "On Android: browser menu → \"Install app\". On iPhone: Share → \"Add to Home Screen\". It opens full-screen like a real app."
   backupTitle: "Data backup"
   backupText: "PocketBase automatic backups are enabled on the server. Download a copy now and then from the admin panel: it's a single file."
+  backupExport: "Export data (JSON)"
+  backupExportDone: "Backup exported: {count} records"
+  backupExportFailed: "Export failed. Check your connection."
+  backupImport: "Import from JSON file"
+  backupImportConfirm: Import
+  backupImportWarning: "Importing creates or updates records by id (accounts are not touched). Check the file before confirming."
+  backupImportDone: "Import complete: {created} created, {updated} updated, {failed} failed"
+  backupImportFailed: "Invalid file: import cancelled"
+  backupFilesHint: "Document and flyer photos are not included in the JSON file: those need a volume backup."
   offlineTitle: "Out and about, no signal?"
   offlineText: "The shopping list stays visible and you can check items off offline: everything syncs by itself when the network returns."
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpenText,
@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Upload,
   Users,
   Wallet,
   X,
@@ -24,6 +25,7 @@ import { SUPPORTED_LOCALES } from '../lib/i18n'
 import { persistCurrency, storedCurrency, supportedCurrencies } from '../lib/currency'
 import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
 import { invalidate } from '../lib/actions'
+import { exportAllData, importAllData } from '../lib/backup'
 import { useToast } from '../components/Toast'
 import type {
   Category,
@@ -41,6 +43,10 @@ export default function Altro() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const [currency, setCurrency] = useState(() => storedCurrency())
+  const [exportBusy, setExportBusy] = useState(false)
+  const [importFile, setImportFile] = useState<File | null>(null)
+  const [importBusy, setImportBusy] = useState(false)
+  const importInputRef = useRef<HTMLInputElement>(null)
 
   // --- Gestione categorie e reparti ---
   const [showCatForm, setShowCatForm] = useState(false)
@@ -129,6 +135,48 @@ export default function Altro() {
       toast(t('categoriesManage.deleted'))
     } catch {
       toast(t('categoriesManage.deleteFailed'), 'offline')
+    }
+  }
+
+  const onExportBackup = async () => {
+    setExportBusy(true)
+    try {
+      const { json, totalRecords } = await exportAllData()
+      const blob = new Blob([json], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `abita-backup-${new Date().toISOString().slice(0, 10)}.json`
+      link.click()
+      URL.revokeObjectURL(url)
+      toast(t('more.backupExportDone', { count: totalRecords }))
+    } catch {
+      toast(t('more.backupExportFailed'), 'offline')
+    } finally {
+      setExportBusy(false)
+    }
+  }
+
+  const onConfirmImport = async () => {
+    if (!importFile) return
+    setImportBusy(true)
+    try {
+      const text = await importFile.text()
+      const result = await importAllData(text)
+      await queryClient.invalidateQueries()
+      toast(
+        t('more.backupImportDone', {
+          created: result.created,
+          updated: result.updated,
+          failed: result.failed,
+        }),
+      )
+      setImportFile(null)
+      if (importInputRef.current) importInputRef.current.value = ''
+    } catch {
+      toast(t('more.backupImportFailed'), 'offline')
+    } finally {
+      setImportBusy(false)
     }
   }
 
@@ -378,14 +426,70 @@ export default function Altro() {
               <p>{t('more.installAppText')}</p>
             </div>
           </div>
-          <div className="card flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">
-              <HardDriveDownload className="size-5" />
-            </span>
-            <div className="text-sm text-stone-600">
-              <p className="font-semibold text-ink">{t('more.backupTitle')}</p>
-              <p>{t('more.backupText')}</p>
+          <div className="card flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">
+                <HardDriveDownload className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1 text-sm text-stone-600">
+                <p className="font-semibold text-ink">{t('more.backupTitle')}</p>
+                <p>{t('more.backupText')}</p>
+                <p className="mt-1">{t('more.backupFilesHint')}</p>
+              </div>
             </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void onExportBackup()}
+                disabled={exportBusy}
+                className="btn-primary !min-h-11 !px-4 text-sm disabled:opacity-40"
+              >
+                <Download className="size-4" />
+                {t('more.backupExport')}
+              </button>
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="btn-ghost !min-h-11 !px-4 text-sm"
+              >
+                <Upload className="size-4" />
+                {t('more.backupImport')}
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                aria-label={t('more.backupImport')}
+                onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            {importFile && (
+              <div className="flex flex-col gap-2 rounded-2xl bg-amber-50 px-3.5 py-3">
+                <p className="truncate text-sm font-medium text-amber-900">{importFile.name}</p>
+                <p className="text-xs text-amber-800">{t('more.backupImportWarning')}</p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void onConfirmImport()}
+                    disabled={importBusy}
+                    className="btn-primary !min-h-11 flex-1 text-sm disabled:opacity-40"
+                  >
+                    {t('more.backupImportConfirm')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImportFile(null)
+                      if (importInputRef.current) importInputRef.current.value = ''
+                    }}
+                    className="btn-ghost !min-h-11 text-sm"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
           <div className="card flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">

@@ -304,6 +304,15 @@ more:
   installAppText: "En Android: menú del navegador → «Instalar app». En iPhone: Compartir → «Añadir a pantalla de inicio». Se abre a pantalla completa como una app real."
   backupTitle: "Copia de seguridad"
   backupText: "Las copias automáticas de PocketBase están activas en el servidor. Descarga una copia de vez en cuando desde el panel de administración: es un único archivo."
+  backupExport: "Exportar datos (JSON)"
+  backupExportDone: "Copia exportada: {count} registros"
+  backupExportFailed: "Exportación fallida. Comprueba la conexión."
+  backupImport: "Importar desde JSON"
+  backupImportConfirm: Importar
+  backupImportWarning: "La importación crea o actualiza registros por id (las cuentas no se tocan). Revisa el archivo antes de confirmar."
+  backupImportDone: "Importación completa: {created} creados, {updated} actualizados, {failed} fallidos"
+  backupImportFailed: "Archivo no válido: importación cancelada"
+  backupFilesHint: "Las fotos de documentos y folletos no están en el archivo JSON: para ellas hace falta la copia del volumen."
   offlineTitle: "¿Fuera de casa y sin cobertura?"
   offlineText: "La lista sigue visible y puedes tachar productos sin conexión: todo se sincroniza solo cuando vuelve la red."
 
