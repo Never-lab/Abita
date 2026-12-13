@@ -27,6 +27,9 @@ common:
   errorTitle: "Qualcosa è andato storto"
   errorMessage: "L'app ha incontrato un errore imprevisto. I tuoi dati sono al sicuro: ricarica la pagina per riprovare."
   errorReload: "Ricarica la pagina"
+  edit: Modifica
+  save: Salva
+  cancel: Annulla
 
 settings:
   language: Lingua
@@ -124,6 +127,8 @@ shopping:
   putInPantryAria: "Metti {name} in dispensa"
   deleteItem: "Elimina {name}"
   undoHint: "Tocca la spunta verde per rimettere un prodotto in lista."
+  editAria: "Modifica {name}"
+  itemUpdated: "«{name}» aggiornato"
   added: "«{name}» aggiunto alla spesa"
   addedOffline: "Sei offline: verrà aggiunto alla lista al ritorno della rete"
   statusOffline: "Sei offline: la modifica verrà sincronizzata"
@@ -228,6 +233,8 @@ pantry:
   qtyUpdateFailed: "Non sono riuscito ad aggiornare la quantità"
   removedFromPantry: "«{name}» rimosso dalla dispensa"
   removeFailed: "Non sono riuscito a rimuoverlo"
+  editAria: "Modifica {name}"
+  itemUpdated: "«{name}» aggiornato"
   groupAddedToList: "«{name}» aggiunto alla spesa"
   groupAddedOffline: "Sei offline: verrà aggiunto al ritorno della rete"
 
@@ -392,6 +399,8 @@ expenses:
   date: Data
   dueDate: "Scadenza pagamento (facoltativa)"
   payBy: "da pagare entro {date}"
+  updated: "Spesa «{title}» aggiornata"
+  editAria: "Modifica {title}"
   category: Categoria
   note: Nota
   notePlaceholder: Facoltativo

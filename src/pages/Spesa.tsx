@@ -79,6 +79,7 @@ export default function Spesa() {
   const [note, setNote] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [templateId, setTemplateId] = useState('')
+  const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [manageMode, setManageMode] = useState(false)
   const [editingFrequentId, setEditingFrequentId] = useState<string | null>(null)
   const [fName, setFName] = useState('')
@@ -180,7 +181,18 @@ export default function Spesa() {
     setUnit('')
     setNote('')
     setCategoryId('')
+    setEditingItemId(null)
     setShowForm(false)
+  }
+
+  const openEditShopping = (item: ShoppingItem) => {
+    setEditingItemId(item.id)
+    setName(item.name)
+    setQuantity(item.quantity !== undefined ? String(item.quantity) : '')
+    setUnit(item.unit ?? '')
+    setNote(item.note ?? '')
+    setCategoryId(item.category ?? '')
+    setShowForm(true)
   }
 
   const onPickFrequentName = (value: string) => {
@@ -203,6 +215,23 @@ export default function Spesa() {
       return
     }
     const qty = quantity.trim() ? Number(quantity.trim().replace(',', '.')) : undefined
+    if (editingItemId) {
+      try {
+        await updateRecord('shopping_items', editingItemId, {
+          name: trimmed,
+          quantity: qty,
+          unit: unit.trim() || '',
+          note: note.trim() || '',
+          category: categoryId || '',
+        })
+        invalidate(queryClient, 'shopping_items')
+        toast(t('shopping.itemUpdated', { name: trimmed }))
+      } catch {
+        toast(t('common.saveFailed'), 'offline')
+      }
+      resetForm()
+      return
+    }
     const sentNow = await addShoppingItem(queryClient, {
       name: trimmed,
       quantity: qty,
@@ -643,7 +672,7 @@ export default function Spesa() {
           </div>
           <button type="submit" className="btn-primary w-full md:col-span-2">
             <ShoppingCart className="size-5" />
-            {t('shopping.addToList')}
+            {editingItemId ? t('common.save') : t('shopping.addToList')}
           </button>
         </form>
       )}
@@ -1120,6 +1149,14 @@ export default function Spesa() {
                         </p>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => openEditShopping(item)}
+                      aria-label={t('shopping.editAria', { name: item.name })}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 hover:text-leaf-dark"
+                    >
+                      <Pencil className="size-5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onDelete(item)}

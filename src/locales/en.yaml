@@ -27,6 +27,9 @@ common:
   errorTitle: "Something went wrong"
   errorMessage: "The app hit an unexpected error. Your data is safe: reload the page to try again."
   errorReload: "Reload the page"
+  edit: Edit
+  save: Save
+  cancel: Cancel
 
 settings:
   language: Language
@@ -124,6 +127,8 @@ shopping:
   putInPantryAria: "Put {name} in the pantry"
   deleteItem: "Delete {name}"
   undoHint: "Tap the green check to put an item back on the list."
+  editAria: "Edit {name}"
+  itemUpdated: "\"{name}\" updated"
   added: "\"{name}\" added to the shopping list"
   addedOffline: "You're offline: it will be added to the list when the connection returns"
   statusOffline: "You're offline: the change will sync"
@@ -228,6 +233,8 @@ pantry:
   qtyUpdateFailed: "Couldn't update the quantity"
   removedFromPantry: "\"{name}\" removed from the pantry"
   removeFailed: "Couldn't remove it"
+  editAria: "Edit {name}"
+  itemUpdated: "\"{name}\" updated"
   groupAddedToList: "\"{name}\" added to the shopping list"
   groupAddedOffline: "You're offline: it will be added when the connection returns"
 
@@ -392,6 +399,8 @@ expenses:
   date: Date
   dueDate: "Payment due date (optional)"
   payBy: "pay by {date}"
+  updated: "Expense \"{title}\" updated"
+  editAria: "Edit {title}"
   category: Category
   note: Note
   notePlaceholder: Optional

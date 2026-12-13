@@ -4,13 +4,14 @@ import {
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
+  Pencil,
   Plus,
   Scale,
   Trash2,
   Wallet,
   X,
 } from 'lucide-react'
-import { useCollection, createRecord, deleteRecord } from '../lib/hooks'
+import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { localeTag } from '../lib/i18n'
@@ -49,6 +50,7 @@ export default function Spese() {
   const [paidBy, setPaidBy] = useState('')
   const [paidAt, setPaidAt] = useState(todayISO())
   const [dueDate, setDueDate] = useState('')
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [currency] = useState(() => storedCurrency())
   const [note, setNote] = useState('')
@@ -148,9 +150,22 @@ export default function Spese() {
     setPaidBy('')
     setPaidAt(todayISO())
     setDueDate('')
+    setEditingExpenseId(null)
     setCategory('other')
     setNote('')
     setShowForm(false)
+  }
+
+  const openEditExpense = (expense: Expense) => {
+    setEditingExpenseId(expense.id)
+    setTitle(expense.title)
+    setAmount(expense.amount !== undefined ? String(expense.amount) : '')
+    setPaidBy(expense.paid_by ?? '')
+    setPaidAt(dateFromField(expense.paid_at))
+    setDueDate(dateFromField(expense.due_date))
+    setCategory((expense.category as ExpenseCategory) || 'other')
+    setNote(expense.note ?? '')
+    setShowForm(true)
   }
 
   const onSubmit = async (e: FormEvent) => {
@@ -162,6 +177,21 @@ export default function Spese() {
       // Senza data di pagamento è una bolletta da pagare: finisce nel
       // calendario alla due_date e non nei saldi del mese.
       const isPaid = paidAt.trim() !== ''
+      if (editingExpenseId) {
+        await updateRecord('expenses', editingExpenseId, {
+          title: trimmed,
+          amount: value,
+          paid_by: isPaid ? paidBy || user?.id || '' : '',
+          paid_at: isPaid ? dateFieldValue(paidAt) : '',
+          due_date: dueDate ? dateFieldValue(dueDate) : '',
+          category,
+          note: note.trim(),
+        })
+        invalidate(queryClient, 'expenses')
+        toast(t('expenses.updated', { title: trimmed }))
+        resetForm()
+        return
+      }
       await createRecord('expenses', {
         title: trimmed,
         amount: value,
@@ -300,7 +330,7 @@ export default function Spese() {
           </div>
           <button type="submit" className="btn-primary w-full md:col-span-2">
             <Wallet className="size-5" />
-            {t('expenses.save')}
+            {editingExpenseId ? t('common.save') : t('expenses.save')}
           </button>
         </form>
       )}
@@ -377,6 +407,14 @@ export default function Spese() {
               <span className="shrink-0 font-display text-lg font-bold text-ink">
                 {money(expense.amount ?? 0)}
               </span>
+              <button
+                type="button"
+                onClick={() => openEditExpense(expense)}
+                aria-label={t('expenses.editAria', { title: expense.title })}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 hover:text-leaf-dark"
+              >
+                <Pencil className="size-5" />
+              </button>
               <button
                 type="button"
                 onClick={() => onDelete(expense)}

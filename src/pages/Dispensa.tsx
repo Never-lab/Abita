@@ -6,6 +6,7 @@ import {
   LoaderCircle,
   Minus,
   Package,
+  Pencil,
   Plus,
   ScanBarcode,
   Search,
@@ -105,6 +106,14 @@ export default function Dispensa() {
   const [lookupBusy, setLookupBusy] = useState(false)
   const [lookupMsg, setLookupMsg] = useState<LookupMsg | null>(null)
   const [showContribute, setShowContribute] = useState(false)
+  const [editingPantryId, setEditingPantryId] = useState<string | null>(null)
+  const [eName, setEName] = useState('')
+  const [eQuantity, setEQuantity] = useState('')
+  const [eUnit, setEUnit] = useState('')
+  const [eNote, setENote] = useState('')
+  const [eCategoryId, setECategoryId] = useState('')
+  const [eExpiry, setEExpiry] = useState('')
+  const [eBusy, setEBusy] = useState(false)
 
   const pantryQuery = useCollection<PantryItem>('pantry_items', { expand: 'category' })
   const categoriesQuery = useCollection<Category>('categories', { sort: 'sort_order' })
@@ -440,6 +449,59 @@ export default function Dispensa() {
       toast(t('pantry.finishedOffline', { name: item.name }), 'offline')
     } else {
       toast(t('pantry.finishedAdded', { name: item.name }))
+    }
+  }
+
+  const openEditPantry = (item: PantryItem) => {
+    setEditingPantryId(item.id)
+    setEName(item.name)
+    setEQuantity(item.quantity !== undefined ? String(item.quantity) : '')
+    setEUnit(item.unit ?? '')
+    setENote(item.note ?? '')
+    setECategoryId(item.category ?? '')
+    setEExpiry(dateFromField(item.expiry_date))
+  }
+
+  const resetPantryEdit = () => {
+    setEditingPantryId(null)
+    setEName('')
+    setEQuantity('')
+    setEUnit('')
+    setENote('')
+    setECategoryId('')
+    setEExpiry('')
+  }
+
+  const onSubmitPantryEdit = async (e: FormEvent, item: PantryItem) => {
+    e.preventDefault()
+    const trimmed = eName.trim()
+    if (!trimmed) return
+    setEBusy(true)
+    try {
+      const qty = eQuantity.trim() ? Number(eQuantity.trim().replace(',', '.')) : undefined
+      // Se cambia il nome, ricalcola ruoli/gruppo dai segnali disponibili.
+      const roles = rolesForSignals({
+        name: trimmed,
+        nutriments: item.nutriments,
+        nutriscore: item.nutriscore,
+      })
+      await updateRecord('pantry_items', item.id, {
+        name: trimmed,
+        quantity: qty,
+        unit: eUnit.trim() || '',
+        note: eNote.trim(),
+        category: eCategoryId || '',
+        expiry_date: eExpiry ? dateFieldValue(eExpiry) : '',
+        roles,
+        food_group: roles[0]?.group ?? item.food_group ?? '',
+      })
+      invalidate(queryClient, 'pantry_items')
+      toast(t('pantry.itemUpdated', { name: trimmed }))
+      resetPantryEdit()
+    } catch {
+      toast(t('common.saveFailed'), 'offline')
+    } finally {
+      setEBusy(false)
     }
   }
 
@@ -939,6 +1001,14 @@ export default function Dispensa() {
                   </div>
                   <button
                     type="button"
+                    onClick={() => (editingPantryId === item.id ? resetPantryEdit() : openEditPantry(item))}
+                    aria-label={t('pantry.editAria', { name: item.name })}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 hover:text-leaf-dark"
+                  >
+                    <Pencil className="size-5" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onDelete(item)}
                     aria-label={t('pantry.removeAria', { name: item.name })}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
@@ -946,6 +1016,86 @@ export default function Dispensa() {
                     <Trash2 className="size-5" />
                   </button>
                 </div>
+
+                {editingPantryId === item.id && (
+                  <form
+                    onSubmit={(e) => void onSubmitPantryEdit(e, item)}
+                    className="flex flex-col gap-2 rounded-2xl bg-stone-50 p-3"
+                  >
+                    <div>
+                      <Label>{t('pantry.product')}</Label>
+                      <input
+                        autoFocus
+                        value={eName}
+                        onChange={(e) => setEName(e.target.value)}
+                        className="field"
+                        required
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>{t('pantry.quantity')}</Label>
+                        <input
+                          value={eQuantity}
+                          onChange={(e) => setEQuantity(e.target.value)}
+                          inputMode="decimal"
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <Label>{t('pantry.unit')}</Label>
+                        <input
+                          value={eUnit}
+                          onChange={(e) => setEUnit(e.target.value)}
+                          className="field"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>{t('pantry.expiry')}</Label>
+                        <input
+                          type="date"
+                          value={eExpiry}
+                          onChange={(e) => setEExpiry(e.target.value)}
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <Label>{t('pantry.category')}</Label>
+                        <select
+                          value={eCategoryId}
+                          onChange={(e) => setECategoryId(e.target.value)}
+                          className="field"
+                        >
+                          <option value="">{t('shopping.categoryNone')}</option>
+                          {(categoriesQuery.data ?? []).map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.icon ? `${c.icon} ` : ''}
+                              {categoryDisplayName(c, t)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <Label>{t('pantry.note')}</Label>
+                      <input
+                        value={eNote}
+                        onChange={(e) => setENote(e.target.value)}
+                        className="field"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={eBusy} className="btn-primary flex-1 !min-h-11 text-sm">
+                        {t('common.save')}
+                      </button>
+                      <button type="button" onClick={resetPantryEdit} className="btn-ghost !min-h-11 text-sm">
+                        {t('common.cancel')}
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center rounded-2xl border border-stone-200 bg-white">

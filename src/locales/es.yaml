@@ -27,6 +27,9 @@ common:
   errorTitle: "Algo salió mal"
   errorMessage: "La app encontró un error inesperado. Tus datos están a salvo: recarga la página para intentarlo de nuevo."
   errorReload: "Recargar la página"
+  edit: Editar
+  save: Guardar
+  cancel: Cancelar
 
 settings:
   language: Idioma
@@ -124,6 +127,8 @@ shopping:
   putInPantryAria: "Poner {name} en la despensa"
   deleteItem: "Eliminar {name}"
   undoHint: "Toca la marca verde para volver a poner un producto en la lista."
+  editAria: "Editar {name}"
+  itemUpdated: "\"{name}\" actualizado"
   added: "\"{name}\" añadido a la lista de la compra"
   addedOffline: "Estás sin conexión: se añadirá a la lista al volver la red"
   statusOffline: "Estás sin conexión: el cambio se sincronizará"
@@ -228,6 +233,8 @@ pantry:
   qtyUpdateFailed: "No he podido actualizar la cantidad"
   removedFromPantry: "\"{name}\" eliminado de la despensa"
   removeFailed: "No he podido quitarlo"
+  editAria: "Editar {name}"
+  itemUpdated: "\"{name}\" actualizado"
   groupAddedToList: "\"{name}\" añadido a la lista de la compra"
   groupAddedOffline: "Estás sin conexión: se añadirá al volver la red"
 
@@ -392,6 +399,8 @@ expenses:
   date: Fecha
   dueDate: "Fecha de vencimiento (opcional)"
   payBy: "pagar antes del {date}"
+  updated: "Gasto \"{title}\" actualizado"
+  editAria: "Editar {title}"
   category: Categoría
   note: Nota
   notePlaceholder: Opcional
