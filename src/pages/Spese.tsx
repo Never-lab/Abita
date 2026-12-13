@@ -52,6 +52,8 @@ export default function Spese() {
   const [paidAt, setPaidAt] = useState(todayISO())
   const [dueDate, setDueDate] = useState('')
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
+  const [category, setCategory] = useState<ExpenseCategory>('other')
+  const [currency] = useState(() => storedCurrency())
   const [expenseCurrency, setExpenseCurrency] = useState(currency)
   const [rates, setRates] = useState<Rates | null>(null)
 
@@ -64,8 +66,6 @@ export default function Spese() {
       alive = false
     }
   }, [currency])
-  const [category, setCategory] = useState<ExpenseCategory>('other')
-  const [currency] = useState(() => storedCurrency())
   const [note, setNote] = useState('')
 
   const expensesQuery = useCollection<Expense>('expenses', {
