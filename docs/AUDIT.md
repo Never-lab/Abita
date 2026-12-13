@@ -3,8 +3,9 @@
 > Analisi completa dello stato attuale (dicembre 2026): cosa esiste, cosa va
 > rivisto, cosa manca e in che ordine di priorità — con attenzione a
 > **famiglie numerose** e a **chi vive da solo**.
-> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 19 controlli),
+> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 21 controlli),
 > test UI nel browser (desktop e mobile emulato), deploy reale su Railway.
+> Aggiornato al 13/12/2026 dopo la P1 (membri, abituali, categorie).
 
 ## Sintesi
 
@@ -14,12 +15,13 @@ copertura alimentare, task ricorrenti, menu settimanale, spese con saldi,
 contatti e documenti con allegati. Tre lingue complete (IT/EN/ES) con
 controllo di parità in CI.
 
-I limiti principali non sono nelle funzioni base, ma attorno ad esse:
-**gestione account e membri** (hard limit di 2 account creabili da setup/env),
-**gestione dei dati di appoggio** (prodotti frequenti, template spesa,
-categorie esistono solo via seed/PocketBase admin), **promemoria** (nessuna
-notifica push) e **maturità dei test** (manca una suite automatica su logica
-pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
+I limiti principali non sono più nelle funzioni base, ma attorno ad esse:
+**modifica completa degli oggetti** (spese e prodotti in dispensa non sono
+modificabili), **template spesa senza UI di creazione**, **backup esterno**
+(non solo il volume), **promemoria** (nessuna notifica push) e **maturità
+dei test** (manca una suite automatica su logica pura e flussi UI;
+camera/torcia/GS1 certificati solo in emulazione). Gestione membri,
+abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 
 ## Inventario attuale
 
@@ -27,7 +29,8 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 |---|---|---|
 | Home «Oggi» | ✅ | Task dovuti, scadenze ≤3gg, spesa aperta |
 | Spesa realtime + offline | ✅ | Coda offline solo per la spesa |
-| Prodotti abituali / template | ⚠️ | Seed da bootstrap; nessuna UI di gestione |
+| Prodotti abituali | ✅ | CRUD completo in Spesa + segnalibro dai comprati |
+| Template spesa | ⚠️ | Applicazione in UI; creazione/modifica solo via DB |
 | Dispensa + scadenze | ✅ | Batch separati per scadenza possibili |
 | Suggerimenti da abitudini | ✅ | Home (riacquisto/variazione), chip Spesa, consigli copertura, ingredienti e piatti storici nel Menu |
 | Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato» |
@@ -36,7 +39,9 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 | Copertura alimentare + stime | ✅ | Euristica tag/parole chiave; stime macro (kcal, proteine) |
 | Task ricorrenti | ✅ | 4 tipi di frequenza, assegnatario, storico |
 | Menu settimanale | ✅ | Ingredienti → spesa; niente ricette riutilizzabili |
-| Spese + saldi | ⚠️ | Split pari tra utenti; niente modifica voce, valuta fissa EUR |
+| Spese + saldi | ⚠️ | Split pari tra utenti; valuta impostabile (ISO 4217); niente modifica voce |
+| Membri e ruoli | ✅ | Admin/member, `is_active` imposto dalle regole API, ultimo admin protetto |
+| Categorie e reparti | ✅ | Codici stabili EN nel DB, etichette localizzate, CRUD con guard in-uso |
 | Contatti | ✅ | Tipi, chiamata/mailto, modifica |
 | Documenti (foto/PDF) | ✅ | Expiry alert nelle card e badge sidebar |
 | i18n IT/EN/ES + setup guidato | ✅ | YAML a build-time, scelta al primo avvio |
@@ -66,6 +71,21 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
   (`produce`, `dairy`, …) e nome inglese nel DB (migrazione automatica dei
   DB esistenti con nomi italiani); la UI mostra l'etichetta tradotta per
   codice, le categorie personalizzate mantengono il loro nome.
+- **Gestione membri**: campo `role` con backfill del primo utente esistente
+  ad admin; creazione account riservata agli admin (regola server-side),
+  `is_active` imposto dalle regole di tutte le collezioni dati (utente
+  disattivato: letture filtrate, scritture rifiutate — verificato via API);
+  pagina Famiglia per creare/modificare/disattivare, con guardia
+  "ultimo admin attivo" e refresh auth all'avvio per i token vecchi.
+- **Gestione abituali**: pannello CRUD in Spesa (nome, quantità, unità,
+  reparto, preferito) + segnalibro sui prodotti comprati per salvarli al volo.
+- **Gestione categorie**: CRUD in Altro (icona emoji, ordine, eliminazione
+  bloccata se la categoria è in uso; le categorie di sistema hanno il nome
+  locked perché la UI lo traduce dal codice).
+- **Fix bootstrap su volume fresco**: il seed demo usava la vecchia
+  `catByName` (crash con `SEED_DEMO=1` su DB vuoto, intercettato dalla CI);
+  la pipeline ora attende la riga "bootstrap completato" prima dello smoke
+  test, eliminando la race health-check/bootstrap.
 
 ---
 
@@ -75,42 +95,34 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 |---|---|---|---|
 | P0-1 | **Test su device reali** (Android Chrome, iPhone Safari): camera, torcia, DataMatrix su confezioni curve, installazione PWA, aggiornamento SW | Tutta la parte camera è provata solo in emulazione; iOS ha vincoli diversi (niente torcia via API, `getUserMedia` solo in contesto sicuro) | Checklist firmata per device: EAN, DataMatrix GS1 con scadenza, torcia on/off, installazione home |
 | P0-2 | **Backup esterno programmato** | Il volume Railway non è un backup (perso una volta in questo progetto, per fortuna a vuoto); i backup PocketBase programmati restano sullo stesso volume | Export schedulato fuori dal volume (es. dump JSON + storage) con restore provato su istanza vuota |
-| P0-3 | **Recupero password / gestione account** | Senza SMTP configurato né UI account, un familiare che perde la password resta fuori: oggi si entra solo dal pannello superuser | Flusso documentato e provato: reset via email (SMTP) oppure reset assistito da un admin in UI |
-| P0-4 | **Onboarding a prova di errore sui tomi stati backend** | Matrice stati: env impostate / superuser generato / superuser pre-esistente senza env / volume vuoto — ogni stato deve avere login o setup funzionante, mai vicoli ciechi | Tabella stati testata riga per riga su istanze pulite (già coperta in gran parte: env, generato, superuser pre-esistente con avviso) |
+| P0-3 | **Recupero password self-service** | Il reset assistito da un admin esiste già (pagina Famiglia: l'admin imposta una nuova password a un membro); manca il reset autonomo via email, che richiede SMTP configurato | Reset via email (SMTP) provato end-to-end, oppure decisione documentata: reset solo assistito da admin |
+| P0-4 | **Onboarding a prova di errore sugli stati backend** | Matrice stati: env impostate / superuser generato / superuser pre-esistente senza env / volume vuoto — ogni stato deve avere login o setup funzionante, mai vicoli ciechi | Tabella stati testata riga per riga su istanze pulite (già coperta: env, generato, superuser pre-esistente con avviso in UI e nei log) |
 
 ## P1 — prossima release (0.2): gestione completa in UI
 
 Per un progetto open source "da scaricare e usare", tutto ciò che oggi
 richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
-1. **Gestione membri della famiglia** — spiegata bene, perché oggi è il
-   limite strutturale più evidente:
-   - **Stato attuale**: gli account nascono solo da bootstrap
-     (`FAMILY_EMAIL_1/_2`) o dal wizard di prima configurazione, che crea
-     al massimo **2 account**. Una famiglia di 4–5 persone non può entrare:
-     deve condividere un login o far aprire l'accesso a mano nel pannello
-     PocketBase. È il primo vero muro per le famiglie numerose.
-   - **Modello proposto**: campo `role` sugli utenti (`admin`/`member`);
-     chi completa il setup diventa `admin`. Pagina "Famiglia" nelle
-     impostazioni: l'admin crea membri con nome/email/password temporanea
-     (nessun SMTP richiesto per un'istanza self-hosted familiare), li
-     rinomina e li disattiva. Regole API: crea account **solo un admin**
-     (`@request.auth.role = 'admin'`); i membri normali usano l'app ma non
-     creano account né vedono password altrui. I saldi spese mostrano
-     l'email quando due nomi coincidono (oggi due membri possono chiamarsi
-     entrambi "Famiglia" e i saldi diventano illeggibili).
-   - **Criteri di accettazione**: famiglia di 5 entra con 5 account distinti
-     creati dalla UI senza riavvii; un non-admin non può creare account;
-     disattivare un membro gli blocca il login senza cancellarne lo storico
-     (spese/task restano attribuiti). I profili limitati per bambini e
-     ragazzi restano invece in P2 (ruoli). Per chi vive da solo il modello
-     non cambia nulla: 1 account admin, tutto il resto invariato.
-2. **Gestione prodotti abituali e template di spesa** — oggi solo seed.
-   Serve CRUD completo (anche "aggiungi questo prodotto agli abituali"
-   direttamente dalla lista spesa).
-3. **Gestione categorie/reparti** — oggi seed in italiano nel DB:
-   rinominare/aggiungere reparti dalla UI, altrimenti restano nomi italiani
-   anche con UI inglese/spagnola.
+1. **Gestione membri della famiglia** — ✅ FATTA (13/12/2026), modello
+   adottato: campo `role` (`admin`/`member`) con backfill del primo utente
+   esistente ad admin; pagina Famiglia (sidebar desktop, card in Altro su
+   mobile) dove **solo un admin attivo** crea/modifica/disattiva account
+   (regole server-side, non solo UI); `is_active` imposto dalle regole di
+   tutte le collezioni dati (un disattivato non legge né scrive, verificato
+   via API) senza cancellarne lo storico; guardia "ultimo admin attivo" e
+   niente auto-disattivazione. Accettazione già verificata: creazione via
+   UI, disattivazione con badge, non-admin bloccato dal server (400),
+   5+ account possibili senza riavvii. Resta in P2: profili limitati per
+   bambini/ragazzi e reset password self-service via email.
+2. **Gestione prodotti abituali** — ✅ FATTA: pannello in Spesa con CRUD
+   completo (quantità/unità/reparto/preferito) e segnalibro sui prodotti
+   comprati per salvarli negli abituali con un tap. **Template di spesa**:
+   resta da fare la sola gestione in UI (creare/modificare modelli;
+   l'applicazione esiste già, i modelli si creano solo da DB).
+3. **Gestione categorie/reparti** — ✅ FATTA: CRUD in Altro (nome, icona,
+   ordine; eliminazione bloccata se la categoria è in uso; nomi delle
+   categorie di sistema locked perché tradotti da codice). Le categorie
+   personalizzate non hanno codice e mostrano il loro nome letterale.
 4. **Modifica completa degli oggetti**: spesa (mancante), prodotto in
    dispensa (nome/scadenza/categoria oggi non editabili senza ricreare),
    voce di menu esistente ✓ (già c'è).
@@ -132,8 +144,9 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 ## P2 — crescita (0.3)
 
-- **Ruoli**: admin familiare vs membro vs "sola lettura/spunta" (bambini e
-  ragazzi): oggi chiunque entra può cancellare documenti e spese.
+- **Profili limitati**: admin/member esistono già; manca il livello
+  "sola lettura/spunta" per bambini e ragazzi (oggi ogni membro autenticato
+  può cancellare documenti e spese).
 - **Notifiche push** (Web Push/VAPID): task dovuti, prodotti in scadenza,
   documenti in scadenza, promemoria spesa completata. È la funzione più
   chiesta in assoluto per questo tipo di app; in alternativa ponte
@@ -169,8 +182,8 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 | Esigenza | Famiglia numerosa (3+) | Single |
 |---|---|---|
-| Account | ❌ Ferma a 2 (wizard/env) → P1-1 | ✅ 1 account basta, secondo facoltativo |
-| Task assegnabili | ✅ a chiunque, ma lista persone max da P1-1 | ✅ assegnarsi i task; "Entrambi" equivale a sé |
+| Account | ✅ Illimitati, creati dagli admin dalla UI (profili limitati in P2) | ✅ 1 account basta, secondo facoltativo |
+| Task assegnabili | ✅ a qualsiasi membro (lista dinamica) | ✅ assegnarsi i task; "Entrambi" equivale a sé |
 | Spese/saldi | ✅ algoritmo N persone; nomi uguali ambigui (due "Famiglia"!) → mostrare email quando i nomi collidono | ✅ nessun saldo con 1 utente (già gestito) |
 | Menu/quantità | Ingredienti per N persone non guidati (quantità libere) | Porzioni singole: i chip quantità aiutano poco → template ricette P2 |
 | Dispensa | ✅ batch multipli stesso EAN | ✅ memoria locale già ottima |
@@ -181,7 +194,7 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 | Area | Oggi | Da aggiungere |
 |---|---|---|
 | Logica pura (`gs1`, `nutrition`, `barcode`) | Test manuali ad hoc (parser GS1 provato a mano su 4 formati) | Unit test in CI (vitest) per: GS1 tutti i formati, mapFoodGroup, quantità multipack, coverage/totals, date relative |
-| Flussi UI | Smoke API (19 check) + prove manuali nel browser | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
+| Flussi UI | Smoke API (21 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, menu→spesa) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
 | Device reali | Emulazione CDP 390px | Matrice fisica Android/iOS/desktop (P0-1) |
 | Offline | Coda spesa provata a codice | Test airplane-mode su device |
 | Lingue | Parità chiavi in CI ✓ | Controllo anche dei nuovi testi a ogni PR (già attivo) |
@@ -204,10 +217,11 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 ## Ordine di esecuzione suggerito
 
-1. **0.2** — P0-2 backup esterno documentato/provato, P1-1/2/3 gestione
-   utenti/abituali/categorie in UI, P1-4 modifica spesa e dispensa,
-   P1-7 documenti in Home. Criterio: un'installazione fresca si usa
-   senza mai aprire PocketBase admin né variabili BE.
+1. **0.2** — ✅ gestione membri/abituali/categorie in UI (fatta).
+   Prossimo blocco: P0-2 backup esterno documentato/provato, gestione
+   template spesa, P1-4 modifica spesa e dispensa, P1-7 documenti in Home.
+   Criterio: un'installazione fresca si usa senza mai aprire PocketBase
+   admin né variabili BE, e si può ripristinare da un backup esterno.
 2. **0.3** — P1-5/6/8/9 (valuta, export, offline esteso), P2 ruoli,
    calendario .ics, insight nutrizionali estesi, dark mode.
 3. **1.0** — push notifications, matrice device certificata, E2E in CI,
