@@ -25,6 +25,9 @@ jobs:
       - name: Check locale parity
         run: npm run check-locales
 
+      - name: Check nutrition classification
+        run: npm run check-nutrition
+
       - name: Lint
         run: npm run lint
 

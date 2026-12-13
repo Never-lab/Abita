@@ -28,12 +28,15 @@ import {
 } from '../lib/actions'
 import { lookupBarcode, type BarcodeProduct } from '../lib/barcode'
 import {
+  assessQuality,
+  classifyProduct,
   computeCoverage,
   estimateTotals,
   groupById,
   GROUP_TO_CATEGORY_NAME,
   kcalPer100g,
   mapFoodGroup,
+  rolesForSignals,
   shelfLifeDays,
   type FoodGroup,
 } from '../lib/nutrition'
@@ -55,6 +58,23 @@ import {
 } from '../lib/utils'
 import { Badge, categoryDisplayName, EmptyState, Label } from '../components/ui'
 import { cn } from '../lib/cn'
+
+function nutriscoreColor(grade?: string): string {
+  switch (grade?.toLowerCase()) {
+    case 'a':
+      return 'bg-emerald-600'
+    case 'b':
+      return 'bg-lime-600'
+    case 'c':
+      return 'bg-amber-500'
+    case 'd':
+      return 'bg-orange-600'
+    case 'e':
+      return 'bg-red-600'
+    default:
+      return 'bg-stone-400'
+  }
+}
 
 /** Miniatura OFF: la stessa immagine a risoluzione piena spreca banda/CPU. */
 function thumbUrl(url?: string): string | undefined {
@@ -190,8 +210,21 @@ export default function Dispensa() {
           quantity: known.quantity,
           unit: known.unit,
           imageUrl: known.image_url,
-          categoriesTags: [],
           nutriments: (known.nutriments as Record<string, number> | undefined) ?? {},
+          nutriscore: known.nutriscore,
+          novaGroup: known.nova_group,
+          categoriesTags: known.categories_tags ?? [],
+          pnns1: known.pnns1,
+          pnns2: known.pnns2,
+          roles: rolesForSignals({
+            roles: known.roles,
+            name: known.name,
+            categoriesTags: known.categories_tags,
+            pnns1: known.pnns1,
+            pnns2: known.pnns2,
+            nutriments: known.nutriments,
+            nutriscore: known.nutriscore,
+          }),
           foodGroup: known.food_group ?? '',
         })
         setBarcode(code)
@@ -275,6 +308,12 @@ export default function Dispensa() {
         foodGroup: product.foodGroup || undefined,
         imageUrl: product.imageUrl,
         nutriments: product.nutriments,
+        nutriscore: product.nutriscore,
+        novaGroup: product.novaGroup,
+        roles: product.roles,
+        categoriesTags: product.categoriesTags,
+        pnns1: product.pnns1,
+        pnns2: product.pnns2,
       }).catch(() => {})
     } catch (err) {
       console.warn('[barcode] lookup fallito', err)
@@ -323,6 +362,10 @@ export default function Dispensa() {
     const qty = quantity.trim() ? Number(quantity.trim().replace(',', '.')) : undefined
     const digits = barcode.replace(/\D/g, '')
     const foodGroup = formGroup || mapFoodGroup({ name: trimmed })
+    const itemRoles =
+      scanned?.roles && scanned.roles.length > 0
+        ? scanned.roles
+        : classifyProduct({ name: trimmed, nutriments: scanned?.nutriments, nutriscore: scanned?.nutriscore })
     try {
       await createRecord('pantry_items', {
         name: trimmed,
@@ -338,6 +381,9 @@ export default function Dispensa() {
         ...(scanned && Object.keys(scanned.nutriments).length > 0
           ? { nutriments: scanned.nutriments }
           : {}),
+        ...(scanned?.nutriscore ? { nutriscore: scanned.nutriscore } : {}),
+        ...(scanned?.novaGroup ? { nova_group: scanned.novaGroup } : {}),
+        ...(itemRoles.length > 0 ? { roles: itemRoles } : {}),
         ...(foodGroup ? { food_group: foodGroup } : {}),
       })
       invalidate(queryClient, 'pantry_items')
@@ -354,6 +400,12 @@ export default function Dispensa() {
           foodGroup: foodGroup || undefined,
           imageUrl: scanned?.imageUrl,
           nutriments: scanned?.nutriments,
+          nutriscore: scanned?.nutriscore,
+          novaGroup: scanned?.novaGroup,
+          roles: itemRoles.length > 0 ? itemRoles : undefined,
+          categoriesTags: scanned?.categoriesTags,
+          pnns1: scanned?.pnns1,
+          pnns2: scanned?.pnns2,
         })
       } catch (err) {
         console.warn('[known] salvataggio locale fallito', err)
@@ -662,34 +714,65 @@ export default function Dispensa() {
             )}
           </div>
           <p className="mb-3 text-sm text-stone-500">{t('pantry.coverageIntro')}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {coverage.present.map((g) => (
-              <div
-                key={g.id}
-                className="flex items-center gap-2 rounded-2xl bg-leaf-soft px-3 py-2.5 text-sm font-semibold text-leaf-dark"
-              >
-                <span aria-hidden>{g.icon}</span>
-                <span className="min-w-0 flex-1 truncate">{groupLabel(g)}</span>
-                <span className="text-xs font-bold text-leaf">×{coverage.counts[g.id]}</span>
-                <Check className="size-4 shrink-0" strokeWidth={3} />
-              </div>
-            ))}
-            {coverage.missing.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onAddMissingGroup(g)}
-                className="flex items-center gap-2 rounded-2xl border border-dashed border-amber-300 bg-amber-50 px-3 py-2.5 text-left text-sm font-semibold text-amber-800 transition active:scale-[0.98]"
-                aria-label={t('pantry.addGroupAria', { label: groupLabel(g) })}
-              >
-                <span aria-hidden>{g.icon}</span>
-                <span className="min-w-0 flex-1 truncate">
-                  {t('pantry.missingLabel', { label: groupLabel(g) })}
+          <ul className="divide-y divide-stone-100">
+            {coverage.groups.map(({ group: g, count, poorCount, examples, status }) => (
+              <li key={g.id} className="flex items-center gap-3 py-2.5">
+                <span
+                  className={cn(
+                    'flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg',
+                    status === 'good'
+                      ? 'bg-leaf-soft'
+                      : status === 'present'
+                        ? 'bg-stone-100'
+                        : 'bg-amber-50',
+                  )}
+                  aria-hidden
+                >
+                  {g.icon}
                 </span>
-                <Plus className="size-4 shrink-0" strokeWidth={3} />
-              </button>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
+                    {groupLabel(g)}
+                    <Badge tone={status === 'good' ? 'green' : status === 'present' ? 'stone' : 'amber'}>
+                      {status === 'good'
+                        ? t('pantry.covGood')
+                        : status === 'present'
+                          ? t('pantry.covPresent')
+                          : t('pantry.covMissing')}
+                    </Badge>
+                    {count > 0 && (
+                      <span className="text-xs font-bold text-stone-400">×{count}</span>
+                    )}
+                  </p>
+                  <p className="truncate text-xs text-stone-500">
+                    {status === 'missing'
+                      ? t('pantry.covMissingHint')
+                      : status === 'good'
+                        ? t('pantry.covGoodEx', { examples: examples.join(' · ') })
+                        : t('pantry.covPresentEx', { examples: examples.join(' · ') })}
+                    {poorCount > 0 && (
+                      <span className="font-medium text-amber-700">
+                        {' '}
+                        · {t('pantry.covHighSugar', { count: poorCount })}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                {status === 'missing' && (
+                  <button
+                    type="button"
+                    onClick={() => onAddMissingGroup(g)}
+                    aria-label={t('pantry.addGroupAria', { label: groupLabel(g) })}
+                    className="btn-ghost shrink-0 !min-h-10 !px-3 text-sm"
+                  >
+                    <Plus className="size-4 text-leaf" strokeWidth={3} />
+                    {t('pantry.missingLabel', { label: groupLabel(g) })}
+                  </button>
+                )}
+                {status === 'good' && <Check className="size-5 shrink-0 text-leaf" strokeWidth={3} />}
+              </li>
             ))}
-          </div>
+          </ul>
           {totalsLine && <p className="mt-3 text-xs text-stone-400">{totalsLine}</p>}
           {coverageSuggestions.length > 0 && (
             <div className="mt-4 border-t border-stone-200/70 pt-3">
@@ -737,6 +820,17 @@ export default function Dispensa() {
             ]
               .filter(Boolean)
               .join(' · ')
+            const itemRoles = rolesForSignals({
+              roles: item.roles,
+              name: item.name,
+              nutriments: item.nutriments,
+              nutriscore: item.nutriscore,
+            })
+            const itemQuality = assessQuality({
+              nutriments: item.nutriments,
+              nutriscore: item.nutriscore,
+            })
+            const fiberValue = item.nutriments?.['fiber_100g']
             const kcalText =
               kcal !== undefined ? t('pantry.kcalSuffix', { kcal }) : null
             return (
@@ -771,6 +865,56 @@ export default function Dispensa() {
                     </p>
                     {subLabel && (
                       <p className="truncate text-xs font-medium text-stone-400">{subLabel}</p>
+                    )}
+                    {(itemRoles.length > 0 ||
+                      item.nutriscore ||
+                      itemQuality !== 'unknown' ||
+                      (fiberValue !== undefined && fiberValue >= 3)) && (
+                      <p className="mt-1 flex flex-wrap items-center gap-1">
+                        {itemRoles.slice(0, 2).map((r) => (
+                          <Badge key={r.group} tone="stone">
+                            {t(`groups.${r.group}.label`)}
+                          </Badge>
+                        ))}
+                        {item.nutriscore ? (
+                          <span
+                            title="Nutri-Score"
+                            className={cn(
+                              'rounded px-1.5 py-0.5 text-[10px] font-bold leading-none text-white',
+                              nutriscoreColor(item.nutriscore),
+                            )}
+                          >
+                            {item.nutriscore.toUpperCase()}
+                          </span>
+                        ) : (
+                          itemQuality !== 'unknown' && (
+                            <Badge
+                              tone={
+                                itemQuality === 'good'
+                                  ? 'green'
+                                  : itemQuality === 'poor'
+                                    ? 'red'
+                                    : 'amber'
+                              }
+                            >
+                              {t(
+                                itemQuality === 'good'
+                                  ? 'pantry.qualityGood'
+                                  : itemQuality === 'poor'
+                                    ? 'pantry.qualityPoor'
+                                    : 'pantry.qualityMixed',
+                              )}
+                            </Badge>
+                          )
+                        )}
+                        {fiberValue !== undefined && fiberValue >= 3 && (
+                          <span className="text-[11px] font-medium text-leaf-dark">
+                            {t('pantry.fiberSource', {
+                              fiber: new Intl.NumberFormat(localeTag()).format(fiberValue),
+                            })}
+                          </span>
+                        )}
+                      </p>
                     )}
                     {item.note && <p className="truncate text-sm text-stone-400">{item.note}</p>}
                     {exp ? (

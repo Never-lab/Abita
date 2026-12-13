@@ -239,11 +239,13 @@ async function main() {
       brand: 'Smoke Brand',
       food_group: 'grassi',
       nutriments: { 'energy-kcal_100g': 884, proteins_100g: 0 },
+      nutriscore: 'd',
+      roles: [{ group: 'grassi', weight: 1 }],
     },
   })
   check(
-    'creazione voce dispensa con campi barcode/nutrienti',
-    pantry.ok && pantry.data?.food_group === 'grassi' && pantry.data?.nutriments?.['energy-kcal_100g'] === 884,
+    'creazione voce dispensa con campi barcode/nutrienti/ruoli',
+    pantry.ok && pantry.data?.food_group === 'grassi' && pantry.data?.nutriments?.['energy-kcal_100g'] === 884 && pantry.data?.roles?.[0]?.group === 'grassi',
     `status ${pantry.status}`,
   )
   let pantryId = pantry.ok ? pantry.data.id : null

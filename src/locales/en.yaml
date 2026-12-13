@@ -175,6 +175,17 @@ pantry:
   totalsOthers: "(the other {count} have no complete label data)"
   totalsDisclaimer: "Indicative value, not medical advice."
   coverageSuggestions: "Suggestions to complete the missing groups"
+  covGood: "Good quality"
+  covPresent: Present
+  covMissing: Missing
+  covGoodEx: "Good choices: {examples}"
+  covPresentEx: "Present: {examples}"
+  covMissingHint: "No product in this group"
+  covHighSugar: "{count} with high sugar/low quality"
+  qualityGood: "Good quality"
+  qualityMixed: "Mixed quality"
+  qualityPoor: "Low quality"
+  fiberSource: "{fiber} g fiber/100g"
   emptyState: "The pantry is empty. Add the products you have at home — barcode scan included — and we'll warn you before they expire."
   noExpiry: "No expiry date"
   kcalSuffix: "{kcal} kcal/100g"

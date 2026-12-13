@@ -175,6 +175,17 @@ pantry:
   totalsOthers: "(gli altri {count} non hanno etichetta completa)"
   totalsDisclaimer: "Valore indicativo, non un consiglio medico."
   coverageSuggestions: "Consigli per completare i gruppi mancanti"
+  covGood: "Buona qualità"
+  covPresent: Presente
+  covMissing: Manca
+  covGoodEx: "Buone scelte: {examples}"
+  covPresentEx: "Presenti: {examples}"
+  covMissingHint: "Nessun prodotto in questo gruppo"
+  covHighSugar: "{count} con zuccheri/qualità bassa"
+  qualityGood: "Buona qualità"
+  qualityMixed: "Qualità mista"
+  qualityPoor: "Qualità bassa"
+  fiberSource: "{fiber} g fibre/100g"
   emptyState: "La dispensa è vuota. Aggiungi i prodotti che hai in casa — anche scansionando il codice a barre — e ti avviseremo quando stanno per scadere."
   noExpiry: Nessuna scadenza
   kcalSuffix: "{kcal} kcal/100g"

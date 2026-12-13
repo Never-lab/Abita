@@ -1,4 +1,4 @@
-import { mapFoodGroup } from './nutrition'
+import { classifyProduct, mapFoodGroup, type RoleAssignment } from './nutrition'
 
 export interface BarcodeProduct {
   barcode: string
@@ -10,6 +10,11 @@ export interface BarcodeProduct {
   categoriesTags: string[]
   nutriments: Record<string, number>
   foodGroup: string
+  pnns1?: string
+  pnns2?: string
+  nutriscore?: string
+  novaGroup?: number
+  roles: RoleAssignment[]
 }
 
 /**
@@ -33,6 +38,10 @@ const FIELDS = [
   'categories_tags',
   'nutriments',
   'image_url',
+  'pnns_groups_1',
+  'pnns_groups_2',
+  'nutriscore_grade',
+  'nova_group',
 ].join(',')
 
 export function normalizeQuantity(
@@ -69,19 +78,14 @@ export function normalizeQuantity(
   return { quantity: qty }
 }
 
-/**
- * Cerca un prodotto su Open Food Facts tramite codice a barre (EAN/UPC).
- * API pubblica e gratuita, senza chiave. Ritorna null se il prodotto
- * non esiste nel database (molti prodotti piccoli non sono presenti).
- */
-export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | null> {
-  const code = canonicalBarcode(rawCode)
-  if (code.length < 8) throw new Error('Codice troppo corto: deve avere almeno 8 cifre')
-
-  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`
+async function fetchFromCatalog(
+  baseUrl: string,
+  code: string,
+): Promise<BarcodeProduct | null> {
+  const url = `${baseUrl}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`
   const res = await fetch(url, { headers: { Accept: 'application/json' } })
-  // Open Food Facts risponde HTTP 404 ({status:0}) per i prodotti non in
-  // catalogo: NON è un errore di rete, è semplicemente "non trovato".
+  // Entrambi i cataloghi rispondono HTTP 404 ({status:0}) per i prodotti non
+  // presenti: NON è un errore di rete, è semplicemente "non trovato".
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data = (await res.json()) as { status?: number; product?: Record<string, unknown> }
@@ -110,6 +114,17 @@ export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | n
   for (const [k, v] of Object.entries(nutrimentsRaw)) {
     if (typeof v === 'number' && Number.isFinite(v)) nutriments[k] = v
   }
+  const pnns1 = typeof p.pnns_groups_1 === 'string' ? p.pnns_groups_1 : undefined
+  const pnns2 = typeof p.pnns_groups_2 === 'string' ? p.pnns_groups_2 : undefined
+  const nutriscore =
+    typeof p.nutriscore_grade === 'string' && p.nutriscore_grade.trim()
+      ? p.nutriscore_grade.trim().toLowerCase()
+      : undefined
+  const novaGroup =
+    typeof p.nova_group === 'number' && Number.isFinite(p.nova_group)
+      ? p.nova_group
+      : undefined
+  const roles = classifyProduct({ categoriesTags, pnns1, pnns2, name, nutriments, nutriscore })
 
   return {
     barcode: code,
@@ -120,6 +135,39 @@ export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | n
     imageUrl: typeof p.image_url === 'string' ? p.image_url : undefined,
     categoriesTags,
     nutriments,
-    foodGroup: mapFoodGroup({ categoriesTags, name }),
+    pnns1,
+    pnns2,
+    nutriscore,
+    novaGroup,
+    roles,
+    foodGroup: roles[0]?.group ?? mapFoodGroup({ categoriesTags, name }),
   }
+}
+
+/**
+ * Cerca un prodotto tramite codice a barre (EAN/UPC) su Open Food Facts e,
+ * in fallback, su Open Products Facts (stessa API, catalogo non-food:
+ * detersivi, cura personale… assenti dal catalogo alimentare).
+ * API pubbliche e gratuite, senza chiave. Ritorna null se il prodotto non
+ * esiste in nessuno dei due cataloghi (molti prodotti piccoli non ci sono).
+ */
+export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | null> {
+  const code = canonicalBarcode(rawCode)
+  if (code.length < 8) throw new Error('Codice troppo corto: deve avere almeno 8 cifre')
+
+  let firstError: unknown = null
+  try {
+    const fromFood = await fetchFromCatalog('https://world.openfoodfacts.org', code)
+    if (fromFood) return fromFood
+  } catch (err) {
+    firstError = err
+  }
+  try {
+    const fromProducts = await fetchFromCatalog('https://world.openproductsfacts.org', code)
+    if (fromProducts) return fromProducts
+  } catch (err) {
+    if (!firstError) firstError = err
+  }
+  if (firstError) throw firstError
+  return null
 }

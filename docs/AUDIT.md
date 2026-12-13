@@ -36,7 +36,7 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 | Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato» |
 | Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
 | Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
-| Copertura alimentare + stime | ✅ | Euristica tag/parole chiave; stime macro (kcal, proteine) |
+| Copertura alimentare + stime | ✅ | Ruoli multipli per prodotto con qualità (Nutri-Score/fibre/zuccheri); stati per gruppo con esempi; stime macro (kcal, proteine) |
 | Task ricorrenti | ✅ | 4 tipi di frequenza, assegnatario, storico |
 | Menu settimanale | ✅ | Ingredienti → spesa; niente ricette riutilizzabili |
 | Spese + saldi | ⚠️ | Split pari tra utenti; valuta impostabile (ISO 4217); niente modifica voce |
@@ -82,6 +82,15 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 - **Gestione categorie**: CRUD in Altro (icona emoji, ordine, eliminazione
   bloccata se la categoria è in uso; le categorie di sistema hanno il nome
   locked perché la UI lo traduce dal codice).
+- **Copertura alimentare v2**: classificazione a ruoli multipli con pesi
+  (PNNS/tag/nutrienti/parole chiave) e valutazione qualità da Nutri-Score,
+  fibre e zuccheri per 100g; un prodotto può contare come cereale *e* dolce
+  con qualità diverse, e la card mostra ruoli, score e fibre. Fallback di
+  ricerca su Open Products Facts per i prodotti non alimentari assenti da
+  Open Food Facts. Contribuire i prodotti mancanti su Open Food Facts
+  richiede un account personale (API di scrittura autenticata): nell'app
+  c'è il collegamento diretto, la memoria locale copre il caso d'uso
+  familiare senza credenziali condivise.
 - **Fix bootstrap su volume fresco**: il seed demo usava la vecchia
   `catByName` (crash con `SEED_DEMO=1` su DB vuoto, intercettato dalla CI);
   la pipeline ora attende la riga "bootstrap completato" prima dello smoke
@@ -155,8 +164,9 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
   con Google/Apple Calendar senza account né segreti.
 - **Impostazione dimensione famiglia** per le stime nutrizionali: target
   indicativi (kcal/proteine a settimana) proporzionali ai membri.
-- **Insight nutrizionali estesi**: fibra, zuccheri, sale già presenti nei
-  `nutriments` salvati — esporli in copertura (es. «zuccheri alti: 3 prodotti»).
+- **Insight nutrizionali mirati**: in copertura sono già esposti qualità,
+  avviso zuccheri alti e fibre per prodotto; restano target per persona
+  (dimensione famiglia) e dettagli sale/fibra per gruppo.
 - **Anteprima documenti in-app** (lightbox foto/PDF) e collegamento
   spesa ↔ scontrino fotografato.
 - **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.

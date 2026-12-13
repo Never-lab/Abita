@@ -686,6 +686,9 @@ async function main() {
       text('food_group'),
       text('image_url'),
       { name: 'nutriments', type: 'json' },
+      text('nutriscore'),
+      num('nova_group'),
+      { name: 'roles', type: 'json' },
     ],
   })
   // DB creati prima della scansione barcode: aggiungi i campi commerciali/alimentari.
@@ -694,6 +697,9 @@ async function main() {
   await ensureField(token, 'pantry_items', text('food_group'))
   await ensureField(token, 'pantry_items', text('image_url'))
   await ensureField(token, 'pantry_items', { name: 'nutriments', type: 'json' })
+  await ensureField(token, 'pantry_items', text('nutriscore'))
+  await ensureField(token, 'pantry_items', num('nova_group'))
+  await ensureField(token, 'pantry_items', { name: 'roles', type: 'json' })
 
   const templates = await ensureCollection(token, {
     name: 'shopping_templates',
@@ -836,10 +842,23 @@ async function main() {
       text('food_group'),
       text('image_url'),
       { name: 'nutriments', type: 'json' },
+      text('nutriscore'),
+      num('nova_group'),
+      { name: 'roles', type: 'json' },
+      { name: 'categories_tags', type: 'json' },
+      text('pnns1'),
+      text('pnns2'),
     ],
     // Niente indice univoco via API (formato rifiutato da PB 0.40):
     // l'unicità per barcode è garantita dall'upsert applicativo (rememberProduct).
   })
+
+  await ensureField(token, 'known_products', text('nutriscore'))
+  await ensureField(token, 'known_products', num('nova_group'))
+  await ensureField(token, 'known_products', { name: 'roles', type: 'json' })
+  await ensureField(token, 'known_products', { name: 'categories_tags', type: 'json' })
+  await ensureField(token, 'known_products', text('pnns1'))
+  await ensureField(token, 'known_products', text('pnns2'))
 
   // Stato di setup letto pubblicamente dalla UI (login → pulsante setup).
   // initialized=true solo se esiste almeno un account familiare.

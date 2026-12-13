@@ -57,6 +57,11 @@ export interface ShoppingItem extends BaseRecord {
   expand?: { category?: Category; added_by?: AppUser }
 }
 
+export interface ProductRole {
+  group: string
+  weight: number
+}
+
 export interface PantryItem extends BaseRecord {
   name: string
   quantity?: number
@@ -70,6 +75,9 @@ export interface PantryItem extends BaseRecord {
   food_group?: string
   image_url?: string
   nutriments?: Record<string, number>
+  nutriscore?: string
+  nova_group?: number
+  roles?: ProductRole[]
   expand?: { category?: Category }
 }
 
@@ -166,6 +174,12 @@ export interface KnownProduct extends BaseRecord {
   food_group?: string
   image_url?: string
   nutriments?: Record<string, number>
+  nutriscore?: string
+  nova_group?: number
+  roles?: ProductRole[]
+  categories_tags?: string[]
+  pnns1?: string
+  pnns2?: string
 }
 
 export interface TemplateItem extends BaseRecord {

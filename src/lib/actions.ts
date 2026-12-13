@@ -38,6 +38,12 @@ export interface RememberProductInput {
   foodGroup?: string
   imageUrl?: string
   nutriments?: Record<string, number>
+  nutriscore?: string
+  novaGroup?: number
+  roles?: Array<{ group: string; weight: number }>
+  categoriesTags?: string[]
+  pnns1?: string
+  pnns2?: string
 }
 
 /** Salva/aggiorna un prodotto nella memoria locale (upsert per barcode). */
@@ -57,6 +63,14 @@ export async function rememberProduct(input: RememberProductInput): Promise<void
   if (input.nutriments && Object.keys(input.nutriments).length > 0) {
     payload.nutriments = input.nutriments
   }
+  if (input.nutriscore) payload.nutriscore = input.nutriscore
+  if (input.novaGroup) payload.nova_group = input.novaGroup
+  if (input.roles && input.roles.length > 0) payload.roles = input.roles
+  if (input.categoriesTags && input.categoriesTags.length > 0) {
+    payload.categories_tags = input.categoriesTags
+  }
+  if (input.pnns1) payload.pnns1 = input.pnns1
+  if (input.pnns2) payload.pnns2 = input.pnns2
   const existing = await findKnownProduct(code)
   if (existing) {
     await pb.collection('known_products').update(existing.id, payload)
