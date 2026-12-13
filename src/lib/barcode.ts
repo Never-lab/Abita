@@ -151,6 +151,45 @@ async function fetchFromCatalog(
  * API pubbliche e gratuite, senza chiave. Ritorna null se il prodotto non
  * esiste in nessuno dei due cataloghi (molti prodotti piccoli non ci sono).
  */
+export interface NameSearchHit {
+  code: string
+  name: string
+  brand: string
+}
+
+/**
+ * Ricerca per nome sull'endpoint legacy di Open Food Facts (il nuovo
+ * /api/v2/search richiede login). Restituisce solo codici: il dettaglio
+ * completo (nutrienti, PNNS, quantità) si carica poi con lookupBarcode.
+ * In caso di rete assente/errore ritorna []: il chiamante mostra i soli
+ * risultati dalla memoria locale.
+ */
+export async function searchProductsByName(query: string): Promise<NameSearchHit[]> {
+  const q = query.trim()
+  if (q.length < 3) return []
+  const url =
+    'https://world.openfoodfacts.org/cgi/search.pl' +
+    `?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8`
+  const res = await fetch(url, { headers: { Accept: 'application/json' } })
+  if (!res.ok) return []
+  const data = (await res.json()) as {
+    products?: Array<Record<string, unknown>>
+  }
+  const hits: NameSearchHit[] = []
+  for (const p of data.products ?? []) {
+    const code = typeof p.code === 'string' ? p.code.replace(/\D/g, '') : ''
+    const name =
+      (typeof p.product_name_it === 'string' && p.product_name_it.trim()) ||
+      (typeof p.product_name === 'string' && p.product_name.trim()) ||
+      ''
+    if (code.length < 8 || !name) continue
+    const brandRaw = typeof p.brands === 'string' ? p.brands : ''
+    hits.push({ code, name, brand: brandRaw.split(',')[0]?.trim() ?? '' })
+    if (hits.length >= 8) break
+  }
+  return hits
+}
+
 export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | null> {
   const code = canonicalBarcode(rawCode)
   if (code.length < 8) throw new Error('Codice troppo corto: deve avere almeno 8 cifre')

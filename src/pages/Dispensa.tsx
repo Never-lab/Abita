@@ -27,7 +27,7 @@ import {
   invalidate,
   rememberProduct,
 } from '../lib/actions'
-import { lookupBarcode, type BarcodeProduct } from '../lib/barcode'
+import { lookupBarcode, searchProductsByName, type BarcodeProduct } from '../lib/barcode'
 import {
   assessQuality,
   classifyProduct,
@@ -114,6 +114,11 @@ export default function Dispensa() {
   const [eCategoryId, setECategoryId] = useState('')
   const [eExpiry, setEExpiry] = useState('')
   const [eBusy, setEBusy] = useState(false)
+  const [nameSearch, setNameSearch] = useState('')
+  const [nameSearching, setNameSearching] = useState(false)
+  const [nameResults, setNameResults] = useState<
+    Array<{ code?: string; name: string; brand?: string; source: 'off' | 'local' }>
+  >([])
 
   const pantryQuery = useCollection<PantryItem>('pantry_items', { expand: 'category' })
   const categoriesQuery = useCollection<Category>('categories', { sort: 'sort_order' })
@@ -338,6 +343,47 @@ export default function Dispensa() {
     } finally {
       setLookupBusy(false)
     }
+  }
+
+  // Ricerca per nome (fallback quando l'EAN non è leggibile): prima la
+  // memoria locale, poi Open Food Facts; la selezione carica il dettaglio
+  // completo con lo stesso flusso della scansione barcode.
+  const onSearchByName = async () => {
+    const q = nameSearch.trim()
+    if (q.length < 3) {
+      setLookupMsg({ tone: 'warn', text: t('pantry.searchNameTooShort') })
+      return
+    }
+    setNameSearching(true)
+    setLookupMsg(null)
+    const qLower = q.toLowerCase()
+    const localHits = (knownQuery.data ?? [])
+      .filter((k) => k.name.toLowerCase().includes(qLower))
+      .slice(0, 3)
+      .map((k) => ({ code: k.barcode, name: k.name, brand: k.brand ?? '', source: 'local' as const }))
+    let remoteHits: Array<{ code: string; name: string; brand: string }> = []
+    try {
+      remoteHits = await searchProductsByName(q)
+    } catch {
+      remoteHits = []
+    }
+    const merged = [
+      ...localHits,
+      ...remoteHits
+        .filter((h) => !localHits.some((l) => l.code === h.code))
+        .map((h) => ({ ...h, source: 'off' as const })),
+    ].slice(0, 8)
+    setNameResults(merged)
+    setNameSearching(false)
+    if (merged.length === 0) {
+      setLookupMsg({ tone: 'warn', text: t('pantry.searchNameEmpty', { query: q }) })
+    }
+  }
+
+  const onPickNameResult = (code?: string) => {
+    setNameResults([])
+    setNameSearch('')
+    if (code) void doLookup(code)
   }
 
   const onDetected = (rawCode: string) => {
@@ -639,6 +685,56 @@ export default function Dispensa() {
               </button>
             </div>
             <p className="mt-1.5 text-xs text-stone-400">{t('pantry.barcodeHint')}</p>
+            <div className="mt-3">
+              <Label>{t('pantry.searchByName')}</Label>
+              <div className="flex gap-2">
+                <input
+                  value={nameSearch}
+                  onChange={(e) => setNameSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void onSearchByName()
+                    }
+                  }}
+                  placeholder={t('pantry.searchNamePlaceholder')}
+                  className="field min-w-0 flex-1"
+                  aria-label={t('pantry.searchByName')}
+                />
+                <button
+                  type="button"
+                  onClick={() => void onSearchByName()}
+                  disabled={nameSearching}
+                  className="btn-ghost shrink-0 disabled:opacity-40"
+                >
+                  {nameSearching ? (
+                    <LoaderCircle className="size-5 animate-spin" />
+                  ) : (
+                    <Search className="size-5" />
+                  )}
+                  {t('common.search')}
+                </button>
+              </div>
+              {nameResults.length > 0 && (
+                <ul className="mt-2 flex flex-col divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+                  {nameResults.map((r, i) => (
+                    <li key={`${r.code ?? 'local'}-${i}`}>
+                      <button
+                        type="button"
+                        onClick={() => onPickNameResult(r.code)}
+                        className="flex w-full items-center gap-2 px-3 py-2.5 text-left transition active:bg-stone-50"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-ink">{r.name}</span>
+                          <span className="block truncate text-xs text-stone-400">{r.brand || r.code}</span>
+                        </span>
+                        {r.source === 'local' && <Badge tone="green">{t('pantry.searchLocal')}</Badge>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {lookupMsg && (
               <p className={cn('mt-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium', lookupToneClass)}>
                 {lookupMsg.text}
