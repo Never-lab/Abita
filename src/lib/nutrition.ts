@@ -2,21 +2,20 @@ import type { PantryItem } from './pb'
 
 export interface FoodGroup {
   id: string
-  label: string
   icon: string
-  /** Nome con cui proporre l'acquisto in spesa quando il gruppo manca */
-  shoppingName: string
 }
 
+// Etichette e nome "da spesa" vivono nei dizionari YAML (groups.<id>.label /
+// groups.<id>.shoppingName), così cambiano con la lingua dell'interfaccia.
 export const FOOD_GROUPS: FoodGroup[] = [
-  { id: 'verdura', label: 'Verdura', icon: '🥦', shoppingName: 'Verdura fresca' },
-  { id: 'frutta', label: 'Frutta', icon: '🍎', shoppingName: 'Frutta fresca' },
-  { id: 'cereali', label: 'Cereali', icon: '🌾', shoppingName: 'Pane, pasta e cereali' },
-  { id: 'proteine', label: 'Proteine', icon: '🍗', shoppingName: 'Carne, pesce, uova o legumi' },
-  { id: 'latticini', label: 'Latticini', icon: '🥛', shoppingName: 'Latte e latticini' },
-  { id: 'grassi', label: 'Grassi e oli', icon: '🫒', shoppingName: 'Olio e grassi' },
-  { id: 'dolci', label: 'Dolci', icon: '🍫', shoppingName: 'Dolci' },
-  { id: 'bevande', label: 'Bevande', icon: '🧃', shoppingName: 'Bevande' },
+  { id: 'verdura', icon: '🥦' },
+  { id: 'frutta', icon: '🍎' },
+  { id: 'cereali', icon: '🌾' },
+  { id: 'proteine', icon: '🍗' },
+  { id: 'latticini', icon: '🥛' },
+  { id: 'grassi', icon: '🫒' },
+  { id: 'dolci', icon: '🍫' },
+  { id: 'bevande', icon: '🧃' },
 ]
 
 export const groupById = (id?: string): FoodGroup | undefined =>
@@ -89,39 +88,25 @@ export function mapFoodGroup(input: {
   return ''
 }
 
-export interface ShelfLifeHint {
-  days: number
-  label: string
-}
-
 /**
- * Durata tipica indicativa per gruppo alimentare, usata SOLO come suggerimento
- * rapido nel modulo (chip "+7 giorni" ecc.): la scadenza vera è quella stampata
- * sulla confezione — per i freschi vale sempre quella.
+ * Durata tipica indicativa in giorni per gruppo alimentare, usata SOLO come
+ * suggerimento rapido nel modulo (chip "+7 giorni" ecc.): la scadenza vera è
+ * quella stampata sulla confezione — per i freschi vale sempre quella.
+ * I testi esplicativi vivono nei dizionari YAML (shelfHints.<gruppo>).
  */
-export const SHELF_LIFE_HINTS: Record<string, ShelfLifeHint> = {
-  verdura: { days: 7, label: 'le verdure fresche durano circa una settimana' },
-  frutta: { days: 7, label: 'la frutta fresca dura circa una settimana' },
-  latticini: { days: 14, label: 'i latticini freschi durano circa due settimane (l’UHT dura mesi: guarda l’etichetta)' },
-  proteine: { days: 5, label: 'carne e pesce freschi pochi giorni, le conserve mesi: guarda bene l’etichetta' },
-  cereali: { days: 180, label: 'le confezioni secche durano mesi' },
-  grassi: { days: 270, label: 'oli e grassi già aperti durano mesi' },
-  dolci: { days: 180, label: 'i dolci confezionati durano mesi' },
-  bevande: { days: 180, label: 'le bevande chiuse durano mesi' },
+export const SHELF_LIFE_DAYS: Record<string, number> = {
+  verdura: 7,
+  frutta: 7,
+  latticini: 14,
+  proteine: 5,
+  cereali: 180,
+  grassi: 270,
+  dolci: 180,
+  bevande: 180,
 }
 
-export function shelfLifeHint(groupId?: string): ShelfLifeHint | undefined {
-  return groupId ? SHELF_LIFE_HINTS[groupId] : undefined
-}
-
-export function chipLabel(days: number): string {
-  if (days === 7) return '+7 giorni'
-  if (days === 30) return '+30 giorni'
-  if (days === 90) return '+90 giorni'
-  if (days === 180) return '+6 mesi'
-  if (days === 270) return '+9 mesi'
-  if (days === 365) return '+1 anno'
-  return `+${days} giorni`
+export function shelfLifeDays(groupId?: string): number | undefined {
+  return groupId ? SHELF_LIFE_DAYS[groupId] : undefined
 }
 
 /** Gruppo suggerito lato spesa: dal gruppo alimentare al reparto del supermercato. */

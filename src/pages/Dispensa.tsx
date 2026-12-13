@@ -15,28 +15,30 @@ import {
 } from 'lucide-react'
 import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 // ZXing è pesante: caricalo solo quando si apre davvero lo scanner
 const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
 import { addShoppingItem, finishPantryItem, invalidate } from '../lib/actions'
 import { lookupBarcode, type BarcodeProduct } from '../lib/barcode'
 import {
-  chipLabel,
   computeCoverage,
   estimateTotals,
   groupById,
   GROUP_TO_CATEGORY_NAME,
   kcalPer100g,
   mapFoodGroup,
-  shelfLifeHint,
+  shelfLifeDays,
   type FoodGroup,
 } from '../lib/nutrition'
 import { parseGs1 } from '../lib/gs1'
+import { localeTag } from '../lib/i18n'
 import type { Category, PantryItem, ShoppingItem } from '../lib/pb'
 import {
   addDaysISO,
   dateFieldValue,
   dateFromField,
+  daysUntil,
   expiryLabel,
   formatDateIT,
   formatQuantity,
@@ -54,6 +56,7 @@ interface LookupMsg {
 
 export default function Dispensa() {
   const { user } = useAuth()
+  const { t } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
 
@@ -94,23 +97,27 @@ export default function Dispensa() {
     (scanned && normalizeName(name) === normalizeName(scanned.name)
       ? scanned.foodGroup
       : '') || mapFoodGroup({ name })
-  const shelfHint = shelfLifeHint(formGroup)
+  const hintDays = shelfLifeDays(formGroup)
+  const hintText = hintDays ? t(`shelfHints.${formGroup}`) : undefined
   const chipDays = useMemo(
-    () =>
-      [...new Set([shelfHint?.days, 7, 30, 90, 180].filter((d): d is number => !!d))],
-    [shelfHint],
+    () => [...new Set([hintDays, 7, 30, 90, 180].filter((d): d is number => !!d))],
+    [hintDays],
   )
   const coverage = useMemo(() => computeCoverage(items), [items])
   const totals = useMemo(() => estimateTotals(items), [items])
+  const groupLabel = (g: FoodGroup) => t(`groups.${g.id}.label`)
 
   const doLookup = async (rawCode: string, expiryHint?: string) => {
     const code = rawCode.replace(/\D/g, '')
     if (code.length < 8) {
-      setLookupMsg({ tone: 'warn', text: 'Il codice deve avere almeno 8 cifre.' })
+      setLookupMsg({ tone: 'warn', text: t('pantry.codeTooShort') })
       return
     }
     setLookupBusy(true)
     setLookupMsg(null)
+    const expiryNote = expiryHint
+      ? ` ${t('pantry.expiryFromCode', { date: formatDateIT(expiryHint) })}`
+      : ''
     try {
       const product = await lookupBarcode(code)
       if (!product) {
@@ -118,9 +125,7 @@ export default function Dispensa() {
         setScanned(null)
         setLookupMsg({
           tone: 'warn',
-          text: `Codice ${code}: prodotto non trovato su Open Food Facts. Inserisci i dati a mano (il codice resta salvato).${
-            expiryHint ? ` Scadenza letta dal codice 2D: ${formatDateIT(expiryHint)} (già inserita nel modulo).` : ''
-          }`,
+          text: t('pantry.notFound', { code }) + expiryNote,
         })
         return
       }
@@ -140,19 +145,21 @@ export default function Dispensa() {
         product.quantity !== undefined
           ? `${product.quantity} ${product.unit ?? ''}`.trim()
           : null,
-        kcal !== undefined ? `${Math.round(kcal)} kcal/100g` : null,
+        kcal !== undefined ? t('pantry.kcalSuffix', { kcal: Math.round(kcal) }) : null,
       ].filter(Boolean)
       setLookupMsg({
         tone: 'ok',
-        text: `Trovato: ${product.name}${bits.length ? ` · ${bits.join(' · ')}` : ''}. Controlla quantità e scadenza, poi salva.${
-          expiryHint ? ` Scadenza letta dal codice 2D: ${formatDateIT(expiryHint)} (già inserita).` : ''
-        }`,
+        text:
+          t('pantry.found', {
+            name: product.name,
+            bits: bits.length ? ` · ${bits.join(' · ')}` : '',
+          }) + expiryNote,
       })
     } catch (err) {
       console.warn('[barcode] lookup fallito', err)
       setLookupMsg({
         tone: 'error',
-        text: 'Ricerca non riuscita (rete assente o servizio non raggiungibile). Puoi compilare a mano.',
+        text: t('pantry.lookupFailed') + expiryNote,
       })
     } finally {
       setLookupBusy(false)
@@ -207,10 +214,10 @@ export default function Dispensa() {
         ...(foodGroup ? { food_group: foodGroup } : {}),
       })
       invalidate(queryClient, 'pantry_items')
-      toast(`«${trimmed}» aggiunto alla dispensa`)
+      toast(t('pantry.addedToPantry', { name: trimmed }))
       resetForm()
     } catch {
-      toast('Non sono riuscito a salvarlo. Controlla la connessione.', 'offline')
+      toast(t('pantry.saveFailed'), 'offline')
     }
   }
 
@@ -220,7 +227,7 @@ export default function Dispensa() {
       await updateRecord('pantry_items', item.id, { quantity: next })
       invalidate(queryClient, 'pantry_items')
     } catch {
-      toast('Non sono riuscito ad aggiornare la quantità', 'offline')
+      toast(t('pantry.qtyUpdateFailed'), 'offline')
     }
   }
 
@@ -232,11 +239,11 @@ export default function Dispensa() {
       user?.id,
     )
     if (result === 'duplicate') {
-      toast(`«${item.name}» è già nella lista della spesa`)
+      toast(t('common.alreadyInList', { name: item.name }))
     } else if (result === 'queued') {
-      toast('Sei offline: andrà in spesa al ritorno della rete', 'offline')
+      toast(t('pantry.finishedOffline', { name: item.name }), 'offline')
     } else {
-      toast(`«${item.name}» finito: aggiunto alla spesa`)
+      toast(t('pantry.finishedAdded', { name: item.name }))
     }
   }
 
@@ -244,26 +251,27 @@ export default function Dispensa() {
     try {
       await deleteRecord('pantry_items', item.id)
       invalidate(queryClient, 'pantry_items')
-      toast(`«${item.name}» rimosso dalla dispensa`)
+      toast(t('pantry.removedFromPantry', { name: item.name }))
     } catch {
-      toast('Non sono riuscito a rimuoverlo', 'offline')
+      toast(t('pantry.removeFailed'), 'offline')
     }
   }
 
   const onAddMissingGroup = async (group: FoodGroup) => {
+    const shoppingName = t(`groups.${group.id}.shoppingName`)
     const active = shoppingQuery.data ?? []
-    if (active.some((s) => normalizeName(s.name) === normalizeName(group.shoppingName))) {
-      toast(`«${group.shoppingName}» è già nella lista della spesa`)
+    if (active.some((s) => normalizeName(s.name) === normalizeName(shoppingName))) {
+      toast(t('common.alreadyInList', { name: shoppingName }))
       return
     }
     const sentNow = await addShoppingItem(queryClient, {
-      name: group.shoppingName,
+      name: shoppingName,
       added_by: user?.id,
     })
     toast(
       sentNow
-        ? `«${group.shoppingName}» aggiunto alla spesa`
-        : 'Sei offline: verrà aggiunto al ritorno della rete',
+        ? t('pantry.groupAddedToList', { name: shoppingName })
+        : t('pantry.groupAddedOffline'),
       sentNow ? 'ok' : 'offline',
     )
   }
@@ -275,16 +283,37 @@ export default function Dispensa() {
         ? 'bg-red-50 text-red-700'
         : 'bg-amber-50 text-amber-800'
 
+  const inHomeLabel =
+    items.length === 0
+      ? t('pantry.inHomeNone')
+      : items.length === 1
+        ? t('pantry.inHomeOne', { count: items.length })
+        : t('pantry.inHomeMany', { count: items.length })
+
+  const totalsLine =
+    totals.counted > 0
+      ? [
+          `${t('pantry.totalsPrefix')} ${t('pantry.totalsKcal', {
+            kcal: new Intl.NumberFormat(localeTag()).format(totals.kcal),
+          })} ${t('pantry.totalsAnd')} ${t('pantry.totalsProtein', { protein: totals.proteinG })}`,
+          totals.counted === 1
+            ? t('pantry.totalsInOne', { count: totals.counted })
+            : t('pantry.totalsInMany', { count: totals.counted }),
+          totals.counted < items.length
+            ? t('pantry.totalsOthers', { count: items.length - totals.counted })
+            : null,
+          `. ${t('pantry.totalsDisclaimer')}`,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : null
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">Dispensa</h1>
-          <p className="text-sm text-stone-500">
-            {items.length === 0
-              ? 'Niente in dispensa'
-              : `${items.length} ${items.length === 1 ? 'prodotto' : 'prodotti'} in casa`}
-          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.pantry')}</h1>
+          <p className="text-sm text-stone-500">{inHomeLabel}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <button
@@ -293,11 +322,11 @@ export default function Dispensa() {
             className="btn-ghost"
           >
             <ScanBarcode className="size-5 text-leaf" />
-            Scansiona
+            {t('pantry.scan')}
           </button>
           <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
             {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-            Aggiungi
+            {t('common.add')}
           </button>
         </div>
       </div>
@@ -313,7 +342,7 @@ export default function Dispensa() {
       {showForm && (
         <form onSubmit={onSubmit} className="card flex flex-col gap-3 md:grid md:grid-cols-2">
           <div className="md:col-span-2">
-            <Label>Codice a barre (EAN)</Label>
+            <Label>{t('pantry.barcodeLabel')}</Label>
             <div className="flex gap-2">
               <input
                 value={barcode}
@@ -325,9 +354,9 @@ export default function Dispensa() {
                   }
                 }}
                 inputMode="numeric"
-                placeholder="8006900010606"
+                placeholder={t('pantry.barcodePlaceholder')}
                 className="field min-w-0 flex-1"
-                aria-label="Codice a barre"
+                aria-label={t('pantry.barcodeLabel')}
               />
               <button
                 type="button"
@@ -340,21 +369,18 @@ export default function Dispensa() {
                 ) : (
                   <Search className="size-5" />
                 )}
-                Cerca
+                {t('common.search')}
               </button>
               <button
                 type="button"
                 onClick={() => setScannerOpen(true)}
-                aria-label="Scansiona con la fotocamera"
+                aria-label={t('pantry.scanAria')}
                 className="btn-ghost shrink-0 !px-3.5"
               >
                 <ScanBarcode className="size-5 text-leaf" />
               </button>
             </div>
-            <p className="mt-1.5 text-xs text-stone-400">
-              Con la fotocamera o digitando il codice: nome, marca, quantità e valori
-              nutrizionali si compilano da soli da Open Food Facts.
-            </p>
+            <p className="mt-1.5 text-xs text-stone-400">{t('pantry.barcodeHint')}</p>
             {lookupMsg && (
               <p className={cn('mt-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium', lookupToneClass)}>
                 {lookupMsg.text}
@@ -363,18 +389,18 @@ export default function Dispensa() {
           </div>
 
           <div className="md:col-span-2">
-            <Label>Prodotto</Label>
+            <Label>{t('pantry.product')}</Label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Es. Olio d'oliva"
+              placeholder={t('pantry.productPlaceholder')}
               className="field"
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Quantità</Label>
+              <Label>{t('pantry.quantity')}</Label>
               <input
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
@@ -384,24 +410,24 @@ export default function Dispensa() {
               />
             </div>
             <div>
-              <Label>Unità</Label>
+              <Label>{t('pantry.unit')}</Label>
               <input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                placeholder="bottiglia, kg, pz…"
+                placeholder={t('pantry.unitPlaceholder')}
                 className="field"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Categoria</Label>
+              <Label>{t('pantry.category')}</Label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="field"
               >
-                <option value="">Nessuna</option>
+                <option value="">{t('pantry.categoryNone')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.icon ? `${c.icon} ` : ''}
@@ -411,51 +437,54 @@ export default function Dispensa() {
               </select>
             </div>
             <div>
-              <Label>Scadenza (facoltativa)</Label>
+              <Label>{t('pantry.expiry')}</Label>
               <input
                 type="date"
                 value={expiry}
                 onChange={(e) => setExpiry(e.target.value)}
                 className="field"
               />
-              {shelfHint && (
+              {hintText && (
                 <p className="mt-1.5 text-xs text-stone-400">
-                  Di solito {shelfHint.label}. Tocca una durata per calcolarla da
-                  oggi, poi correggi con la data vera stampata sulla confezione.
+                  {t('pantry.expiryHint', { hint: hintText })}
                 </p>
               )}
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {chipDays.map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => setExpiry(addDaysISO(todayISO(), days))}
-                    className={cn(
-                      'min-h-10 rounded-full border px-3 text-xs font-semibold transition active:scale-95',
-                      shelfHint?.days === days
-                        ? 'border-leaf bg-leaf-soft text-leaf-dark'
-                        : 'border-stone-300 bg-white text-stone-600',
-                    )}
-                  >
-                    {chipLabel(days)}
-                    {shelfHint?.days === days ? ' · tipica' : ''}
-                  </button>
-                ))}
+                {chipDays.map((days) => {
+                  const key = `chips.d${days}`
+                  const label = t(key)
+                  return (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => setExpiry(addDaysISO(todayISO(), days))}
+                      className={cn(
+                        'min-h-10 rounded-full border px-3 text-xs font-semibold transition active:scale-95',
+                        hintDays === days
+                          ? 'border-leaf bg-leaf-soft text-leaf-dark'
+                          : 'border-stone-300 bg-white text-stone-600',
+                      )}
+                    >
+                      {label === key ? t('chips.generic', { days }) : label}
+                      {hintDays === days ? t('pantry.chipTypical') : ''}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
           <div>
-            <Label>Nota (facoltativa)</Label>
+            <Label>{t('pantry.note')}</Label>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Es. aperto, in cantina…"
+              placeholder={t('pantry.notePlaceholder')}
               className="field"
             />
           </div>
           <button type="submit" className="btn-primary w-full md:col-span-2">
             <Package className="size-5" />
-            Salva in dispensa
+            {t('pantry.saveToPantry')}
           </button>
         </form>
       )}
@@ -464,20 +493,19 @@ export default function Dispensa() {
         <section className="card">
           <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-semibold tracking-tight text-ink md:text-2xl">
-              Copertura alimentare
+              {t('pantry.coverageTitle')}
             </h2>
             {coverage.missing.length === 0 ? (
-              <Badge tone="green">Completa</Badge>
+              <Badge tone="green">{t('pantry.coverageComplete')}</Badge>
             ) : (
               <Badge tone="amber">
-                {coverage.missing.length}{' '}
-                {coverage.missing.length === 1 ? 'gruppo mancante' : 'gruppi mancanti'}
+                {coverage.missing.length === 1
+                  ? t('pantry.coverageMissingOne', { count: coverage.missing.length })
+                  : t('pantry.coverageMissingMany', { count: coverage.missing.length })}
               </Badge>
             )}
           </div>
-          <p className="mb-3 text-sm text-stone-500">
-            Gruppi presenti in dispensa. Tocca un gruppo mancante per aggiungerlo alla spesa.
-          </p>
+          <p className="mb-3 text-sm text-stone-500">{t('pantry.coverageIntro')}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {coverage.present.map((g) => (
               <div
@@ -485,7 +513,7 @@ export default function Dispensa() {
                 className="flex items-center gap-2 rounded-2xl bg-leaf-soft px-3 py-2.5 text-sm font-semibold text-leaf-dark"
               >
                 <span aria-hidden>{g.icon}</span>
-                <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                <span className="min-w-0 flex-1 truncate">{groupLabel(g)}</span>
                 <span className="text-xs font-bold text-leaf">×{coverage.counts[g.id]}</span>
                 <Check className="size-4 shrink-0" strokeWidth={3} />
               </div>
@@ -496,50 +524,42 @@ export default function Dispensa() {
                 type="button"
                 onClick={() => onAddMissingGroup(g)}
                 className="flex items-center gap-2 rounded-2xl border border-dashed border-amber-300 bg-amber-50 px-3 py-2.5 text-left text-sm font-semibold text-amber-800 transition active:scale-[0.98]"
-                aria-label={`Aggiungi ${g.label} alla spesa`}
+                aria-label={t('pantry.addGroupAria', { label: groupLabel(g) })}
               >
                 <span aria-hidden>{g.icon}</span>
-                <span className="min-w-0 flex-1 truncate">Manca: {g.label}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {t('pantry.missingLabel', { label: groupLabel(g) })}
+                </span>
                 <Plus className="size-4 shrink-0" strokeWidth={3} />
               </button>
             ))}
           </div>
-          {totals.counted > 0 && (
-            <p className="mt-3 text-xs text-stone-400">
-              Scorte stimate dalle etichette: circa{' '}
-              <strong className="text-stone-600">
-                {totals.kcal.toLocaleString('it-IT')} kcal
-              </strong>{' '}
-              e{' '}
-              <strong className="text-stone-600">{totals.proteinG} g di proteine</strong> in{' '}
-              {totals.counted} {totals.counted === 1 ? 'prodotto' : 'prodotti'}
-              {totals.counted < items.length
-                ? ` (gli altri ${items.length - totals.counted} non hanno etichetta completa)`
-                : ''}
-              . Valore indicativo, non un consiglio medico.
-            </p>
-          )}
+          {totalsLine && <p className="mt-3 text-xs text-stone-400">{totalsLine}</p>}
         </section>
       )}
 
       {pantryQuery.isLoading ? (
-        <p className="py-10 text-center text-sm text-stone-400">Caricamento…</p>
+        <p className="py-10 text-center text-sm text-stone-400">{t('common.loading')}</p>
       ) : items.length === 0 ? (
-        <EmptyState>
-          La dispensa è vuota. Aggiungi i prodotti che hai in casa — anche scansionando
-          il codice a barre — e ti avviseremo quando stanno per scadere.
-        </EmptyState>
+        <EmptyState>{t('pantry.emptyState')}</EmptyState>
       ) : (
         <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const exp = dateFromField(item.expiry_date)
             const expired = exp ? isExpired(exp) : false
-            const soon = exp ? !expired && expiryLabel(exp).startsWith('Scade') && (exp <= expiryPlusDays(3)) : false
+            const soon = exp ? !expired && daysUntil(exp) <= 3 : false
             const qtyLabel = formatQuantity(item.quantity, item.unit)
             const kcal = kcalPer100g(item)
-            const groupLabel =
-              groupById(item.food_group || mapFoodGroup({ name: item.name }))?.label
-            const subLabel = [item.brand || null, groupLabel || null].filter(Boolean).join(' · ')
+            const itemGroupId = item.food_group || mapFoodGroup({ name: item.name })
+            const knownGroup = groupById(itemGroupId)
+            const subLabel = [
+              item.brand || null,
+              knownGroup ? t(`groups.${knownGroup.id}.label`) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+            const kcalText =
+              kcal !== undefined ? t('pantry.kcalSuffix', { kcal }) : null
             return (
               <li key={item.id} className="card flex flex-col gap-3">
                 <div className="flex items-start gap-3">
@@ -583,35 +603,33 @@ export default function Dispensa() {
                       >
                         <CalendarClock className="size-4" />
                         {expiryLabel(exp)} · {exp.split('-').reverse().join('/')}
-                        {kcal !== undefined && (
-                          <span className="font-normal text-stone-400">· {kcal} kcal/100g</span>
+                        {kcalText && (
+                          <span className="font-normal text-stone-400">· {kcalText}</span>
                         )}
                       </p>
                     ) : (
                       <p className="mt-0.5 text-sm text-stone-400">
-                        Nessuna scadenza
-                        {kcal !== undefined && (
-                          <span> · {kcal} kcal/100g</span>
-                        )}
+                        {t('pantry.noExpiry')}
+                        {kcalText && <span> · {kcalText}</span>}
                       </p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => onDelete(item)}
-                    aria-label={`Rimuovi ${item.name} dalla dispensa`}
+                    aria-label={t('pantry.removeAria', { name: item.name })}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
                   >
                     <Trash2 className="size-5" />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center rounded-2xl border border-stone-200 bg-white">
                     <button
                       type="button"
                       onClick={() => onStepQuantity(item, -1)}
-                      aria-label="Diminuisci quantità"
+                      aria-label={t('pantry.decreaseQty')}
                       className="flex size-11 items-center justify-center text-stone-600 active:scale-90"
                     >
                       <Minus className="size-5" />
@@ -622,7 +640,7 @@ export default function Dispensa() {
                     <button
                       type="button"
                       onClick={() => onStepQuantity(item, 1)}
-                      aria-label="Aumenta quantità"
+                      aria-label={t('pantry.increaseQty')}
                       className="flex size-11 items-center justify-center text-stone-600 active:scale-90"
                     >
                       <Plus className="size-5" />
@@ -634,7 +652,7 @@ export default function Dispensa() {
                     className="btn-primary ml-auto !min-h-11 whitespace-nowrap !px-4 text-sm"
                   >
                     <ShoppingCart className="size-4" />
-                    Finito → spesa
+                    {t('pantry.finishedButton')}
                   </button>
                 </div>
               </li>
@@ -642,16 +660,7 @@ export default function Dispensa() {
           })}
         </ul>
       )}
+
     </div>
   )
-}
-
-// piccolo helper locale: data tra X giorni in formato confrontabile con stringhe ISO
-function expiryPlusDays(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + days)
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
 }

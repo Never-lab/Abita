@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/AuthContext'
+import { useLocale } from './lib/LocaleContext'
+import WelcomeLanguage from './components/WelcomeLanguage'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import Oggi from './pages/Oggi'
@@ -23,6 +25,11 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { isSet, setLocale } = useLocale()
+
+  // Primo avvio su questo dispositivo: scelta lingua in setup, poi si procede.
+  if (!isSet) return <WelcomeLanguage onSelect={setLocale} />
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

@@ -1,0 +1,289 @@
+# Español — espejo de it.yaml clave por clave (el italiano es el respaldo)
+app:
+  name: Abita
+  tagline: Gestión familiar
+  familyConnected: Familia conectada
+
+nav:
+  today: Hoy
+  shopping: Compra
+  pantry: Despensa
+  tasks: Tareas
+  more: Más
+
+common:
+  add: Añadir
+  search: Buscar
+  loading: Cargando…
+  other: Otro
+  alreadyInList: "\"{name}\" ya está en la lista"
+  offlineWillSync: "Estás sin conexión: se sincronizará al volver la red"
+  saveFailed: "No he podido guardarlo. Revisa tu conexión."
+
+settings:
+  language: Idioma
+  languageHint: "Cambia el idioma de la interfaz. Tu elección queda guardada en este dispositivo."
+
+login:
+  subtitle: "Compra, despensa, caducidades y tareas de la familia."
+  email: Correo electrónico
+  password: Contraseña
+  emailPlaceholder: "nombre@email.com"
+  passwordPlaceholder: "••••••••"
+  submit: Entrar
+  invalidCredentials: "Correo o contraseña incorrectos. Inténtalo de nuevo."
+  reservedNote: "Acceso reservado a los miembros de la familia."
+
+dates:
+  today: hoy
+  tomorrow: mañana
+  yesterday: ayer
+  daysAgo: "hace {days} días"
+  inDays: "en {days} días"
+  expiredYesterday: Caducado ayer
+  expiredDaysAgo: "Caducado hace {days} días"
+  expiresToday: Caduca hoy
+  expiresTomorrow: Caduca mañana
+  expiresInDays: "Caduca en {days} días"
+  greetingMorning: Buenos días
+  greetingAfternoon: Buenas tardes
+  greetingEvening: Buenas noches
+
+home:
+  late: En retraso
+  dueToday: Vence hoy
+  statsTasks: "tareas para hoy"
+  statsExpiring: por caducar
+  statsToBuy: por comprar
+  tasksTitle: Tareas de hoy
+  tasksEmpty: "Hoy no hay nada urgente. Perfecto."
+  allTasks: Todas
+  expiringTitle: Consumir pronto
+  expiringEmpty: "Ningún producto caduca en los próximos 3 días."
+  finish: Terminado
+  shoppingTitle: Lista abierta
+  shoppingEmpty: "La lista está vacía: nada que comprar por ahora."
+  open: Abrir
+  andOthers: "y {count} artículos más…"
+  taskDone: "\"{title}\" completado"
+  taskFailed: "No he podido completar la tarea. Inténtalo de nuevo."
+  finishAdded: "\"{name}\" añadido a la lista de la compra"
+  finishOffline: "Estás sin conexión: \"{name}\" irá a la lista al volver la red"
+
+shopping:
+  itemsToBuyNone: Nada que comprar
+  itemsToBuyOne: "{count} artículo por comprar"
+  itemsToBuyMany: "{count} artículos por comprar"
+  addButton: Añadir
+  product: Producto
+  productPlaceholder: "Ej. Leche entera"
+  quantity: Cantidad
+  unit: Unidad
+  unitPlaceholder: "ud., kg, L…"
+  category: Pasillo
+  categoryNone: "Otro / por decidir"
+  note: "Nota (opcional)"
+  notePlaceholder: "Ej. el de sin lactosa"
+  addToList: Añadir a la lista
+  frequentTitle: Productos habituales
+  templateTitle: Plantilla semanal
+  templatePlaceholder: "Elige una plantilla…"
+  apply: Aplicar
+  templateEmpty: "Esta plantilla está vacía"
+  templateApplied: "\"{name}\": {added} artículos añadidos"
+  templateSkipped: ", omitidos {skipped} ya presentes"
+  emptyState: "La lista está vacía. Añade algo con el botón de arriba o toca un producto habitual."
+  emptyStateSimple: "La lista está vacía. Añade algo con el botón de arriba."
+  markBought: "Marcar {name} como comprado"
+  removeItem: "Quitar {name}"
+  boughtTitle: "Comprados ({count})"
+  backToList: "Volver a poner {name} en la lista"
+  putInPantry: Despensa
+  putInPantryAria: "Poner {name} en la despensa"
+  deleteItem: "Eliminar {name}"
+  undoHint: "Toca la marca verde para volver a poner un producto en la lista."
+  added: "\"{name}\" añadido a la lista de la compra"
+  addedOffline: "Estás sin conexión: se añadirá a la lista al volver la red"
+  statusOffline: "Estás sin conexión: el cambio se sincronizará"
+  removed: "\"{name}\" eliminado"
+  removedOffline: "Estás sin conexión: se eliminará al volver la red"
+  nowInPantry: "\"{name}\" ya está en la despensa"
+  actionFailed: "Algo ha salido mal. Inténtalo de nuevo."
+
+pantry:
+  inHomeNone: Nada en la despensa
+  inHomeOne: "{count} producto en casa"
+  inHomeMany: "{count} productos en casa"
+  scan: Escanear
+  scanAria: "Escanear con la cámara"
+  barcodeLabel: "Código de barras (EAN)"
+  barcodePlaceholder: "8006900010606"
+  barcodeHint: "Con la cámara o escribiendo el código: nombre, marca, cantidad y valores nutricionales se rellenan solos desde Open Food Facts."
+  codeTooShort: "El código debe tener al menos 8 dígitos."
+  notFound: "Código {code}: producto no encontrado en Open Food Facts. Introduce los datos a mano (el código se guarda igualmente)."
+  expiryFromCode: "Caducidad leída del código 2D: {date} (ya introducida en el formulario)."
+  found: "Encontrado: {name}{bits}. Revisa cantidad y caducidad y guarda."
+  lookupFailed: "Búsqueda fallida (sin red o servicio no disponible). Puedes rellenarlo a mano."
+  product: Producto
+  productPlaceholder: "Ej. Aceite de oliva"
+  quantity: Cantidad
+  unit: Unidad
+  unitPlaceholder: "botella, kg, ud.…"
+  category: Categoría
+  categoryNone: Ninguna
+  expiry: "Caducidad (opcional)"
+  expiryHint: "Normalmente {hint}. Toca una duración para calcularla desde hoy y corrígela con la fecha impresa en el envase."
+  chipTypical: " · típica"
+  note: "Nota (opcional)"
+  notePlaceholder: "Ej. abierto, en la bodega…"
+  saveToPantry: Guardar en la despensa
+  addedToPantry: "\"{name}\" añadido a la despensa"
+  saveFailed: "No he podido guardarlo. Revisa tu conexión."
+  coverageTitle: Cobertura alimentaria
+  coverageIntro: "Grupos presentes en tu despensa. Toca un grupo ausente para añadirlo a la compra."
+  coverageComplete: Completa
+  coverageMissingOne: "{count} grupo ausente"
+  coverageMissingMany: "{count} grupos ausentes"
+  missingLabel: "Falta: {label}"
+  addGroupAria: "Añadir {label} a la lista de la compra"
+  totalsPrefix: "Reservas estimadas desde las etiquetas: unas"
+  totalsKcal: "{kcal} kcal"
+  totalsAnd: y
+  totalsProtein: "{protein} g de proteínas"
+  totalsInOne: "en {count} producto"
+  totalsInMany: "en {count} productos"
+  totalsOthers: "(los otros {count} no tienen etiqueta completa)"
+  totalsDisclaimer: "Valor indicativo, no es un consejo médico."
+  emptyState: "La despensa está vacía. Añade los productos que tienes en casa — también escaneando el código — y te avisaremos antes de que caduquen."
+  noExpiry: "Sin fecha de caducidad"
+  kcalSuffix: "{kcal} kcal/100g"
+  removeAria: "Quitar {name} de la despensa"
+  decreaseQty: "Reducir cantidad"
+  increaseQty: "Aumentar cantidad"
+  finishedButton: "Terminado → compra"
+  finishedAdded: "\"{name}\" terminado: añadido a la lista de la compra"
+  finishedOffline: "Estás sin conexión: irá a la lista al volver la red"
+  qtyUpdateFailed: "No he podido actualizar la cantidad"
+  removedFromPantry: "\"{name}\" eliminado de la despensa"
+  removeFailed: "No he podido quitarlo"
+  groupAddedToList: "\"{name}\" añadido a la lista de la compra"
+  groupAddedOffline: "Estás sin conexión: se añadirá al volver la red"
+
+tasks:
+  subtitle: "Quehaceres, turnos y vencimientos recurrentes"
+  new: Nueva
+  formTitle: Título
+  titlePlaceholder: "Ej. Sacar la basura reciclable"
+  assignee: Asignada a
+  both: Ambos
+  frequency: Frecuencia
+  freqWeekly: Semanal
+  freqDays: Cada N días
+  freqMonthly: Mensual
+  freqOnce: Única vez
+  freqDaysLabel: "¿Cada cuántos días?"
+  freqWeekdayLabel: "¿Qué día de la semana?"
+  freqMonthDayLabel: "¿Qué día del mes? (1–28)"
+  firstDue: Primer vencimiento
+  note: "Nota (opcional)"
+  notePlaceholder: "Ej. contenedor orgánico"
+  create: Crear tarea
+  created: "Tarea \"{title}\" creada"
+  createFailed: "No he podido crear la tarea"
+  completed: "\"{title}\" hecho ✓"
+  completeFailed: "No he podido completar la tarea"
+  deleted: "Tarea \"{title}\" eliminada"
+  deleteFailed: "No he podido eliminar la tarea"
+  emptyState: "Sin tareas activas. Crea una: reciclaje, limpieza, filtros, facturas… y volverá a aparecer automáticamente."
+  overdue: En retraso
+  todaySection: Hoy
+  upcoming: Próximas
+  noDateSection: Sin vencimiento
+  noDue: sin vencimiento
+  everyNDays: "cada {days} días"
+  weeklyOn: "cada {weekday}"
+  monthlyOn: "el día {day} del mes"
+  once: única vez
+  done: Hecho
+  completeAria: "Marcar \"{title}\" como hecha"
+  deleteAria: "Eliminar {title}"
+  recentTitle: Completadas recientemente
+  recentFallback: tarea
+  tip: "Consejo: el próximo vencimiento siempre cuenta desde el día en que marcas «Hecho» — para una tarea semanal cae exactamente una semana después."
+
+more:
+  subtitle: "Info, ajustes y módulos próximos"
+  memberFallback: "Miembro de la familia"
+  logout: Salir
+  phase2Title: "Muy pronto (Fase 2)"
+  phase2Badge: "Fase 2"
+  phase2MealsTitle: Menú semanal
+  phase2MealsText: "Comida y cena de la semana, con los ingredientes que faltan directos a la lista."
+  phase2ExpensesTitle: Gastos comunes
+  phase2ExpensesText: "Registro de quién pagó qué, con totales mensuales y saldos entre adultos."
+  phase2DocsTitle: Contactos y documentos
+  phase2DocsText: "Fontanero, pediatra, garantías fotografiadas. Nada de contraseñas en claro aquí dentro: esas quedan en tu gestor."
+  installTitle: Instala y usa
+  installAppTitle: "Instala la app en tu móvil"
+  installAppText: "En Android: menú del navegador → «Instalar app». En iPhone: Compartir → «Añadir a pantalla de inicio». Se abre a pantalla completa como una app real."
+  backupTitle: "Copia de seguridad"
+  backupText: "Las copias automáticas de PocketBase están activas en el servidor. Descarga una copia de vez en cuando desde el panel de administración: es un único archivo."
+  offlineTitle: "¿Fuera de casa y sin cobertura?"
+  offlineText: "La lista sigue visible y puedes tachar productos sin conexión: todo se sincroniza solo cuando vuelve la red."
+
+scanner:
+  title: Escanea el producto
+  closeAria: "Cerrar escáner"
+  hint: "Encuadra el código de barras del envase"
+  manualPlaceholder: "O escribe el código EAN"
+  manualAria: "Código de barras manual"
+  useCode: "Usar código"
+  insecureError: "La cámara necesita una conexión segura (HTTPS). Desde el móvil usa el dominio HTTPS, o escribe el código abajo."
+  cameraError: "Cámara no disponible o permiso denegado. Revisa los permisos del navegador, o escribe el código abajo."
+
+groups:
+  verdura:
+    label: Verdura
+    shoppingName: "Verdura fresca"
+  frutta:
+    label: Fruta
+    shoppingName: "Fruta fresca"
+  cereali:
+    label: Cereales
+    shoppingName: "Pan, pasta y cereales"
+  proteine:
+    label: Proteínas
+    shoppingName: "Carne, pescado, huevos o legumbres"
+  latticini:
+    label: Lácteos
+    shoppingName: "Leche y lácteos"
+  grassi:
+    label: Grasas y aceites
+    shoppingName: "Aceite y grasas"
+  dolci:
+    label: Dulces
+    shoppingName: Dulces
+  bevande:
+    label: Bebidas
+    shoppingName: Bebidas
+
+shelfHints:
+  verdura: "las verduras frescas duran aproximadamente una semana"
+  frutta: "la fruta fresca dura aproximadamente una semana"
+  latticini: "los lácteos frescos duran unas dos semanas (el UHT dura meses: revisa la etiqueta)"
+  proteine: "la carne y el pescado frescos duran pocos días, las conservas meses: revisa bien la etiqueta"
+  cereali: "los envases secos duran meses"
+  grassi: "los aceites y grasas abiertos duran meses"
+  dolci: "los dulces envasados duran meses"
+  bevande: "las bebidas cerradas duran meses"
+
+chips:
+  generic: "+{days} días"
+  d5: "+5 días"
+  d7: "+7 días"
+  d14: "+14 días"
+  d30: "+30 días"
+  d90: "+90 días"
+  d180: "+6 meses"
+  d270: "+9 meses"
+  d365: "+1 año"

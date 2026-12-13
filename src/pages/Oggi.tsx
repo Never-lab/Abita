@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useCollection } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 import { completeTask, finishPantryItem } from '../lib/actions'
 import type { PantryItem, ShoppingItem, Task } from '../lib/pb'
@@ -30,6 +31,7 @@ import { Badge, EmptyState, SectionTitle } from '../components/ui'
 
 export default function Oggi() {
   const { user } = useAuth()
+  const { t } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
   const today = todayISO()
@@ -44,8 +46,8 @@ export default function Oggi() {
     expand: 'category',
   })
 
-  const dueTasks = (tasksQuery.data ?? []).filter((t) => {
-    const due = dateFromField(t.next_due_date)
+  const dueTasks = (tasksQuery.data ?? []).filter((task) => {
+    const due = dateFromField(task.next_due_date)
     return due && due <= today
   })
   const expiring = (pantryQuery.data ?? [])
@@ -66,20 +68,20 @@ export default function Oggi() {
     if (!user) return
     try {
       await completeTask(queryClient, task, user.id)
-      toast(`«${task.title}» completato`)
+      toast(t('home.taskDone', { title: task.title }))
     } catch {
-      toast('Non sono riuscito a completare il task. Riprova.', 'offline')
+      toast(t('home.taskFailed'), 'offline')
     }
   }
 
   const onFinishPantry = async (item: PantryItem) => {
     const result = await finishPantryItem(queryClient, item, toBuy, user?.id)
     if (result === 'duplicate') {
-      toast('«' + item.name + '» è già nella lista della spesa')
+      toast(t('common.alreadyInList', { name: item.name }))
     } else if (result === 'queued') {
-      toast('Sei offline: «' + item.name + '» andrà in spesa al ritorno della rete', 'offline')
+      toast(t('home.finishOffline', { name: item.name }), 'offline')
     } else {
-      toast(`«${item.name}» aggiunto alla spesa`)
+      toast(t('home.finishAdded', { name: item.name }))
     }
   }
 
@@ -101,42 +103,40 @@ export default function Oggi() {
           <span className="font-display text-2xl font-bold leading-none text-ink">
             {dueTasks.length}
           </span>
-          <span className="text-xs font-medium text-stone-500">
-            task dovuti <span className="hidden sm:inline">oggi</span>
-          </span>
+          <span className="text-xs font-medium text-stone-500">{t('home.statsTasks')}</span>
         </Link>
         <Link to="/dispensa" className="card flex flex-col gap-1 transition active:scale-[0.98]">
           <CalendarClock className="size-6 text-honey" />
           <span className="font-display text-2xl font-bold leading-none text-ink">
             {expiring.length}
           </span>
-          <span className="text-xs font-medium text-stone-500">in scadenza</span>
+          <span className="text-xs font-medium text-stone-500">{t('home.statsExpiring')}</span>
         </Link>
         <Link to="/spesa" className="card flex flex-col gap-1 transition active:scale-[0.98]">
           <ShoppingCart className="size-6 text-leaf" />
           <span className="font-display text-2xl font-bold leading-none text-ink">
             {toBuy.length}
           </span>
-          <span className="text-xs font-medium text-stone-500">da comprare</span>
+          <span className="text-xs font-medium text-stone-500">{t('home.statsToBuy')}</span>
         </Link>
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-stone-400 lg:col-span-2">Caricamento…</p>
+        <p className="py-10 text-center text-sm text-stone-400 lg:col-span-2">{t('common.loading')}</p>
       ) : (
         <>
           <section>
             <SectionTitle
               action={
                 <Link to="/task" className="flex items-center gap-1 text-sm font-semibold text-leaf">
-                  Tutti <ArrowRight className="size-4" />
+                  {t('home.allTasks')} <ArrowRight className="size-4" />
                 </Link>
               }
             >
-              Task di oggi
+              {t('home.tasksTitle')}
             </SectionTitle>
             {dueTasks.length === 0 ? (
-              <EmptyState>Per oggi non c'è niente di urgente. Benissimo così.</EmptyState>
+              <EmptyState>{t('home.tasksEmpty')}</EmptyState>
             ) : (
               <ul className="flex flex-col gap-2.5">
                 {dueTasks.slice(0, 5).map((task) => (
@@ -147,10 +147,15 @@ export default function Oggi() {
                         {dateFromField(task.next_due_date) &&
                         dateFromField(task.next_due_date) < today ? (
                           <span className="font-semibold text-red-600">
-                            In ritardo · {relativeDueLabel(dateFromField(task.next_due_date))}
+                            {t('home.late')} · {relativeDueLabel(dateFromField(task.next_due_date))}
                           </span>
                         ) : (
-                          `Scade oggi${task.expand?.assigned_to ? ' · ' + (task.expand.assigned_to.name || task.expand.assigned_to.email) : ''}`
+                          <>
+                            {t('home.dueToday')}
+                            {task.expand?.assigned_to
+                              ? ` · ${task.expand.assigned_to.name || task.expand.assigned_to.email}`
+                              : ''}
+                          </>
                         )}
                       </p>
                     </div>
@@ -166,10 +171,10 @@ export default function Oggi() {
                       type="button"
                       onClick={() => onCompleteTask(task)}
                       className="btn-primary shrink-0 !px-4"
-                      aria-label={`Completa ${task.title}`}
+                      aria-label={t('tasks.completeAria', { title: task.title })}
                     >
                       <Check className="size-5" strokeWidth={3} />
-                      Fatto
+                      {t('tasks.done')}
                     </button>
                   </li>
                 ))}
@@ -184,16 +189,16 @@ export default function Oggi() {
                   to="/dispensa"
                   className="flex items-center gap-1 text-sm font-semibold text-leaf"
                 >
-                  Dispensa <ArrowRight className="size-4" />
+                  {t('nav.pantry')} <ArrowRight className="size-4" />
                 </Link>
               }
             >
-              Da consumare presto
+              {t('home.expiringTitle')}
             </SectionTitle>
             {expiring.length === 0 ? (
               <EmptyState>
                 <PartyPopper className="mb-1 size-6 text-leaf" />
-                Nessun prodotto in scadenza nei prossimi 3 giorni.
+                {t('home.expiringEmpty')}
               </EmptyState>
             ) : (
               <ul className="flex flex-col gap-2.5">
@@ -231,7 +236,7 @@ export default function Oggi() {
                         className="btn-ghost shrink-0 !px-3.5 text-sm"
                       >
                         <ShoppingCart className="size-4" />
-                        Finito
+                        {t('home.finish')}
                       </button>
                     </li>
                   )
@@ -244,14 +249,14 @@ export default function Oggi() {
             <SectionTitle
               action={
                 <Link to="/spesa" className="flex items-center gap-1 text-sm font-semibold text-leaf">
-                  Apri <ArrowRight className="size-4" />
+                  {t('home.open')} <ArrowRight className="size-4" />
                 </Link>
               }
             >
-              Spesa aperta
+              {t('home.shoppingTitle')}
             </SectionTitle>
             {toBuy.length === 0 ? (
-              <EmptyState>La lista è vuota: niente da comprare al momento.</EmptyState>
+              <EmptyState>{t('home.shoppingEmpty')}</EmptyState>
             ) : (
               <div className="card">
                 <ul className="flex flex-col divide-y divide-stone-100">
@@ -277,7 +282,7 @@ export default function Oggi() {
                 </ul>
                 {toBuy.length > 6 && (
                   <p className="pt-2 text-center text-xs font-medium text-stone-400">
-                    e altre {toBuy.length - 6} voci…
+                    {t('home.andOthers', { count: toBuy.length - 6 })}
                   </p>
                 )}
               </div>

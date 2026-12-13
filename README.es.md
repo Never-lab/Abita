@@ -45,7 +45,7 @@
 | 🥗 **Cobertura alimentaria** | Cada producto se clasifica en un grupo (verdura, fruta, cereales, proteínas, lácteos, grasas, dulces, bebidas). Los grupos ausentes se destacan: tócalos y van a la lista de la compra. Con estimación indicativa de kcal y proteínas en reserva desde las etiquetas. |
 | ✅ **Tareas recurrentes** | Basura, turnos de limpieza, filtros, facturas: puntuales o recurrentes (cada N días, semanal, mensual), asignables a un miembro. «Hecho» registra quién y cuándo, y el próximo vencimiento siempre cuenta desde el día de finalización. |
 | 🏠 **Panel «Hoy»** | Tareas vencidas, productos por caducar y lista abierta en un vistazo, sin navegar pantalla a pantalla. |
-| 📱 **Móvil y escritorio** | Navegación inferior en el móvil; barra lateral y rejillas en el escritorio. PWA instalable, botones grandes, una sola mano. |
+| 📱 **Móvil y escritorio** | Navegación inferior en el móvil; barra lateral y rejillas en el escritorio. PWA instalable, botones grandes, una sola mano. Interfaz en italiano, inglés y español (diccionarios YAML, elegidos en el primer arranque y cambiables en los ajustes). |
 | 🔒 **Privado por diseño** | Un solo servicio Docker, tus datos en un volumen SQLite, sin telemetría ni cuentas más allá de las familiares. Registro público cerrado: solo usuarios autenticados leen y escriben. |
 
 <p align="center">

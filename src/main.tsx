@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './lib/AuthContext.tsx'
+import { LocaleProvider } from './lib/LocaleContext.tsx'
 import { ToastProvider } from './components/Toast.tsx'
 
 const queryClient = new QueryClient({
@@ -41,13 +42,15 @@ updateSW = registerSW({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ToastProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </ToastProvider>
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </ToastProvider>
+        </AuthProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   </StrictMode>,
 )

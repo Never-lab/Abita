@@ -1,0 +1,289 @@
+# English — mirrors it.yaml key for key (Italian is the fallback)
+app:
+  name: Abita
+  tagline: Family management
+  familyConnected: Family connected
+
+nav:
+  today: Today
+  shopping: Shopping
+  pantry: Pantry
+  tasks: Tasks
+  more: More
+
+common:
+  add: Add
+  search: Search
+  loading: Loading…
+  other: Other
+  alreadyInList: "\"{name}\" is already on the list"
+  offlineWillSync: "You're offline: it will sync when the connection returns"
+  saveFailed: "Couldn't save. Check your connection."
+
+settings:
+  language: Language
+  languageHint: "Change the interface language. Your choice stays saved on this device."
+
+login:
+  subtitle: "Shopping, pantry, expiry dates and family tasks."
+  email: Email
+  password: Password
+  emailPlaceholder: "name@email.com"
+  passwordPlaceholder: "••••••••"
+  submit: Sign in
+  invalidCredentials: "Wrong email or password. Please try again."
+  reservedNote: "Access is reserved to family members."
+
+dates:
+  today: today
+  tomorrow: tomorrow
+  yesterday: yesterday
+  daysAgo: "{days} days ago"
+  inDays: "in {days} days"
+  expiredYesterday: Expired yesterday
+  expiredDaysAgo: "Expired {days} days ago"
+  expiresToday: Expires today
+  expiresTomorrow: Expires tomorrow
+  expiresInDays: "Expires in {days} days"
+  greetingMorning: Good morning
+  greetingAfternoon: Good afternoon
+  greetingEvening: Good evening
+
+home:
+  late: Overdue
+  dueToday: Due today
+  statsTasks: "tasks due today"
+  statsExpiring: expiring soon
+  statsToBuy: to buy
+  tasksTitle: Today's tasks
+  tasksEmpty: "Nothing urgent due today. Great."
+  allTasks: All
+  expiringTitle: Use soon
+  expiringEmpty: "No products expiring within the next 3 days."
+  finish: Finished
+  shoppingTitle: Open shopping list
+  shoppingEmpty: "The list is empty: nothing to buy right now."
+  open: Open
+  andOthers: "{count} more items…"
+  taskDone: "\"{title}\" done"
+  taskFailed: "Couldn't complete the task. Please try again."
+  finishAdded: "\"{name}\" added to the shopping list"
+  finishOffline: "You're offline: \"{name}\" will move to the list when the connection returns"
+
+shopping:
+  itemsToBuyNone: Nothing to buy
+  itemsToBuyOne: "{count} item to buy"
+  itemsToBuyMany: "{count} items to buy"
+  addButton: Add
+  product: Product
+  productPlaceholder: "E.g. Whole milk"
+  quantity: Quantity
+  unit: Unit
+  unitPlaceholder: "pcs, kg, L…"
+  category: Aisle
+  categoryNone: "Other / undecided"
+  note: "Note (optional)"
+  notePlaceholder: "E.g. the lactose-free one"
+  addToList: Add to list
+  frequentTitle: Regular products
+  templateTitle: Weekly template
+  templatePlaceholder: "Choose a template…"
+  apply: Apply
+  templateEmpty: "This template is empty"
+  templateApplied: "\"{name}\": {added} items added"
+  templateSkipped: ", skipped {skipped} already present"
+  emptyState: "The list is empty. Add something with the button above or tap a regular product."
+  emptyStateSimple: "The list is empty. Add something with the button above."
+  markBought: "Mark {name} as bought"
+  removeItem: "Remove {name}"
+  boughtTitle: "Bought ({count})"
+  backToList: "Put {name} back on the list"
+  putInPantry: Pantry
+  putInPantryAria: "Put {name} in the pantry"
+  deleteItem: "Delete {name}"
+  undoHint: "Tap the green check to put an item back on the list."
+  added: "\"{name}\" added to the shopping list"
+  addedOffline: "You're offline: it will be added to the list when the connection returns"
+  statusOffline: "You're offline: the change will sync"
+  removed: "\"{name}\" removed"
+  removedOffline: "You're offline: it will be removed when the connection returns"
+  nowInPantry: "\"{name}\" is now in the pantry"
+  actionFailed: "Something went wrong. Please try again."
+
+pantry:
+  inHomeNone: Nothing in the pantry
+  inHomeOne: "{count} product at home"
+  inHomeMany: "{count} products at home"
+  scan: Scan
+  scanAria: "Scan with the camera"
+  barcodeLabel: "Barcode (EAN)"
+  barcodePlaceholder: "8006900010606"
+  barcodeHint: "Scan with the camera or type the code: name, brand, quantity and nutrition facts are filled in automatically from Open Food Facts."
+  codeTooShort: "The code must be at least 8 digits."
+  notFound: "Code {code}: product not found on Open Food Facts. Enter the details manually (the code is still saved)."
+  expiryFromCode: "Expiry read from the 2D code: {date} (already filled in)."
+  found: "Found: {name}{bits}. Check quantity and expiry, then save."
+  lookupFailed: "Lookup failed (no connection or service unreachable). You can fill everything in manually."
+  product: Product
+  productPlaceholder: "E.g. Olive oil"
+  quantity: Quantity
+  unit: Unit
+  unitPlaceholder: "bottle, kg, pcs…"
+  category: Category
+  categoryNone: None
+  expiry: "Expiry (optional)"
+  expiryHint: "Usually {hint}. Tap a duration to set it from today, then correct it with the date printed on the pack."
+  chipTypical: " · typical"
+  note: "Note (optional)"
+  notePlaceholder: "E.g. opened, in the cellar…"
+  saveToPantry: Save to pantry
+  addedToPantry: "\"{name}\" added to the pantry"
+  saveFailed: "Couldn't save it. Check your connection."
+  coverageTitle: Food coverage
+  coverageIntro: "Groups present in your pantry. Tap a missing group to add it to the shopping list."
+  coverageComplete: Complete
+  coverageMissingOne: "{count} missing group"
+  coverageMissingMany: "{count} missing groups"
+  missingLabel: "Missing: {label}"
+  addGroupAria: "Add {label} to the shopping list"
+  totalsPrefix: "Estimated stocks from labels: around"
+  totalsKcal: "{kcal} kcal"
+  totalsAnd: and
+  totalsProtein: "{protein} g of protein"
+  totalsInOne: "in {count} product"
+  totalsInMany: "in {count} products"
+  totalsOthers: "(the other {count} have no complete label data)"
+  totalsDisclaimer: "Indicative value, not medical advice."
+  emptyState: "The pantry is empty. Add the products you have at home — barcode scan included — and we'll warn you before they expire."
+  noExpiry: "No expiry date"
+  kcalSuffix: "{kcal} kcal/100g"
+  removeAria: "Remove {name} from the pantry"
+  decreaseQty: "Decrease quantity"
+  increaseQty: "Increase quantity"
+  finishedButton: "Finished → shopping"
+  finishedAdded: "\"{name}\" finished: added to the shopping list"
+  finishedOffline: "You're offline: it will move to the list when the connection returns"
+  qtyUpdateFailed: "Couldn't update the quantity"
+  removedFromPantry: "\"{name}\" removed from the pantry"
+  removeFailed: "Couldn't remove it"
+  groupAddedToList: "\"{name}\" added to the shopping list"
+  groupAddedOffline: "You're offline: it will be added when the connection returns"
+
+tasks:
+  subtitle: "Chores, rotas and recurring deadlines"
+  new: New
+  formTitle: Title
+  titlePlaceholder: "E.g. Take out the recycling"
+  assignee: Assigned to
+  both: Both
+  frequency: Frequency
+  freqWeekly: Weekly
+  freqDays: Every N days
+  freqMonthly: Monthly
+  freqOnce: One-off
+  freqDaysLabel: "Every how many days?"
+  freqWeekdayLabel: "Which weekday?"
+  freqMonthDayLabel: "Which day of the month? (1–28)"
+  firstDue: First due date
+  note: "Note (optional)"
+  notePlaceholder: "E.g. organic waste bin"
+  create: Create task
+  created: "Task \"{title}\" created"
+  createFailed: "Couldn't create the task"
+  completed: "\"{title}\" done ✓"
+  completeFailed: "Couldn't complete the task"
+  deleted: "Task \"{title}\" deleted"
+  deleteFailed: "Couldn't delete the task"
+  emptyState: "No active tasks. Create one — recycling, cleaning, filters, bills… and it will come back automatically."
+  overdue: Overdue
+  todaySection: Today
+  upcoming: Upcoming
+  noDateSection: No due date
+  noDue: no due date
+  everyNDays: "every {days} days"
+  weeklyOn: "every {weekday}"
+  monthlyOn: "on day {day} of the month"
+  once: one-off
+  done: Done
+  completeAria: "Mark \"{title}\" as done"
+  deleteAria: "Delete {title}"
+  recentTitle: Recently completed
+  recentFallback: task
+  tip: "Tip: the next due date always counts from the day you tap \"Done\" — for a weekly task that lands exactly one week later."
+
+more:
+  subtitle: "Info, settings and upcoming modules"
+  memberFallback: "Family member"
+  logout: Sign out
+  phase2Title: "Coming soon (Phase 2)"
+  phase2Badge: "Phase 2"
+  phase2MealsTitle: Weekly menu
+  phase2MealsText: "Lunch and dinner for the week, with missing ingredients going straight to the shopping list."
+  phase2ExpensesTitle: Shared expenses
+  phase2ExpensesText: "A ledger of who paid for what, with monthly totals and balances between adults."
+  phase2DocsTitle: Contacts & documents
+  phase2DocsText: "Plumber, pediatrician, photographed warranties. No plaintext passwords in here: those stay in your vault."
+  installTitle: Install & use
+  installAppTitle: "Install the app on your phone"
+  installAppText: "On Android: browser menu → \"Install app\". On iPhone: Share → \"Add to Home Screen\". It opens full-screen like a real app."
+  backupTitle: "Data backup"
+  backupText: "PocketBase automatic backups are enabled on the server. Download a copy now and then from the admin panel: it's a single file."
+  offlineTitle: "Out and about, no signal?"
+  offlineText: "The shopping list stays visible and you can check items off offline: everything syncs by itself when the network returns."
+
+scanner:
+  title: Scan the product
+  closeAria: "Close scanner"
+  hint: "Frame the barcode on the package"
+  manualPlaceholder: "Or type the EAN code"
+  manualAria: "Manual barcode"
+  useCode: "Use code"
+  insecureError: "The camera needs a secure connection (HTTPS). On your phone use the HTTPS domain, or type the code below."
+  cameraError: "Camera unavailable or permission denied. Check your browser permissions, or type the code below."
+
+groups:
+  verdura:
+    label: Vegetables
+    shoppingName: "Fresh vegetables"
+  frutta:
+    label: Fruit
+    shoppingName: "Fresh fruit"
+  cereali:
+    label: Cereals
+    shoppingName: "Bread, pasta and cereals"
+  proteine:
+    label: Protein
+    shoppingName: "Meat, fish, eggs or legumes"
+  latticini:
+    label: Dairy
+    shoppingName: "Milk and dairy"
+  grassi:
+    label: Fats & oils
+    shoppingName: "Oil and fats"
+  dolci:
+    label: Sweets
+    shoppingName: Sweets
+  bevande:
+    label: Drinks
+    shoppingName: Drinks
+
+shelfHints:
+  verdura: "fresh vegetables last about a week"
+  frutta: "fresh fruit lasts about a week"
+  latticini: "fresh dairy lasts about two weeks (UHT lasts months: check the label)"
+  proteine: "fresh meat and fish keep only a few days, canned goods months: check the label carefully"
+  cereali: "dry packaged goods keep for months"
+  grassi: "opened oils and fats keep for months"
+  dolci: "packaged sweets keep for months"
+  bevande: "sealed drinks keep for months"
+
+chips:
+  generic: "+{days} days"
+  d5: "+5 days"
+  d7: "+7 days"
+  d14: "+14 days"
+  d30: "+30 days"
+  d90: "+90 days"
+  d180: "+6 months"
+  d270: "+9 months"
+  d365: "+1 year"

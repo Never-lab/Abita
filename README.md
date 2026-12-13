@@ -44,7 +44,7 @@
 | 🥗 **Food-group coverage** | Every product is classified (vegetables, fruit, cereals, protein, dairy, fats, sweets, drinks). Missing groups are highlighted — tap one and it lands in the shopping list — with an indicative kcal/protein estimate of your stocks from label data. |
 | ✅ **Recurring tasks** | Bins, cleaning rota, filter changes, bills: one-off or recurring (every N days, weekly, monthly), assignable to a family member. *Done* records who and when, and the next due date always restarts from the completion day. |
 | 🏠 **Today dashboard** | Due tasks, products expiring soon and the open shopping list in a single glance — no digging through screens. |
-| 📱 **Phone & desktop** | Bottom navigation on mobile, sidebar and multi-column grids on desktop. Installable PWA, big touch targets, Italian UI (codebase ready for more). |
+| 📱 **Phone & desktop** | Bottom navigation on mobile, sidebar and multi-column grids on desktop. Installable PWA, big touch targets. Interface in Italian, English and Spanish (YAML dictionaries, chosen at first launch and switchable in Settings). |
 | 🔒 **Private by design** | One Docker service, your data in one SQLite volume, no telemetry, no accounts except the family's. Public registration is closed; only authenticated users can read or write. |
 
 <p align="center">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrowserMultiFormatReader, type IScannerControls } from '@zxing/browser'
 import { Keyboard, X } from 'lucide-react'
+import { useLocale } from '../lib/LocaleContext'
 
 interface Props {
   open: boolean
@@ -9,12 +10,15 @@ interface Props {
 }
 
 export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
+  const { t } = useLocale()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const controlsRef = useRef<IScannerControls | null>(null)
   const onDetectedRef = useRef(onDetected)
   onDetectedRef.current = onDetected
   const [error, setError] = useState('')
   const [manualCode, setManualCode] = useState('')
+  const tRef = useRef(t)
+  tRef.current = t
 
   useEffect(() => {
     if (!open) return
@@ -23,9 +27,7 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
     let cancelled = false
 
     if (!window.isSecureContext) {
-      setError(
-        'La fotocamera richiede una connessione sicura (HTTPS). Da telefono usa il dominio HTTPS, oppure digita il codice qui sotto.',
-      )
+      setError(tRef.current('scanner.insecureError'))
       return
     }
 
@@ -57,9 +59,7 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
       } catch (err) {
         if (!cancelled) {
           console.warn('[scanner] avvio fotocamera fallito', err)
-          setError(
-            'Fotocamera non disponibile o permesso negato. Controlla i permessi del browser, oppure digita il codice qui sotto.',
-          )
+          setError(tRef.current('scanner.cameraError'))
         }
       }
     }
@@ -95,13 +95,13 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
     : manualCode.replace(/\D/g, '').length >= 8
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/90" role="dialog" aria-label="Scansione codice a barre">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/90" role="dialog" aria-label={t('scanner.title')}>
       <div className="flex items-center justify-between px-4 py-3 text-white">
-        <p className="font-display text-lg font-semibold">Scansiona il prodotto</p>
+        <p className="font-display text-lg font-semibold">{t('scanner.title')}</p>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Chiudi scanner"
+          aria-label={t('scanner.closeAria')}
           className="flex size-11 items-center justify-center rounded-full bg-white/10 transition active:scale-90"
         >
           <X className="size-6" />
@@ -119,9 +119,7 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
       </div>
 
       <div className="flex flex-col gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-        <p className="text-center text-sm font-medium text-white/90">
-          Inquadra il codice a barre sulla confezione
-        </p>
+        <p className="text-center text-sm font-medium text-white/90">{t('scanner.hint')}</p>
 
         {error && (
           <p className="rounded-2xl bg-amber-500/20 px-4 py-3 text-sm font-medium text-amber-100">
@@ -138,10 +136,10 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') submitManual()
               }}
-              inputMode="numeric"
-              placeholder="Oppure digita il codice EAN"
+              inputMode="text"
+              placeholder={t('scanner.manualPlaceholder')}
               className="field !border-white/20 !bg-white/10 pl-12 text-white placeholder:text-white/50"
-              aria-label="Codice a barre manuale"
+              aria-label={t('scanner.manualAria')}
             />
           </div>
           <button
@@ -150,7 +148,7 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
             disabled={!manualValid}
             className="btn-primary shrink-0 disabled:opacity-40"
           >
-            Usa codice
+            {t('scanner.useCode')}
           </button>
         </div>
       </div>

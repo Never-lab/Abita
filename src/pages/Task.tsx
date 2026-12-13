@@ -3,11 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check, History, Plus, Repeat, Trash2, X } from 'lucide-react'
 import { useCollection, createRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
+import { localeTag } from '../lib/i18n'
 import { useToast } from '../components/Toast'
 import { completeTask, invalidate } from '../lib/actions'
 import type { AppUser, FrequencyType, Task, TaskCompletion } from '../lib/pb'
 import {
-  addDaysISO,
   dateFieldValue,
   dateFromField,
   initials,
@@ -16,23 +17,9 @@ import {
 } from '../lib/utils'
 import { Badge, EmptyState, Label, SectionTitle } from '../components/ui'
 
-const WEEKDAYS = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato']
-
-function frequencyLabel(task: Task): string {
-  switch (task.frequency_type) {
-    case 'days':
-      return `ogni ${task.frequency_value ?? 1} giorni`
-    case 'weekly':
-      return `ogni ${WEEKDAYS[task.weekday ?? 0].toLowerCase()}`
-    case 'monthly':
-      return `il giorno ${task.frequency_value ?? 1} del mese`
-    default:
-      return 'una tantum'
-  }
-}
-
 export default function TaskPage() {
   const { user } = useAuth()
+  const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
   const today = todayISO()
@@ -59,21 +46,49 @@ export default function TaskPage() {
   const usersQuery = useCollection<AppUser>('users')
   const allTasksQuery = useCollection<Task>('tasks')
 
+  const weekdayRaw = (day: number) =>
+    new Intl.DateTimeFormat(localeTag(locale), { weekday: 'long' }).format(
+      new Date(2023, 0, 1 + day),
+    )
+  const weekdayOptions = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const raw = weekdayRaw(i)
+        return { value: i, label: raw.charAt(0).toUpperCase() + raw.slice(1) }
+      }),
+    // localeTag(locale) cambia con la lingua: weekdayRaw la cattura dalla chiusura
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  )
+
+  function frequencyLabel(task: Task): string {
+    switch (task.frequency_type) {
+      case 'days':
+        return t('tasks.everyNDays', { days: task.frequency_value ?? 1 })
+      case 'weekly':
+        return t('tasks.weeklyOn', { weekday: weekdayRaw(task.weekday ?? 0) })
+      case 'monthly':
+        return t('tasks.monthlyOn', { day: task.frequency_value ?? 1 })
+      default:
+        return t('tasks.once')
+    }
+  }
+
   const tasks = tasksQuery.data ?? []
-  const overdue = tasks.filter((t) => {
-    const due = dateFromField(t.next_due_date)
+  const overdue = tasks.filter((task) => {
+    const due = dateFromField(task.next_due_date)
     return due && due < today
   })
-  const dueToday = tasks.filter((t) => dateFromField(t.next_due_date) === today)
-  const upcoming = tasks.filter((t) => {
-    const due = dateFromField(t.next_due_date)
+  const dueToday = tasks.filter((task) => dateFromField(task.next_due_date) === today)
+  const upcoming = tasks.filter((task) => {
+    const due = dateFromField(task.next_due_date)
     return due && due > today
   })
-  const noDate = tasks.filter((t) => !dateFromField(t.next_due_date))
+  const noDate = tasks.filter((task) => !dateFromField(task.next_due_date))
   const users = usersQuery.data ?? []
   const taskTitleById = useMemo(() => {
     const map = new Map<string, string>()
-    for (const t of allTasksQuery.data ?? []) map.set(t.id, t.title)
+    for (const task of allTasksQuery.data ?? []) map.set(task.id, task.title)
     return map
   }, [allTasksQuery.data])
 
@@ -108,10 +123,10 @@ export default function TaskPage() {
     try {
       await createRecord('tasks', payload)
       invalidate(queryClient, 'tasks')
-      toast(`Task «${trimmed}» creato`)
+      toast(t('tasks.created', { title: trimmed }))
       resetForm()
     } catch {
-      toast('Non sono riuscito a creare il task', 'offline')
+      toast(t('tasks.createFailed'), 'offline')
     }
   }
 
@@ -119,9 +134,9 @@ export default function TaskPage() {
     if (!user) return
     try {
       await completeTask(queryClient, task, user.id)
-      toast(`«${task.title}» fatto ✓`)
+      toast(t('tasks.completed', { title: task.title }))
     } catch {
-      toast('Non sono riuscito a completare il task', 'offline')
+      toast(t('tasks.completeFailed'), 'offline')
     }
   }
 
@@ -129,9 +144,9 @@ export default function TaskPage() {
     try {
       await deleteRecord('tasks', task.id)
       invalidate(queryClient, 'tasks')
-      toast(`Task «${task.title}» eliminato`)
+      toast(t('tasks.deleted', { title: task.title }))
     } catch {
-      toast('Non sono riuscito a eliminare il task', 'offline')
+      toast(t('tasks.deleteFailed'), 'offline')
     }
   }
 
@@ -152,7 +167,7 @@ export default function TaskPage() {
                     : ''
               }
             >
-              {due ? relativeDueLabel(due) : 'senza scadenza'}
+              {due ? relativeDueLabel(due) : t('tasks.noDue')}
             </span>
             <span className="inline-flex items-center gap-1 text-stone-400">
               <Repeat className="size-3.5" />
@@ -173,15 +188,15 @@ export default function TaskPage() {
           type="button"
           onClick={() => onComplete(task)}
           className="btn-primary shrink-0 !px-4"
-          aria-label={`Segna «${task.title}» come fatto`}
+          aria-label={t('tasks.completeAria', { title: task.title })}
         >
           <Check className="size-5" strokeWidth={3} />
-          Fatto
+          {t('tasks.done')}
         </button>
         <button
           type="button"
           onClick={() => onDelete(task)}
-          aria-label={`Elimina ${task.title}`}
+          aria-label={t('tasks.deleteAria', { title: task.title })}
           className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:text-red-600"
         >
           <Trash2 className="size-5" />
@@ -196,34 +211,32 @@ export default function TaskPage() {
     <div className="flex flex-col gap-7">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">Task</h1>
-          <p className="text-sm text-stone-500">
-            Faccende, turni e scadenze ricorrenti
-          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.tasks')}</h1>
+          <p className="text-sm text-stone-500">{t('tasks.subtitle')}</p>
         </div>
         <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
           {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-          Nuovo
+          {t('tasks.new')}
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={onSubmit} className="card flex flex-col gap-3 md:grid md:grid-cols-2">
           <div className="md:col-span-2">
-            <Label>Titolo</Label>
+            <Label>{t('tasks.formTitle')}</Label>
             <input
               autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Es. Portare fuori la differenziata"
+              placeholder={t('tasks.titlePlaceholder')}
               className="field"
               required
             />
           </div>
           <div>
-            <Label>Assegnatario</Label>
+            <Label>{t('tasks.assignee')}</Label>
             <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="field">
-              <option value="">Entrambi</option>
+              <option value="">{t('tasks.both')}</option>
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name || u.email}
@@ -232,21 +245,21 @@ export default function TaskPage() {
             </select>
           </div>
           <div>
-            <Label>Frequenza</Label>
+            <Label>{t('tasks.frequency')}</Label>
             <select
               value={freqType}
               onChange={(e) => setFreqType(e.target.value as FrequencyType)}
               className="field"
             >
-              <option value="weekly">Settimanale</option>
-              <option value="days">Ogni tot giorni</option>
-              <option value="monthly">Mensile</option>
-              <option value="once">Una tantum</option>
+              <option value="weekly">{t('tasks.freqWeekly')}</option>
+              <option value="days">{t('tasks.freqDays')}</option>
+              <option value="monthly">{t('tasks.freqMonthly')}</option>
+              <option value="once">{t('tasks.freqOnce')}</option>
             </select>
           </div>
           {freqType === 'days' && (
             <div>
-              <Label>Ogni quanti giorni?</Label>
+              <Label>{t('tasks.freqDaysLabel')}</Label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -259,15 +272,15 @@ export default function TaskPage() {
           )}
           {freqType === 'weekly' && (
             <div>
-              <Label>Quale giorno della settimana?</Label>
+              <Label>{t('tasks.freqWeekdayLabel')}</Label>
               <select
                 value={freqWeekday}
                 onChange={(e) => setFreqWeekday(e.target.value)}
                 className="field"
               >
-                {WEEKDAYS.map((d, i) => (
-                  <option key={d} value={i}>
-                    {d}
+                {weekdayOptions.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
                   </option>
                 ))}
               </select>
@@ -275,7 +288,7 @@ export default function TaskPage() {
           )}
           {freqType === 'monthly' && (
             <div>
-              <Label>Quale giorno del mese? (1–28)</Label>
+              <Label>{t('tasks.freqMonthDayLabel')}</Label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -288,7 +301,7 @@ export default function TaskPage() {
             </div>
           )}
           <div>
-            <Label>Prima scadenza</Label>
+            <Label>{t('tasks.firstDue')}</Label>
             <input
               type="date"
               value={firstDue}
@@ -297,34 +310,31 @@ export default function TaskPage() {
             />
           </div>
           <div>
-            <Label>Nota (facoltativa)</Label>
+            <Label>{t('tasks.note')}</Label>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Es. contenitore organico"
+              placeholder={t('tasks.notePlaceholder')}
               className="field"
             />
           </div>
           <button type="submit" className="btn-primary w-full md:col-span-2">
             <Check className="size-5" strokeWidth={3} />
-            Crea task
+            {t('tasks.create')}
           </button>
         </form>
       )}
 
       {tasksQuery.isLoading ? (
-        <p className="py-10 text-center text-sm text-stone-400">Caricamento…</p>
+        <p className="py-10 text-center text-sm text-stone-400">{t('common.loading')}</p>
       ) : tasks.length === 0 ? (
-        <EmptyState>
-          Nessun task attivo. Creane uno: raccolta differenziata, pulizie, filtri,
-          bollette… e verrà riproposto in automatico.
-        </EmptyState>
+        <EmptyState>{t('tasks.emptyState')}</EmptyState>
       ) : (
         <>
           {overdue.length > 0 && (
             <section>
               <SectionTitle>
-                In ritardo <Badge tone="red">{overdue.length}</Badge>
+                {t('tasks.overdue')} <Badge tone="red">{overdue.length}</Badge>
               </SectionTitle>
               <ul className="grid items-start gap-2.5 md:grid-cols-2">{overdue.map(renderTask)}</ul>
             </section>
@@ -332,20 +342,20 @@ export default function TaskPage() {
           {dueToday.length > 0 && (
             <section>
               <SectionTitle>
-                Oggi <Badge tone="amber">{dueToday.length}</Badge>
+                {t('tasks.todaySection')} <Badge tone="amber">{dueToday.length}</Badge>
               </SectionTitle>
               <ul className="grid items-start gap-2.5 md:grid-cols-2">{dueToday.map(renderTask)}</ul>
             </section>
           )}
           {upcoming.length > 0 && (
             <section>
-              <SectionTitle>Prossimi</SectionTitle>
+              <SectionTitle>{t('tasks.upcoming')}</SectionTitle>
               <ul className="grid items-start gap-2.5 md:grid-cols-2">{upcoming.map(renderTask)}</ul>
             </section>
           )}
           {noDate.length > 0 && (
             <section>
-              <SectionTitle>Senza scadenza</SectionTitle>
+              <SectionTitle>{t('tasks.noDateSection')}</SectionTitle>
               <ul className="grid items-start gap-2.5 md:grid-cols-2">{noDate.map(renderTask)}</ul>
             </section>
           )}
@@ -357,13 +367,13 @@ export default function TaskPage() {
           <SectionTitle>
             <span className="inline-flex items-center gap-2">
               <History className="size-5 text-stone-400" />
-              Completati di recente
+              {t('tasks.recentTitle')}
             </span>
           </SectionTitle>
           <ul className="card flex flex-col divide-y divide-stone-100 !p-0">
             {recentCompletions.slice(0, 8).map((c) => {
-              const title =
-                c.task_title ?? c.expand?.task?.title ?? taskTitleById.get(c.task) ?? 'task'
+              const compTitle =
+                c.task_title ?? c.expand?.task?.title ?? taskTitleById.get(c.task) ?? t('tasks.recentFallback')
               const when = c.completed_at ? dateFromField(c.completed_at) : ''
               const who =
                 c.expand?.completed_by?.name || c.expand?.completed_by?.email || ''
@@ -373,7 +383,7 @@ export default function TaskPage() {
                     <Check className="size-4" strokeWidth={3} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-stone-600">{title}</p>
+                    <p className="truncate text-sm font-medium text-stone-600">{compTitle}</p>
                     <p className="text-xs text-stone-400">
                       {when && `${relativeDueLabel(when)}`}
                       {who && ` · ${who}`}
@@ -386,11 +396,7 @@ export default function TaskPage() {
         </section>
       )}
 
-      <p className="text-xs text-stone-400">
-        Suggerimento: la prossima scadenza riparte sempre dal giorno in cui segni
-        «Fatto» (tra {relativeDueLabel(addDaysISO(today, 7))} sarebbe il giro
-        successivo di un task settimanale).
-      </p>
+      <p className="text-xs text-stone-400">{t('tasks.tip')}</p>
     </div>
   )
 }

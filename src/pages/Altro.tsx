@@ -1,6 +1,7 @@
 import {
   BookOpenText,
   CalendarRange,
+  Check,
   Download,
   HardDriveDownload,
   LogOut,
@@ -8,34 +9,38 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
+import { SUPPORTED_LOCALES } from '../lib/i18n'
 import { Badge, SectionTitle } from '../components/ui'
-
-const PHASE2 = [
-  {
-    icon: CalendarRange,
-    title: 'Menu settimanale',
-    text: 'Pranzo e cena della settimana, con gli ingredienti mancanti che finiscono in spesa.',
-  },
-  {
-    icon: Wallet,
-    title: 'Spese comuni',
-    text: 'Registro di chi ha pagato cosa, con totali del mese e saldi tra adulti.',
-  },
-  {
-    icon: NotebookTabs,
-    title: 'Contatti e documenti',
-    text: 'Idraulico, pediatra, garanzie fotografate. Niente password in chiaro qui dentro: quelle restano nel vault.',
-  },
-]
+import { cn } from '../lib/cn'
 
 export default function Altro() {
   const { user, logout } = useAuth()
+  const { t, locale, setLocale } = useLocale()
+
+  const phase2 = [
+    {
+      icon: CalendarRange,
+      title: t('more.phase2MealsTitle'),
+      text: t('more.phase2MealsText'),
+    },
+    {
+      icon: Wallet,
+      title: t('more.phase2ExpensesTitle'),
+      text: t('more.phase2ExpensesText'),
+    },
+    {
+      icon: NotebookTabs,
+      title: t('more.phase2DocsTitle'),
+      text: t('more.phase2DocsText'),
+    },
+  ]
 
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">Altro</h1>
-        <p className="text-sm text-stone-500">Informazioni, impostazioni e prossimi moduli</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.more')}</h1>
+        <p className="text-sm text-stone-500">{t('more.subtitle')}</p>
       </div>
 
       <section className="card flex items-center gap-3 md:max-w-2xl">
@@ -43,19 +48,48 @@ export default function Altro() {
           {(user?.name || user?.email || '?').slice(0, 1).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{user?.name || 'Membro della famiglia'}</p>
+          <p className="truncate font-semibold text-ink">{user?.name || t('more.memberFallback')}</p>
           <p className="truncate text-sm text-stone-500">{user?.email}</p>
         </div>
         <button type="button" onClick={logout} className="btn-ghost shrink-0 !px-3.5 text-sm">
           <LogOut className="size-4" />
-          Esci
+          {t('more.logout')}
         </button>
       </section>
 
+      <section className="md:max-w-2xl">
+        <SectionTitle>{t('settings.language')}</SectionTitle>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('settings.language')}>
+          {SUPPORTED_LOCALES.map((l) => {
+            const active = l.code === locale
+            return (
+              <button
+                key={l.code}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setLocale(l.code)}
+                className={cn(
+                  'flex min-h-12 items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98]',
+                  active
+                    ? 'border-leaf bg-leaf text-white shadow-sm'
+                    : 'border-stone-300 bg-paper text-stone-600',
+                )}
+              >
+                <span aria-hidden>{l.flag}</span>
+                {l.label}
+                {active && <Check className="size-4" strokeWidth={3} />}
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-2 text-xs text-stone-400">{t('settings.languageHint')}</p>
+      </section>
+
       <section>
-        <SectionTitle>In arrivo (Fase 2)</SectionTitle>
+        <SectionTitle>{t('more.phase2Title')}</SectionTitle>
         <ul className="grid items-start gap-2.5 md:grid-cols-3">
-          {PHASE2.map(({ icon: Icon, title, text }) => (
+          {phase2.map(({ icon: Icon, title, text }) => (
             <li key={title} className="card flex items-start gap-3 opacity-90">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
                 <Icon className="size-5" />
@@ -63,7 +97,7 @@ export default function Altro() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 font-semibold text-ink">
                   {title}
-                  <Badge>Fase 2</Badge>
+                  <Badge>{t('more.phase2Badge')}</Badge>
                 </p>
                 <p className="text-sm text-stone-500">{text}</p>
               </div>
@@ -73,18 +107,15 @@ export default function Altro() {
       </section>
 
       <section>
-        <SectionTitle>Installa e usa</SectionTitle>
+        <SectionTitle>{t('more.installTitle')}</SectionTitle>
         <div className="grid items-start gap-2.5 md:grid-cols-3">
           <div className="card flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">
               <Download className="size-5" />
             </span>
             <div className="text-sm text-stone-600">
-              <p className="font-semibold text-ink">Installala sul telefono</p>
-              <p>
-                Su Android: menu del browser → «Installa app». Su iPhone: Condividi →
-                «Aggiungi a Home». Si apre a schermo intero come un'app vera.
-              </p>
+              <p className="font-semibold text-ink">{t('more.installAppTitle')}</p>
+              <p>{t('more.installAppText')}</p>
             </div>
           </div>
           <div className="card flex items-start gap-3">
@@ -92,11 +123,8 @@ export default function Altro() {
               <HardDriveDownload className="size-5" />
             </span>
             <div className="text-sm text-stone-600">
-              <p className="font-semibold text-ink">Backup dei dati</p>
-              <p>
-                I backup automatici di PocketBase sono attivi sul server. Scarica una
-                copia ogni tanto dal pannello di amministrazione: è un unico file.
-              </p>
+              <p className="font-semibold text-ink">{t('more.backupTitle')}</p>
+              <p>{t('more.backupText')}</p>
             </div>
           </div>
           <div className="card flex items-start gap-3">
@@ -104,11 +132,8 @@ export default function Altro() {
               <BookOpenText className="size-5" />
             </span>
             <div className="text-sm text-stone-600">
-              <p className="font-semibold text-ink">Fuori casa, senza campo?</p>
-              <p>
-                La lista della spesa resta visibile e puoi spuntare i prodotti offline:
-                tutto si sincronizza da solo quando torna la rete.
-              </p>
+              <p className="font-semibold text-ink">{t('more.offlineTitle')}</p>
+              <p>{t('more.offlineText')}</p>
             </div>
           </div>
         </div>

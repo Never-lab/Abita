@@ -1,0 +1,289 @@
+# Italiano — dizionario principale (base di fallback per le altre lingue)
+app:
+  name: Abita
+  tagline: Gestione familiare
+  familyConnected: Famiglia connessa
+
+nav:
+  today: Oggi
+  shopping: Spesa
+  pantry: Dispensa
+  tasks: Task
+  more: Altro
+
+common:
+  add: Aggiungi
+  search: Cerca
+  loading: Caricamento…
+  other: Altro
+  alreadyInList: "«{name}» è già nella lista"
+  offlineWillSync: "Sei offline: verrà sincronizzato al ritorno della rete"
+  saveFailed: "Non sono riuscito a salvare. Controlla la connessione."
+
+settings:
+  language: Lingua
+  languageHint: "Cambia la lingua dell'interfaccia. La scelta resta salvata su questo dispositivo."
+
+login:
+  subtitle: "Spesa, dispensa, scadenze e task della famiglia."
+  email: Email
+  password: Password
+  emailPlaceholder: "nome@email.it"
+  passwordPlaceholder: "••••••••"
+  submit: Entra
+  invalidCredentials: "Email o password non corretti. Riprova."
+  reservedNote: "Accesso riservato ai membri della famiglia."
+
+dates:
+  today: oggi
+  tomorrow: domani
+  yesterday: ieri
+  daysAgo: "{days} giorni fa"
+  inDays: "tra {days} giorni"
+  expiredYesterday: Scaduto ieri
+  expiredDaysAgo: "Scaduto da {days} giorni"
+  expiresToday: Scade oggi
+  expiresTomorrow: Scade domani
+  expiresInDays: "Scade tra {days} giorni"
+  greetingMorning: Buongiorno
+  greetingAfternoon: Buon pomeriggio
+  greetingEvening: Buonasera
+
+home:
+  late: In ritardo
+  dueToday: Scade oggi
+  statsTasks: "task dovuti oggi"
+  statsExpiring: in scadenza
+  statsToBuy: da comprare
+  tasksTitle: Task di oggi
+  tasksEmpty: "Per oggi non c'è niente di urgente. Benissimo così."
+  allTasks: Tutti
+  expiringTitle: Da consumare presto
+  expiringEmpty: "Nessun prodotto in scadenza nei prossimi 3 giorni."
+  finish: Finito
+  shoppingTitle: Spesa aperta
+  shoppingEmpty: "La lista è vuota: niente da comprare al momento."
+  open: Apri
+  andOthers: "e altre {count} voci…"
+  taskDone: "«{title}» completato"
+  taskFailed: "Non sono riuscito a completare il task. Riprova."
+  finishAdded: "«{name}» aggiunto alla spesa"
+  finishOffline: "Sei offline: «{name}» andrà in spesa al ritorno della rete"
+
+shopping:
+  itemsToBuyNone: Niente da comprare
+  itemsToBuyOne: "{count} voce da comprare"
+  itemsToBuyMany: "{count} voci da comprare"
+  addButton: Aggiungi
+  product: Prodotto
+  productPlaceholder: "Es. Latte intero"
+  quantity: Quantità
+  unit: Unità
+  unitPlaceholder: "pz, kg, L…"
+  category: Reparto
+  categoryNone: "Altro / da decidere"
+  note: "Nota (facoltativa)"
+  notePlaceholder: "Es. quello senza lattosio"
+  addToList: Aggiungi alla lista
+  frequentTitle: Prodotti abituali
+  templateTitle: Spesa tipo
+  templatePlaceholder: "Scegli un modello…"
+  apply: Applica
+  templateEmpty: "Questo modello è vuoto"
+  templateApplied: "«{name}»: aggiunte {added} voci"
+  templateSkipped: ", saltate {skipped} già presenti"
+  emptyState: "La lista è vuota. Aggiungi qualcosa con il pulsante in alto o tocca un prodotto abituale."
+  emptyStateSimple: "La lista è vuota. Aggiungi qualcosa con il pulsante in alto."
+  markBought: "Segna {name} come comprato"
+  removeItem: "Rimuovi {name}"
+  boughtTitle: "Comprati ({count})"
+  backToList: "Rimetti {name} nella lista"
+  putInPantry: Dispensa
+  putInPantryAria: "Metti {name} in dispensa"
+  deleteItem: "Elimina {name}"
+  undoHint: "Tocca la spunta verde per rimettere un prodotto in lista."
+  added: "«{name}» aggiunto alla spesa"
+  addedOffline: "Sei offline: verrà aggiunto alla lista al ritorno della rete"
+  statusOffline: "Sei offline: la modifica verrà sincronizzata"
+  removed: "«{name}» rimosso"
+  removedOffline: "Sei offline: verrà rimosso al ritorno della rete"
+  nowInPantry: "«{name}» è ora in dispensa"
+  actionFailed: "Operazione non riuscita. Riprova."
+
+pantry:
+  inHomeNone: Niente in dispensa
+  inHomeOne: "{count} prodotto in casa"
+  inHomeMany: "{count} prodotti in casa"
+  scan: Scansiona
+  scanAria: "Scansiona con la fotocamera"
+  barcodeLabel: "Codice a barre (EAN)"
+  barcodePlaceholder: "8006900010606"
+  barcodeHint: "Con la fotocamera o digitando il codice: nome, marca, quantità e valori nutrizionali si compilano da soli da Open Food Facts."
+  codeTooShort: "Il codice deve avere almeno 8 cifre."
+  notFound: "Codice {code}: prodotto non trovato su Open Food Facts. Inserisci i dati a mano (il codice resta salvato)."
+  expiryFromCode: "Scadenza letta dal codice 2D: {date} (già inserita nel modulo)."
+  found: "Trovato: {name}{bits}. Controlla quantità e scadenza, poi salva."
+  lookupFailed: "Ricerca non riuscita (rete assente o servizio non raggiungibile). Puoi compilare a mano."
+  product: Prodotto
+  productPlaceholder: "Es. Olio d'oliva"
+  quantity: Quantità
+  unit: Unità
+  unitPlaceholder: "bottiglia, kg, pz…"
+  category: Categoria
+  categoryNone: Nessuna
+  expiry: "Scadenza (facoltativa)"
+  expiryHint: "Di solito {hint}. Tocca una durata per calcolarla da oggi, poi correggi con la data vera stampata sulla confezione."
+  chipTypical: " · tipica"
+  note: "Nota (facoltativa)"
+  notePlaceholder: "Es. aperto, in cantina…"
+  saveToPantry: Salva in dispensa
+  addedToPantry: "«{name}» aggiunto alla dispensa"
+  saveFailed: "Non sono riuscito a salvarlo. Controlla la connessione."
+  coverageTitle: Copertura alimentare
+  coverageIntro: "Gruppi presenti in dispensa. Tocca un gruppo mancante per aggiungerlo alla spesa."
+  coverageComplete: Completa
+  coverageMissingOne: "{count} gruppo mancante"
+  coverageMissingMany: "{count} gruppi mancanti"
+  missingLabel: "Manca: {label}"
+  addGroupAria: "Aggiungi {label} alla spesa"
+  totalsPrefix: "Scorte stimate dalle etichette: circa"
+  totalsKcal: "{kcal} kcal"
+  totalsAnd: e
+  totalsProtein: "{protein} g di proteine"
+  totalsInOne: "in {count} prodotto"
+  totalsInMany: "in {count} prodotti"
+  totalsOthers: "(gli altri {count} non hanno etichetta completa)"
+  totalsDisclaimer: "Valore indicativo, non un consiglio medico."
+  emptyState: "La dispensa è vuota. Aggiungi i prodotti che hai in casa — anche scansionando il codice a barre — e ti avviseremo quando stanno per scadere."
+  noExpiry: Nessuna scadenza
+  kcalSuffix: "{kcal} kcal/100g"
+  removeAria: "Rimuovi {name} dalla dispensa"
+  decreaseQty: "Diminuisci quantità"
+  increaseQty: "Aumenta quantità"
+  finishedButton: "Finito → spesa"
+  finishedAdded: "«{name}» finito: aggiunto alla spesa"
+  finishedOffline: "Sei offline: andrà in spesa al ritorno della rete"
+  qtyUpdateFailed: "Non sono riuscito ad aggiornare la quantità"
+  removedFromPantry: "«{name}» rimosso dalla dispensa"
+  removeFailed: "Non sono riuscito a rimuoverlo"
+  groupAddedToList: "«{name}» aggiunto alla spesa"
+  groupAddedOffline: "Sei offline: verrà aggiunto al ritorno della rete"
+
+tasks:
+  subtitle: "Faccende, turni e scadenze ricorrenti"
+  new: Nuovo
+  formTitle: Titolo
+  titlePlaceholder: "Es. Portare fuori la differenziata"
+  assignee: Assegnatario
+  both: Entrambi
+  frequency: Frequenza
+  freqWeekly: Settimanale
+  freqDays: Ogni tot giorni
+  freqMonthly: Mensile
+  freqOnce: Una tantum
+  freqDaysLabel: "Ogni quanti giorni?"
+  freqWeekdayLabel: "Quale giorno della settimana?"
+  freqMonthDayLabel: "Quale giorno del mese? (1–28)"
+  firstDue: Prima scadenza
+  note: "Nota (facoltativa)"
+  notePlaceholder: "Es. contenitore organico"
+  create: Crea task
+  created: "Task «{title}» creato"
+  createFailed: "Non sono riuscito a creare il task"
+  completed: "«{title}» fatto ✓"
+  completeFailed: "Non sono riuscito a completare il task"
+  deleted: "Task «{title}» eliminato"
+  deleteFailed: "Non sono riuscito a eliminare il task"
+  emptyState: "Nessun task attivo. Creane uno: raccolta differenziata, pulizie, filtri, bollette… e verrà riproposto in automatico."
+  overdue: In ritardo
+  todaySection: Oggi
+  upcoming: Prossimi
+  noDateSection: Senza scadenza
+  noDue: senza scadenza
+  everyNDays: "ogni {days} giorni"
+  weeklyOn: "ogni {weekday}"
+  monthlyOn: "il giorno {day} del mese"
+  once: una tantum
+  done: Fatto
+  completeAria: "Segna «{title}» come fatto"
+  deleteAria: "Elimina {title}"
+  recentTitle: Completati di recente
+  recentFallback: task
+  tip: "Suggerimento: la prossima scadenza riparte sempre dal giorno in cui segni «Fatto» — per un task settimanale cade esattamente una settimana dopo."
+
+more:
+  subtitle: "Informazioni, impostazioni e prossimi moduli"
+  memberFallback: "Membro della famiglia"
+  logout: Esci
+  phase2Title: "In arrivo (Fase 2)"
+  phase2Badge: "Fase 2"
+  phase2MealsTitle: Menu settimanale
+  phase2MealsText: "Pranzo e cena della settimana, con gli ingredienti mancanti che finiscono in spesa."
+  phase2ExpensesTitle: Spese comuni
+  phase2ExpensesText: "Registro di chi ha pagato cosa, con totali del mese e saldi tra adulti."
+  phase2DocsTitle: Contatti e documenti
+  phase2DocsText: "Idraulico, pediatra, garanzie fotografate. Niente password in chiaro qui dentro: quelle restano nel vault."
+  installTitle: Installa e usa
+  installAppTitle: "Installa l'app sul telefono"
+  installAppText: 'Su Android: menu del browser → «Installa app». Su iPhone: Condividi → «Aggiungi a Home». Si apre a schermo intero come un''app vera.'
+  backupTitle: "Backup dei dati"
+  backupText: "I backup automatici di PocketBase sono attivi sul server. Scarica una copia ogni tanto dal pannello di amministrazione: è un unico file."
+  offlineTitle: "Fuori casa, senza campo?"
+  offlineText: "La lista della spesa resta visibile e puoi spuntare i prodotti offline: tutto si sincronizza da solo quando torna la rete."
+
+scanner:
+  title: Scansiona il prodotto
+  closeAria: "Chiudi scanner"
+  hint: "Inquadra il codice a barre sulla confezione"
+  manualPlaceholder: "Oppure digita il codice EAN"
+  manualAria: "Codice a barre manuale"
+  useCode: "Usa codice"
+  insecureError: "La fotocamera richiede una connessione sicura (HTTPS). Da telefono usa il dominio HTTPS, oppure digita il codice qui sotto."
+  cameraError: "Fotocamera non disponibile o permesso negato. Controlla i permessi del browser, oppure digita il codice qui sotto."
+
+groups:
+  verdura:
+    label: Verdura
+    shoppingName: "Verdura fresca"
+  frutta:
+    label: Frutta
+    shoppingName: "Frutta fresca"
+  cereali:
+    label: Cereali
+    shoppingName: "Pane, pasta e cereali"
+  proteine:
+    label: Proteine
+    shoppingName: "Carne, pesce, uova o legumi"
+  latticini:
+    label: Latticini
+    shoppingName: "Latte e latticini"
+  grassi:
+    label: Grassi e oli
+    shoppingName: "Olio e grassi"
+  dolci:
+    label: Dolci
+    shoppingName: Dolci
+  bevande:
+    label: Bevande
+    shoppingName: Bevande
+
+shelfHints:
+  verdura: "le verdure fresche durano circa una settimana"
+  frutta: "la frutta fresca dura circa una settimana"
+  latticini: "i latticini freschi durano circa due settimane (l'UHT dura mesi: guarda l'etichetta)"
+  proteine: "carne e pesce freschi pochi giorni, le conserve mesi: guarda bene l'etichetta"
+  cereali: "le confezioni secche durano mesi"
+  grassi: "oli e grassi già aperti durano mesi"
+  dolci: "i dolci confezionati durano mesi"
+  bevande: "le bevande chiuse durano mesi"
+
+chips:
+  generic: "+{days} giorni"
+  d5: "+5 giorni"
+  d7: "+7 giorni"
+  d14: "+14 giorni"
+  d30: "+30 giorni"
+  d90: "+90 giorni"
+  d180: "+6 mesi"
+  d270: "+9 mesi"
+  d365: "+1 anno"

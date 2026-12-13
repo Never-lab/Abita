@@ -1,4 +1,5 @@
 import type { Task } from './pb'
+import { localeTag, translateStatic } from './i18n'
 
 export function toISODate(d: Date): string {
   const y = d.getFullYear()
@@ -41,7 +42,7 @@ export function daysUntil(isoDate: string): number {
 
 export function formatDateIT(isoDate: string): string {
   if (!isoDate) return '—'
-  return parseISODate(isoDate).toLocaleDateString('it-IT', {
+  return parseISODate(isoDate).toLocaleDateString(localeTag(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -50,19 +51,25 @@ export function formatDateIT(isoDate: string): string {
 
 export function relativeDueLabel(isoDate: string): string {
   const days = daysUntil(isoDate)
-  if (days < 0) return days === -1 ? 'ieri' : `${-days} giorni fa`
-  if (days === 0) return 'oggi'
-  if (days === 1) return 'domani'
-  if (days < 7) return `tra ${days} giorni`
+  if (days < 0)
+    return days === -1
+      ? translateStatic('dates.yesterday')
+      : translateStatic('dates.daysAgo', { days: -days })
+  if (days === 0) return translateStatic('dates.today')
+  if (days === 1) return translateStatic('dates.tomorrow')
+  if (days < 7) return translateStatic('dates.inDays', { days })
   return formatDateIT(isoDate)
 }
 
 export function expiryLabel(isoDate: string): string {
   const days = daysUntil(isoDate)
-  if (days < 0) return days === -1 ? 'Scaduto ieri' : `Scaduto da ${-days} giorni`
-  if (days === 0) return 'Scade oggi'
-  if (days === 1) return 'Scade domani'
-  if (days <= 7) return `Scade tra ${days} giorni`
+  if (days < 0)
+    return days === -1
+      ? translateStatic('dates.expiredYesterday')
+      : translateStatic('dates.expiredDaysAgo', { days: -days })
+  if (days === 0) return translateStatic('dates.expiresToday')
+  if (days === 1) return translateStatic('dates.expiresTomorrow')
+  if (days <= 7) return translateStatic('dates.expiresInDays', { days })
   return formatDateIT(isoDate)
 }
 
@@ -120,13 +127,13 @@ export function normalizeName(name: string): string {
 
 export function greeting(): string {
   const h = new Date().getHours()
-  if (h < 12) return 'Buongiorno'
-  if (h < 18) return 'Buon pomeriggio'
-  return 'Buonasera'
+  if (h < 12) return translateStatic('dates.greetingMorning')
+  if (h < 18) return translateStatic('dates.greetingAfternoon')
+  return translateStatic('dates.greetingEvening')
 }
 
 export function todayLongIT(): string {
-  return new Date().toLocaleDateString('it-IT', {
+  return new Date().toLocaleDateString(localeTag(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -143,6 +150,6 @@ export function initials(name?: string, email?: string): string {
 
 export function formatQuantity(q?: number, unit?: string): string {
   if (q === undefined || q === null || q === 0) return unit ?? ''
-  const n = Number.isInteger(q) ? String(q) : String(q).replace('.', ',')
+  const n = new Intl.NumberFormat(localeTag()).format(q)
   return unit ? `${n} ${unit}` : n
 }

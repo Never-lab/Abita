@@ -45,7 +45,7 @@
 | 🥗 **Copertura alimentare** | Ogni prodotto è classificato in un gruppo (verdura, frutta, cereali, proteine, latticini, grassi, dolci, bevande). I gruppi mancanti sono evidenziati: tocchi e finiscono in spesa. Con stima indicativa di kcal e proteine in dispensa dalle etichette. |
 | ✅ **Task ricorrenti** | Differenziata, turni di pulizia, filtri, bollette: una tantum o ricorrenti (ogni N giorni, settimanali, mensili), assegnabili a un membro della famiglia. «Fatto» registra chi e quando, e la prossima scadenza riparte sempre dal completamento. |
 | 🏠 **Home «Oggi»** | Task dovuti, prodotti in scadenza e spesa aperta in un colpo d'occhio, senza cercare schermata per schermata. |
-| 📱 **Telefono e PC** | Su mobile: bottom-nav, bottoni grandi, una mano sola. Su desktop: sidebar e griglie a più colonne. PWA installabile. |
+| 📱 **Telefono e PC** | Su mobile: bottom-nav, bottoni grandi, una mano sola. Su desktop: sidebar e griglie a più colonne. PWA installabile. Interfaccia in italiano, inglese e spagnolo (dizionari YAML, scelti al primo avvio e cambiabili nelle impostazioni). |
 | 🔒 **Privata per design** | Un solo servizio Docker, i dati in un unico volume SQLite, nessuna telemetria, nessun account oltre quelli familiari. Registrazione pubblica chiusa: solo utenti autenticati leggono e scrivono. |
 
 <p align="center">

@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Home, ShoppingCart, Package, ListChecks, LayoutGrid } from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
 import type { ShoppingItem, PantryItem, Task } from '../lib/pb'
 import { dateFromField, isExpiringSoon, isExpired, todayISO } from '../lib/utils'
 import { cn } from '../lib/cn'
@@ -24,6 +25,7 @@ export default function Layout() {
   useRealtimeSync()
   useOfflineFlush()
   const { user } = useAuth()
+  const { t } = useLocale()
 
   const shopping = useCollection<ShoppingItem>('shopping_items', {
     filter: "status = 'to_buy'",
@@ -45,11 +47,11 @@ export default function Layout() {
     }).length ?? 0
 
   const tabs = [
-    { to: '/', label: 'Oggi', icon: Home, badge: 0 },
-    { to: '/spesa', label: 'Spesa', icon: ShoppingCart, badge: shoppingCount },
-    { to: '/dispensa', label: 'Dispensa', icon: Package, badge: pantryCount },
-    { to: '/task', label: 'Task', icon: ListChecks, badge: taskCount },
-    { to: '/altro', label: 'Altro', icon: LayoutGrid, badge: 0 },
+    { to: '/', label: t('nav.today'), icon: Home, badge: 0 },
+    { to: '/spesa', label: t('nav.shopping'), icon: ShoppingCart, badge: shoppingCount },
+    { to: '/dispensa', label: t('nav.pantry'), icon: Package, badge: pantryCount },
+    { to: '/task', label: t('nav.tasks'), icon: ListChecks, badge: taskCount },
+    { to: '/altro', label: t('nav.more'), icon: LayoutGrid, badge: 0 },
   ]
 
   return (
@@ -61,12 +63,12 @@ export default function Layout() {
             <Home className="size-5" strokeWidth={2.2} />
           </span>
           <div className="leading-tight">
-            <p className="font-display text-xl font-bold tracking-tight text-ink">Abita</p>
-            <p className="text-[11px] font-medium text-stone-500">Gestione familiare</p>
+            <p className="font-display text-xl font-bold tracking-tight text-ink">{t('app.name')}</p>
+            <p className="text-[11px] font-medium text-stone-500">{t('app.tagline')}</p>
           </div>
         </div>
 
-        <nav className="flex flex-col gap-1 px-3" aria-label="Navigazione principale">
+        <nav className="flex flex-col gap-1 px-3" aria-label={t('app.name')}>
           {tabs.map(({ to, label, icon: Icon, badge }) => (
             <NavLink
               key={to}
@@ -96,7 +98,7 @@ export default function Layout() {
           <div className="rounded-2xl bg-cream px-4 py-3">
             <p className="flex items-center gap-2 text-xs font-semibold text-leaf-dark">
               <span className="size-2 rounded-full bg-leaf" />
-              Famiglia connessa
+              {t('app.familyConnected')}
             </p>
             <p className="mt-1 truncate text-xs text-stone-500">
               {user?.name || user?.email || ''}
@@ -114,8 +116,8 @@ export default function Layout() {
               <Home className="size-5" strokeWidth={2.2} />
             </span>
             <div className="leading-tight">
-              <p className="font-display text-lg font-bold tracking-tight text-ink">Abita</p>
-              <p className="text-[11px] font-medium text-stone-500">Gestione familiare</p>
+              <p className="font-display text-lg font-bold tracking-tight text-ink">{t('app.name')}</p>
+              <p className="text-[11px] font-medium text-stone-500">{t('app.tagline')}</p>
             </div>
           </div>
         </header>
@@ -129,7 +131,7 @@ export default function Layout() {
       <nav
         className="fixed inset-x-0 bottom-0 z-40 md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-        aria-label="Navigazione principale"
+        aria-label={t('app.name')}
       >
         <div className="grid w-full grid-cols-5 border-t border-stone-200/80 bg-paper/95 backdrop-blur">
           {tabs.map(({ to, label, icon: Icon, badge }) => (

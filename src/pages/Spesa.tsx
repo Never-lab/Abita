@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useCollection, updateRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
+import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 import {
   addShoppingItem,
@@ -37,6 +38,7 @@ import { cn } from '../lib/cn'
 
 export default function Spesa() {
   const { user } = useAuth()
+  const { t } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
 
@@ -87,14 +89,14 @@ export default function Spesa() {
     for (const item of toBuy) {
       const cat = item.expand?.category ?? categories.find((c) => c.id === item.category)
       const key = cat?.id ?? 'altro'
-      const label = cat?.name ?? 'Altro'
+      const label = cat?.name ?? t('common.other')
       if (!byKey.has(key)) {
         byKey.set(key, { label, icon: cat?.icon, sortOrder: cat?.sort_order ?? 999, items: [] })
       }
       byKey.get(key)!.items.push(item)
     }
     return [...byKey.values()].sort((a, b) => a.sortOrder - b.sortOrder)
-  }, [toBuy, categories])
+  }, [toBuy, categories, t])
 
   const alreadyActive = (candidate: string) =>
     toBuy.some((s) => normalizeName(s.name) === normalizeName(candidate))
@@ -124,7 +126,7 @@ export default function Spesa() {
     const trimmed = name.trim()
     if (!trimmed) return
     if (alreadyActive(trimmed)) {
-      toast(`«${trimmed}» è già nella lista`)
+      toast(t('common.alreadyInList', { name: trimmed }))
       return
     }
     const qty = quantity.trim() ? Number(quantity.trim().replace(',', '.')) : undefined
@@ -137,16 +139,16 @@ export default function Spesa() {
       added_by: user?.id,
     })
     if (!sentNow) {
-      toast('Sei offline: verrà aggiunto alla lista al ritorno della rete', 'offline')
+      toast(t('shopping.addedOffline'), 'offline')
     } else {
-      toast(`«${trimmed}» aggiunto alla spesa`)
+      toast(t('shopping.added', { name: trimmed }))
     }
     resetForm()
   }
 
   const onAddFrequent = async (freq: FrequentItem) => {
     if (alreadyActive(freq.name)) {
-      toast(`«${freq.name}» è già nella lista`)
+      toast(t('common.alreadyInList', { name: freq.name }))
       return
     }
     const sentNow = await addShoppingItem(queryClient, {
@@ -157,7 +159,6 @@ export default function Spesa() {
       category: freq.category,
       added_by: user?.id,
     })
-    // segna l'ultimo utilizzo per ordinare i frequenti
     updateRecord('frequent_items', freq.id, {
       last_used_at: new Date().toISOString(),
     })
@@ -165,8 +166,8 @@ export default function Spesa() {
       .catch(() => {})
     toast(
       sentNow
-        ? `«${freq.name}» aggiunto alla spesa`
-        : 'Sei offline: verrà aggiunto al ritorno della rete',
+        ? t('shopping.added', { name: freq.name })
+        : t('shopping.addedOffline'),
       sentNow ? 'ok' : 'offline',
     )
   }
@@ -174,10 +175,10 @@ export default function Spesa() {
   const onApplyTemplate = async () => {
     if (!templateId) return
     const templateItems = (templateItemsQuery.data ?? []).filter(
-      (t) => t.template === templateId,
+      (item) => item.template === templateId,
     )
     if (templateItems.length === 0) {
-      toast('Questo modello è vuoto')
+      toast(t('shopping.templateEmpty'))
       return
     }
     const { added, skipped } = await applyTemplate(
@@ -187,9 +188,10 @@ export default function Spesa() {
       user?.id,
     )
     const templateName =
-      templatesQuery.data?.find((t) => t.id === templateId)?.name ?? 'modello'
+      templatesQuery.data?.find((tpl) => tpl.id === templateId)?.name ?? 'template'
     toast(
-      `«${templateName}»: aggiunte ${added} voci${skipped > 0 ? `, saltate ${skipped} già presenti` : ''}`,
+      t('shopping.templateApplied', { name: templateName, added }) +
+        (skipped > 0 ? t('shopping.templateSkipped', { skipped }) : ''),
     )
     setTemplateId('')
   }
@@ -198,7 +200,7 @@ export default function Spesa() {
     const next = item.status === 'to_buy' ? 'bought' : 'to_buy'
     const sentNow = await setShoppingStatus(queryClient, item, next)
     if (!sentNow) {
-      toast('Sei offline: la modifica verrà sincronizzata', 'offline')
+      toast(t('shopping.statusOffline'), 'offline')
     }
   }
 
@@ -208,31 +210,37 @@ export default function Spesa() {
       () => deleteRecord('shopping_items', item.id),
     )
     invalidate(queryClient, 'shopping_items')
-    toast(sentNow ? `«${item.name}» rimosso` : 'Sei offline: verrà rimosso al ritorno della rete', sentNow ? 'ok' : 'offline')
+    toast(
+      sentNow ? t('shopping.removed', { name: item.name }) : t('shopping.removedOffline'),
+      sentNow ? 'ok' : 'offline',
+    )
   }
 
   const onToPantry = async (item: ShoppingItem) => {
     try {
       await moveShoppingToPantry(queryClient, item, user?.id)
-      toast(`«${item.name}» è ora in dispensa`)
+      toast(t('shopping.nowInPantry', { name: item.name }))
     } catch {
-      toast('Operazione non riuscita. Riprova.', 'offline')
+      toast(t('shopping.actionFailed'), 'offline')
     }
   }
 
   const loading =
     shoppingQuery.isLoading || frequentQuery.isLoading || categoriesQuery.isLoading
 
+  const toBuyLabel =
+    toBuy.length === 0
+      ? t('shopping.itemsToBuyNone')
+      : toBuy.length === 1
+        ? t('shopping.itemsToBuyOne', { count: toBuy.length })
+        : t('shopping.itemsToBuyMany', { count: toBuy.length })
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">Spesa</h1>
-          <p className="text-sm text-stone-500">
-            {toBuy.length === 0
-              ? 'Niente da comprare'
-              : `${toBuy.length} ${toBuy.length === 1 ? 'voce da comprare' : 'voci da comprare'}`}
-          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.shopping')}</h1>
+          <p className="text-sm text-stone-500">{toBuyLabel}</p>
         </div>
         <button
           type="button"
@@ -240,20 +248,20 @@ export default function Spesa() {
           className="btn-primary shrink-0"
         >
           {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
-          Aggiungi
+          {t('shopping.addButton')}
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={onSubmit} className="card flex flex-col gap-3 md:grid md:grid-cols-2">
           <div className="md:col-span-2">
-            <Label>Prodotto</Label>
+            <Label>{t('shopping.product')}</Label>
             <input
               autoFocus
               value={name}
               onChange={(e) => onPickFrequentName(e.target.value)}
               list="frequent-names"
-              placeholder="Es. Latte intero"
+              placeholder={t('shopping.productPlaceholder')}
               className="field"
               required
             />
@@ -265,7 +273,7 @@ export default function Spesa() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Quantità</Label>
+              <Label>{t('shopping.quantity')}</Label>
               <input
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
@@ -275,23 +283,23 @@ export default function Spesa() {
               />
             </div>
             <div>
-              <Label>Unità</Label>
+              <Label>{t('shopping.unit')}</Label>
               <input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                placeholder="pz, kg, L…"
+                placeholder={t('shopping.unitPlaceholder')}
                 className="field"
               />
             </div>
           </div>
           <div>
-            <Label>Reparto</Label>
+            <Label>{t('shopping.category')}</Label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               className="field"
             >
-              <option value="">Altro / da decidere</option>
+              <option value="">{t('shopping.categoryNone')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.icon ? `${c.icon} ` : ''}
@@ -301,24 +309,24 @@ export default function Spesa() {
             </select>
           </div>
           <div>
-            <Label>Nota (facoltativa)</Label>
+            <Label>{t('shopping.note')}</Label>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Es. quello senza lattosio"
+              placeholder={t('shopping.notePlaceholder')}
               className="field"
             />
           </div>
           <button type="submit" className="btn-primary w-full md:col-span-2">
             <ShoppingCart className="size-5" />
-            Aggiungi alla lista
+            {t('shopping.addToList')}
           </button>
         </form>
       )}
 
       {frequent.length > 0 && (
         <section>
-          <SectionTitle>Prodotti abituali</SectionTitle>
+          <SectionTitle>{t('shopping.frequentTitle')}</SectionTitle>
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
             {frequent.map((f) => (
               <button
@@ -345,7 +353,7 @@ export default function Spesa() {
           <LayoutTemplate className="size-6 shrink-0 text-leaf" />
           <div className="min-w-0 flex-1">
             <label htmlFor="template-select" className="text-sm font-semibold text-ink">
-              Spesa tipo
+              {t('shopping.templateTitle')}
             </label>
             <select
               id="template-select"
@@ -353,10 +361,10 @@ export default function Spesa() {
               onChange={(e) => setTemplateId(e.target.value)}
               className="field mt-1 !py-2.5"
             >
-              <option value="">Scegli un modello…</option>
-              {(templatesQuery.data ?? []).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              <option value="">{t('shopping.templatePlaceholder')}</option>
+              {(templatesQuery.data ?? []).map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
                 </option>
               ))}
             </select>
@@ -367,17 +375,16 @@ export default function Spesa() {
             disabled={!templateId}
             className="btn-primary shrink-0 !px-4"
           >
-            Applica
+            {t('shopping.apply')}
           </button>
         </section>
       )}
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-stone-400">Caricamento…</p>
+        <p className="py-10 text-center text-sm text-stone-400">{t('common.loading')}</p>
       ) : toBuy.length === 0 ? (
         <EmptyState>
-          La lista è vuota. Aggiungi qualcosa con il pulsante in alto
-          {frequent.length > 0 ? ' o tocca un prodotto abituale' : ''}.
+          {frequent.length > 0 ? t('shopping.emptyState') : t('shopping.emptyStateSimple')}
         </EmptyState>
       ) : (
         <div className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -396,7 +403,7 @@ export default function Spesa() {
                     <button
                       type="button"
                       onClick={() => onToggle(item)}
-                      aria-label={`Segna ${item.name} come comprato`}
+                      aria-label={t('shopping.markBought', { name: item.name })}
                       className="flex size-12 shrink-0 items-center justify-center rounded-full text-leaf transition active:scale-90"
                     >
                       <Circle className="size-8" strokeWidth={1.8} />
@@ -418,7 +425,7 @@ export default function Spesa() {
                     <button
                       type="button"
                       onClick={() => onDelete(item)}
-                      aria-label={`Rimuovi ${item.name}`}
+                      aria-label={t('shopping.removeItem', { name: item.name })}
                       className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
                     >
                       <Trash2 className="size-5" />
@@ -440,7 +447,7 @@ export default function Spesa() {
           >
             <span className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
               <Check className="size-5 text-leaf" strokeWidth={3} />
-              Comprati ({bought.length})
+              {t('shopping.boughtTitle', { count: bought.length })}
             </span>
             <ChevronDown
               className={cn('size-5 text-stone-400 transition-transform', showBought && 'rotate-180')}
@@ -453,7 +460,7 @@ export default function Spesa() {
                   <button
                     type="button"
                     onClick={() => onToggle(item)}
-                    aria-label={`Rimetti ${item.name} nella lista`}
+                    aria-label={t('shopping.backToList', { name: item.name })}
                     className="flex size-12 shrink-0 items-center justify-center rounded-full text-white"
                   >
                     <span className="flex size-8 items-center justify-center rounded-full bg-leaf">
@@ -471,16 +478,16 @@ export default function Spesa() {
                   <button
                     type="button"
                     onClick={() => onToPantry(item)}
-                    aria-label={`Metti ${item.name} in dispensa`}
+                    aria-label={t('shopping.putInPantryAria', { name: item.name })}
                     className="btn-ghost !min-h-10 shrink-0 !px-3 text-sm"
                   >
                     <PackagePlus className="size-4" />
-                    Dispensa
+                    {t('shopping.putInPantry')}
                   </button>
                   <button
                     type="button"
                     onClick={() => onDelete(item)}
-                    aria-label={`Elimina ${item.name}`}
+                    aria-label={t('shopping.deleteItem', { name: item.name })}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:text-red-600"
                   >
                     <Trash2 className="size-5" />
@@ -491,7 +498,7 @@ export default function Spesa() {
           )}
           <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-400">
             <Undo2 className="size-3.5" />
-            Tocca la spunta verde per rimettere un prodotto in lista.
+            {t('shopping.undoHint')}
           </p>
         </section>
       )}
