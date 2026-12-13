@@ -57,6 +57,19 @@ jobs:
           echo "Timed out waiting for PocketBase"
           exit 1
 
+      - name: Wait for bootstrap completion
+        run: |
+          for i in $(seq 1 60); do
+            if docker logs abita 2>&1 | grep -q "bootstrap completato"; then
+              echo "Bootstrap completed"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Bootstrap did not complete in 60s"
+          docker logs abita
+          exit 1
+
       - name: Smoke test (API + realtime)
         run: node scripts/smoke-test.mjs
 
