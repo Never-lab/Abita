@@ -131,6 +131,8 @@ pantry:
   found: "Encontrado: {name}{bits}. Revisa cantidad y caducidad y guarda."
   lookupFailed: "Búsqueda fallida (sin red o servicio no disponible). Puedes rellenarlo a mano."
   lookupHttpError: "El servicio respondió {status}. Puedes rellenarlo a mano."
+  foundLocal: "Encontrado en tus productos guardados: {name}{bits}. Es la información que introdujiste la última vez."
+  contributeOff: "Contribuye este producto en Open Food Facts (se abre en una pestaña nueva)"
   product: Producto
   productPlaceholder: "Ej. Aceite de oliva"
   quantity: Cantidad

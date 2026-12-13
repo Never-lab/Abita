@@ -40,7 +40,7 @@
 |---|---|
 | 🛒 **Real-time shared shopping** | Add items from home, check them off at the store — everyone sees changes instantly. Frequent items in one tap, supermarket-aisle grouping, weekly list templates, and an offline queue that syncs when the signal returns. |
 | 📦 **Pantry & expiry tracking** | Quantities, optional expiry dates with 3-day warnings, one-tap *Finished* that moves the item to the shopping list (without duplicates) and *+ Pantry* from bought items. |
-| 📷 **Barcode scanning** | Point the camera at the package (or type the EAN): Open Food Facts fills in name, brand, quantity, photo and nutrition facts automatically. GS1 2D codes also provide the real expiry date when printed on the pack. |
+| 📷 **Barcode scanning** | Point the camera at the package (or type the EAN): Open Food Facts fills in name, brand, quantity, photo and nutrition facts automatically. GS1 2D codes also provide the real expiry date when printed on the pack. Products missing from Open Food Facts are remembered locally: scan the same pack again and your saved data comes back. |
 | 🥗 **Food-group coverage** | Every product is classified (vegetables, fruit, cereals, protein, dairy, fats, sweets, drinks). Missing groups are highlighted — tap one and it lands in the shopping list — with an indicative kcal/protein estimate of your stocks from label data. |
 | ✅ **Recurring tasks** | Bins, cleaning rota, filter changes, bills: one-off or recurring (every N days, weekly, monthly), assignable to a family member. *Done* records who and when, and the next due date always restarts from the completion day. |
 | 🍽️ **Weekly menu** | Lunch/dinner grid for the whole week with per-dish ingredients: one tap sends the missing ingredients straight to the shopping list. |

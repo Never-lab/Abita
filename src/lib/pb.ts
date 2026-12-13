@@ -153,6 +153,18 @@ export interface HouseholdDocument extends BaseRecord {
   added_by?: string
 }
 
+export interface KnownProduct extends BaseRecord {
+  barcode: string
+  name: string
+  brand?: string
+  quantity?: number
+  unit?: string
+  category?: string
+  food_group?: string
+  image_url?: string
+  nutriments?: Record<string, number>
+}
+
 export interface TemplateItem extends BaseRecord {
   template: string
   name: string

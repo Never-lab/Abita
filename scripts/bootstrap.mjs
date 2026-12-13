@@ -104,6 +104,7 @@ async function ensureCollection(token, spec, opts = {}) {
       name: spec.name,
       type: 'base',
       fields: spec.fields,
+      ...(spec.indexes ? { indexes: spec.indexes } : {}),
       listRule: opts.publicRead ? '' : AUTH_RULE,
       viewRule: opts.publicRead ? '' : AUTH_RULE,
       createRule: AUTH_RULE,
@@ -521,6 +522,26 @@ async function main() {
       text('note'),
       rel('added_by', usersId),
     ],
+  })
+
+  // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
+  // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla
+  // prossima scansione dello stesso articolo.
+  await ensureCollection(token, {
+    name: 'known_products',
+    fields: [
+      text('barcode', true),
+      text('name', true),
+      text('brand'),
+      num('quantity'),
+      text('unit'),
+      rel('category', categories.id),
+      text('food_group'),
+      text('image_url'),
+      { name: 'nutriments', type: 'json' },
+    ],
+    // Niente indice univoco via API (formato rifiutato da PB 0.40):
+    // l'unicità per barcode è garantita dall'upsert applicativo (rememberProduct).
   })
 
   // Stato di setup letto pubblicamente dalla UI (login → pulsante setup).

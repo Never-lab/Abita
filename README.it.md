@@ -41,7 +41,7 @@
 |---|---|
 | 🛒 **Spesa condivisa in tempo reale** | Aggiungi da casa, spunta al supermercato: tutti vedono le modifiche subito. Prodotti abituali con un tap, raggruppamento per reparto, modelli di spesa settimanali e coda offline che si sincronizza al ritorno della rete. |
 | 📦 **Dispensa e scadenze** | Quantità e scadenza facoltativa con avviso a 3 giorni, «Finito» che sposta il prodotto in spesa senza duplicati e «+ Dispensa» dai prodotti comprati. |
-| 📷 **Scansione codice a barre** | Inquadra la confezione (o digita l'EAN): Open Food Facts compila in automatico nome, marca, quantità, foto e valori nutrizionali. I codici 2D GS1 portano anche la scadenza vera, quando è stampata. |
+| 📷 **Scansione codice a barre** | Inquadra la confezione (o digita l'EAN): Open Food Facts compila in automatico nome, marca, quantità, foto e valori nutrizionali. I codici 2D GS1 portano anche la scadenza vera, quando è stampata. I prodotti assenti da Open Food Facts vengono ricordati in locale: alla scansione successiva ritrovi i dati che avevi inserito. |
 | 🥗 **Copertura alimentare** | Ogni prodotto è classificato in un gruppo (verdura, frutta, cereali, proteine, latticini, grassi, dolci, bevande). I gruppi mancanti sono evidenziati: tocchi e finiscono in spesa. Con stima indicativa di kcal e proteine in dispensa dalle etichette. |
 | ✅ **Task ricorrenti** | Differenziata, turni di pulizia, filtri, bollette: una tantum o ricorrenti (ogni N giorni, settimanali, mensili), assegnabili a un membro della famiglia. «Fatto» registra chi e quando, e la prossima scadenza riparte sempre dal completamento. |
 | 🍽️ **Menu settimanale** | Griglia pranzo/cena di tutta la settimana con ingredienti per piatto: un tap manda quelli mancanti dritti in spesa. |

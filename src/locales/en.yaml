@@ -131,6 +131,8 @@ pantry:
   found: "Found: {name}{bits}. Check quantity and expiry, then save."
   lookupFailed: "Lookup failed (no connection or service unreachable). You can fill everything in manually."
   lookupHttpError: "The service responded {status}. You can fill everything in manually."
+  foundLocal: "Found in your saved products: {name}{bits}. This is the information you entered last time."
+  contributeOff: "Contribute this product on Open Food Facts (opens in a new tab)"
   product: Product
   productPlaceholder: "E.g. Olive oil"
   quantity: Quantity

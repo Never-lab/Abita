@@ -1,8 +1,59 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { PantryItem, ShoppingItem, Task, TemplateItem } from './pb'
+import { pb, type KnownProduct, type PantryItem, type ShoppingItem, type Task, type TemplateItem } from './pb'
 import { createRecord, updateRecord, deleteRecord } from './hooks'
 import { mutateOrQueue } from './queue'
 import { computeNextDue, dateFieldValue, normalizeName, todayISO } from './utils'
+
+/** Cerca un prodotto nella memoria locale per codice a barre. */
+export async function findKnownProduct(barcode: string): Promise<KnownProduct | null> {
+  const code = barcode.replace(/\D/g, '')
+  if (code.length < 8) return null
+  try {
+    const res = await pb.collection('known_products').getList(1, 1, {
+      filter: `barcode = "${code}"`,
+    })
+    return (res.items[0] as KnownProduct | undefined) ?? null
+  } catch {
+    return null
+  }
+}
+
+export interface RememberProductInput {
+  barcode: string
+  name: string
+  brand?: string
+  quantity?: number
+  unit?: string
+  category?: string
+  foodGroup?: string
+  imageUrl?: string
+  nutriments?: Record<string, number>
+}
+
+/** Salva/aggiorna un prodotto nella memoria locale (upsert per barcode). */
+export async function rememberProduct(input: RememberProductInput): Promise<void> {
+  const code = input.barcode.replace(/\D/g, '')
+  const name = input.name.trim()
+  if (code.length < 8 || !name) return
+  const payload: Record<string, unknown> = { barcode: code, name }
+  if (input.brand) payload.brand = input.brand
+  if (input.quantity !== undefined && !Number.isNaN(input.quantity)) {
+    payload.quantity = input.quantity
+  }
+  if (input.unit) payload.unit = input.unit
+  if (input.category) payload.category = input.category
+  if (input.foodGroup) payload.food_group = input.foodGroup
+  if (input.imageUrl) payload.image_url = input.imageUrl
+  if (input.nutriments && Object.keys(input.nutriments).length > 0) {
+    payload.nutriments = input.nutriments
+  }
+  const existing = await findKnownProduct(code)
+  if (existing) {
+    await pb.collection('known_products').update(existing.id, payload)
+  } else {
+    await pb.collection('known_products').create(payload)
+  }
+}
 
 export function invalidate(queryClient: QueryClient, collection: string) {
   queryClient.invalidateQueries({ queryKey: [collection] })

@@ -19,7 +19,13 @@ import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 // ZXing è pesante: caricalo solo quando si apre davvero lo scanner
 const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
-import { addShoppingItem, finishPantryItem, invalidate } from '../lib/actions'
+import {
+  addShoppingItem,
+  findKnownProduct,
+  finishPantryItem,
+  invalidate,
+  rememberProduct,
+} from '../lib/actions'
 import { lookupBarcode, type BarcodeProduct } from '../lib/barcode'
 import {
   computeCoverage,
@@ -72,6 +78,7 @@ export default function Dispensa() {
   const [scanned, setScanned] = useState<BarcodeProduct | null>(null)
   const [lookupBusy, setLookupBusy] = useState(false)
   const [lookupMsg, setLookupMsg] = useState<LookupMsg | null>(null)
+  const [showContribute, setShowContribute] = useState(false)
 
   const pantryQuery = useCollection<PantryItem>('pantry_items', { expand: 'category' })
   const categoriesQuery = useCollection<Category>('categories', { sort: 'sort_order' })
@@ -119,10 +126,53 @@ export default function Dispensa() {
       ? ` ${t('pantry.expiryFromCode', { date: formatDateIT(expiryHint) })}`
       : ''
     try {
+      // Prima la memoria locale: se questo EAN è già stato inserito (o trovato
+      // su Open Food Facts in passato), ritrovi i dati anche offline.
+      const known = await findKnownProduct(code)
+      if (known?.name) {
+        setScanned({
+          barcode: code,
+          name: known.name,
+          brand: known.brand ?? '',
+          quantity: known.quantity,
+          unit: known.unit,
+          imageUrl: known.image_url,
+          categoriesTags: [],
+          nutriments: (known.nutriments as Record<string, number> | undefined) ?? {},
+          foodGroup: known.food_group ?? '',
+        })
+        setBarcode(code)
+        setName(known.name)
+        if (known.quantity !== undefined) setQuantity(String(known.quantity))
+        if (known.unit) setUnit(known.unit)
+        if (known.category) setCategoryId(known.category)
+        const knownKcal = known.nutriments?.['energy-kcal_100g']
+        const knownBits = [
+          known.brand || null,
+          known.quantity !== undefined
+            ? `${known.quantity} ${known.unit ?? ''}`.trim()
+            : null,
+          knownKcal !== undefined
+            ? t('pantry.kcalSuffix', { kcal: Math.round(knownKcal) })
+            : null,
+        ].filter(Boolean)
+        setShowContribute(false)
+        setLookupMsg({
+          tone: 'ok',
+          text:
+            t('pantry.foundLocal', {
+              name: known.name,
+              bits: knownBits.length ? ` · ${knownBits.join(' · ')}` : '',
+            }) + expiryNote,
+        })
+        return
+      }
+
       const product = await lookupBarcode(code)
       if (!product) {
         setBarcode(code)
         setScanned(null)
+        setShowContribute(true)
         setLookupMsg({
           tone: 'warn',
           text: t('pantry.notFound', { code }) + expiryNote,
@@ -134,10 +184,15 @@ export default function Dispensa() {
       setName(product.name)
       if (product.quantity !== undefined) setQuantity(String(product.quantity))
       if (product.unit) setUnit(product.unit)
+      setShowContribute(false)
       const suggestedCategory = GROUP_TO_CATEGORY_NAME[product.foodGroup]
+      let suggestedCategoryId = ''
       if (suggestedCategory) {
         const cat = categories.find((c) => c.name === suggestedCategory)
-        if (cat) setCategoryId(cat.id)
+        if (cat) {
+          setCategoryId(cat.id)
+          suggestedCategoryId = cat.id
+        }
       }
       const kcal = product.nutriments['energy-kcal_100g']
       const bits = [
@@ -155,8 +210,22 @@ export default function Dispensa() {
             bits: bits.length ? ` · ${bits.join(' · ')}` : '',
           }) + expiryNote,
       })
+      // Memorizza anche i dati Open Food Facts: alla prossima scansione
+      // dello stesso EAN li ritroverai subito, anche senza rete.
+      void rememberProduct({
+        barcode: product.barcode,
+        name: product.name,
+        brand: product.brand || undefined,
+        quantity: product.quantity,
+        unit: product.unit,
+        category: suggestedCategoryId || undefined,
+        foodGroup: product.foodGroup || undefined,
+        imageUrl: product.imageUrl,
+        nutriments: product.nutriments,
+      }).catch(() => {})
     } catch (err) {
       console.warn('[barcode] lookup fallito', err)
+      setShowContribute(false)
       const httpMatch = err instanceof Error ? err.message.match(/^HTTP (\d+)$/) : null
       setLookupMsg({
         tone: 'error',
@@ -190,6 +259,7 @@ export default function Dispensa() {
     setBarcode('')
     setScanned(null)
     setLookupMsg(null)
+    setShowContribute(false)
     setShowForm(false)
   }
 
@@ -218,6 +288,23 @@ export default function Dispensa() {
         ...(foodGroup ? { food_group: foodGroup } : {}),
       })
       invalidate(queryClient, 'pantry_items')
+      // Memorizza questo EAN con i dati confermati a schermo: alla prossima
+      // scansione dello stesso articolo li ritrovi già compilati.
+      try {
+        await rememberProduct({
+          barcode: digits,
+          name: trimmed,
+          brand: scanned?.brand,
+          quantity: qty,
+          unit: unit.trim() || undefined,
+          category: categoryId || undefined,
+          foodGroup: foodGroup || undefined,
+          imageUrl: scanned?.imageUrl,
+          nutriments: scanned?.nutriments,
+        })
+      } catch (err) {
+        console.warn('[known] salvataggio locale fallito', err)
+      }
       toast(t('pantry.addedToPantry', { name: trimmed }))
       resetForm()
     } catch {
@@ -388,6 +475,18 @@ export default function Dispensa() {
             {lookupMsg && (
               <p className={cn('mt-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium', lookupToneClass)}>
                 {lookupMsg.text}
+              </p>
+            )}
+            {showContribute && barcode.replace(/\D/g, '').length >= 8 && (
+              <p className="mt-2">
+                <a
+                  href={`https://world.openfoodfacts.org/product/${barcode.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-semibold text-leaf-dark underline underline-offset-2"
+                >
+                  {t('pantry.contributeOff')}
+                </a>
               </p>
             )}
           </div>

@@ -333,6 +333,15 @@ async function main() {
     check('upload documento con file', false, err.message)
   }
 
+  // Memoria locale prodotti per EAN (univoco)
+  const known = await api('/api/collections/known_products/records', {
+    method: 'POST',
+    token,
+    body: { barcode: '8999999999999', name: `SMOKE prodotto ${Date.now()}`, quantity: 72, unit: 'g' },
+  })
+  check('creazione prodotto in memoria locale (EAN)', known.ok, `status ${known.status}`)
+  let knownId = known.ok ? known.data.id : null
+
   // Stato setup leggibile pubblicamente (la UI decide se mostrare il setup guidato)
   const meta = await api('/api/collections/app_meta/records?perPage=5')
   check(
@@ -350,6 +359,7 @@ async function main() {
   if (expenseId) await api(`/api/collections/expenses/records/${expenseId}`, { method: 'DELETE', token })
   if (contactId) await api(`/api/collections/contacts/records/${contactId}`, { method: 'DELETE', token })
   if (documentId) await api(`/api/collections/documents/records/${documentId}`, { method: 'DELETE', token })
+  if (knownId) await api(`/api/collections/known_products/records/${knownId}`, { method: 'DELETE', token })
   check('pulizia record di test', true)
 
   finish()
