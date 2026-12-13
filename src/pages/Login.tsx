@@ -17,6 +17,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [setupNeeded, setSetupNeeded] = useState(false)
+  const [metaMissing, setMetaMissing] = useState(false)
 
   // Setup mai completato su questo server? Mostra l'ingresso al setup guidato.
   useEffect(() => {
@@ -27,7 +28,10 @@ export default function Login() {
         if (alive) setSetupNeeded(rec.value !== 'true')
       })
       .catch(() => {
-        if (alive) setSetupNeeded(true)
+        if (alive) {
+          setSetupNeeded(true)
+          setMetaMissing(true)
+        }
       })
     return () => {
       alive = false
@@ -75,7 +79,9 @@ export default function Login() {
 
         {setupNeeded && (
           <div className="card mb-4 border-leaf/30 bg-leaf-soft/60 p-4">
-            <p className="text-sm font-medium text-leaf-dark">{t('login.setupHint')}</p>
+            <p className="text-sm font-medium text-leaf-dark">
+              {metaMissing ? t('setup.backendNotReady') : t('login.setupHint')}
+            </p>
             <Link to="/setup" className="btn-primary mt-3 w-full">
               <Sparkles className="size-5" />
               {t('login.setupCta')}

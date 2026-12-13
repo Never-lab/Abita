@@ -35,7 +35,14 @@ else
       echo "=================================================================="
       ;;
     *)
-      echo "[entrypoint] Superuser esistente ($existing_superusers) e PB_ADMIN_* assenti: salto bootstrap (già inizializzato). Per rieseguirlo imposta PB_ADMIN_EMAIL/PB_ADMIN_PASSWORD."
+      meta_tables=$(sqlite3 /pb_data/data.db "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='app_meta';" 2>/dev/null || echo "?")
+      if [ "$meta_tables" = "0" ]; then
+        echo "[entrypoint] BOOTSTRAP INCOMPLETO: esiste un superuser ma le collezioni dell'app non sono mai state create (app_meta assente)."
+        echo "[entrypoint] Per completare: imposta PB_ADMIN_EMAIL e PB_ADMIN_PASSWORD nelle variabili del servizio con le credenziali del superuser esistente e riavvia."
+        echo "[entrypoint] In alternativa, elimina il volume dati per far generare un nuovo superuser al prossimo avvio (password nei log)."
+      else
+        echo "[entrypoint] Superuser esistente ($existing_superusers) e PB_ADMIN_* assenti: salto bootstrap (già inizializzato). Per rieseguirlo imposta PB_ADMIN_EMAIL/PB_ADMIN_PASSWORD."
+      fi
       ;;
   esac
 fi

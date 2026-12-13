@@ -418,4 +418,5 @@ setup:
   submit: "Complete setup"
   working: "Running setup…"
   failed: "Setup failed: check the administrator credentials and your input, then try again."
+  backendNotReady: "The backend isn't initialized yet: set PB_ADMIN_EMAIL and PB_ADMIN_PASSWORD in the service variables (using the existing superuser credentials) and restart the service. The bootstrap will create collections and accounts, then this setup will be available."
   altHint: "Alternative: set PB_ADMIN_* and FAMILY_* in your Railway variables and restart the service — the accounts will be created automatically, without this page."

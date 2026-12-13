@@ -31,16 +31,21 @@ export default function Setup() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [alreadyDone, setAlreadyDone] = useState(false)
+  const [backendReady, setBackendReady] = useState<boolean | null>(null)
 
   useEffect(() => {
     let alive = true
     pb.collection('app_meta')
       .getFirstListItem('key="initialized"')
       .then((rec) => {
-        if (alive && rec.value === 'true') setAlreadyDone(true)
+        if (!alive) return
+        setBackendReady(true)
+        if (rec.value === 'true') setAlreadyDone(true)
       })
       .catch(() => {
-        /* collezione assente o setup non completato: il form resta disponibile */
+        // Collezione assente: il bootstrap non è mai andato a buon fine
+        // (es. superuser creato a mano senza PB_ADMIN_*): niente form.
+        if (alive) setBackendReady(false)
       })
     return () => {
       alive = false
@@ -123,7 +128,11 @@ export default function Setup() {
           <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">{t('setup.subtitle')}</p>
         </div>
 
-        {alreadyDone ? (
+        {backendReady === false ? (
+          <div className="card border-amber-300 bg-amber-50 p-5">
+            <p className="text-sm font-medium text-amber-800">{t('setup.backendNotReady')}</p>
+          </div>
+        ) : alreadyDone ? (
           <div className="card flex flex-col items-center gap-3 p-6 text-center">
             <ShieldCheck className="size-10 text-leaf" />
             <p className="font-medium text-ink">{t('login.setupDone')}</p>

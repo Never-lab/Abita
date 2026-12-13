@@ -418,4 +418,5 @@ setup:
   submit: "Completar la configuración"
   working: "Configurando…"
   failed: "Configuración fallida: verifica las credenciales de administrador y los datos, e inténtalo de nuevo."
+  backendNotReady: "El backend aún no está inicializado: define PB_ADMIN_EMAIL y PB_ADMIN_PASSWORD en las variables del servicio (con las credenciales del superusuario existente) y reinicia el servicio. El bootstrap creará las colecciones y las cuentas, y entonces esta configuración estará disponible."
   altHint: "Alternativa: define PB_ADMIN_* y FAMILY_* en las variables de Railway y reinicia el servicio: las cuentas se crearán automáticamente, sin esta página."
