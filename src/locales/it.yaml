@@ -130,6 +130,7 @@ pantry:
   expiryFromCode: "Scadenza letta dal codice 2D: {date} (già inserita nel modulo)."
   found: "Trovato: {name}{bits}. Controlla quantità e scadenza, poi salva."
   lookupFailed: "Ricerca non riuscita (rete assente o servizio non raggiungibile). Puoi compilare a mano."
+  lookupHttpError: "Il servizio ha risposto {status}. Puoi compilare a mano."
   product: Prodotto
   productPlaceholder: "Es. Olio d'oliva"
   quantity: Quantità

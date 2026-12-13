@@ -130,6 +130,7 @@ pantry:
   expiryFromCode: "Caducidad leída del código 2D: {date} (ya introducida en el formulario)."
   found: "Encontrado: {name}{bits}. Revisa cantidad y caducidad y guarda."
   lookupFailed: "Búsqueda fallida (sin red o servicio no disponible). Puedes rellenarlo a mano."
+  lookupHttpError: "El servicio respondió {status}. Puedes rellenarlo a mano."
   product: Producto
   productPlaceholder: "Ej. Aceite de oliva"
   quantity: Cantidad

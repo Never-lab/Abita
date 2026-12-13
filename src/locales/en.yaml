@@ -130,6 +130,7 @@ pantry:
   expiryFromCode: "Expiry read from the 2D code: {date} (already filled in)."
   found: "Found: {name}{bits}. Check quantity and expiry, then save."
   lookupFailed: "Lookup failed (no connection or service unreachable). You can fill everything in manually."
+  lookupHttpError: "The service responded {status}. You can fill everything in manually."
   product: Product
   productPlaceholder: "E.g. Olive oil"
   quantity: Quantity

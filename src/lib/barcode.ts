@@ -24,7 +24,7 @@ const FIELDS = [
   'image_url',
 ].join(',')
 
-function normalizeQuantity(
+export function normalizeQuantity(
   rawQty: unknown,
   rawUnit: unknown,
   quantityText?: string,
@@ -33,10 +33,18 @@ function normalizeQuantity(
   let unit = typeof rawUnit === 'string' ? rawUnit.trim().toLowerCase() : ''
 
   if ((qty === undefined || !unit) && quantityText) {
-    const m = quantityText.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|mg|ml|cl|l)\b/i)
-    if (m) {
-      qty = Number(m[1].replace(',', '.'))
-      unit = m[2].toLowerCase()
+    // Multipack: "6 x 21.5 g" = 6 confezioni da 21.5 g -> totale 129 g.
+    // Senza questo ramo il regex semplice prenderebbe 21.5 g (la singola barretta).
+    const multi = quantityText.match(
+      /(\d+)\s*(?:x|×)\s*(\d+(?:[.,]\d+)?)\s*(kg|g|mg|ml|cl|l)\b/i,
+    )
+    const single = quantityText.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|mg|ml|cl|l)\b/i)
+    if (multi) {
+      qty = Number(multi[1]) * Number(multi[2].replace(',', '.'))
+      unit = multi[3].toLowerCase()
+    } else if (single) {
+      qty = Number(single[1].replace(',', '.'))
+      unit = single[2].toLowerCase()
     }
   }
   if (qty === undefined) return {}
@@ -61,7 +69,10 @@ export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | n
 
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`
   const res = await fetch(url, { headers: { Accept: 'application/json' } })
-  if (!res.ok) throw new Error(`Open Food Facts ha risposto ${res.status}`)
+  // Open Food Facts risponde HTTP 404 ({status:0}) per i prodotti non in
+  // catalogo: NON è un errore di rete, è semplicemente "non trovato".
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data = (await res.json()) as { status?: number; product?: Record<string, unknown> }
   if (data.status !== 1 || !data.product) return null
 

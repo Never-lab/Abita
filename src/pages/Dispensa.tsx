@@ -157,9 +157,13 @@ export default function Dispensa() {
       })
     } catch (err) {
       console.warn('[barcode] lookup fallito', err)
+      const httpMatch = err instanceof Error ? err.message.match(/^HTTP (\d+)$/) : null
       setLookupMsg({
         tone: 'error',
-        text: t('pantry.lookupFailed') + expiryNote,
+        text:
+          (httpMatch
+            ? t('pantry.lookupHttpError', { status: httpMatch[1] })
+            : t('pantry.lookupFailed')) + expiryNote,
       })
     } finally {
       setLookupBusy(false)
