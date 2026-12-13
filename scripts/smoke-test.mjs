@@ -329,6 +329,28 @@ async function main() {
   )
   let calendarNoteId = calendarNote.ok ? calendarNote.data.id : null
 
+  const usersList = await api('/api/collections/users/records?perPage=1', { token })
+  const actorId = usersList.data?.items?.[0]?.id
+  const notif = await api('/api/collections/notifications/records', {
+    method: 'POST',
+    token,
+    body: {
+      actor: actorId,
+      actor_name: 'SMOKE Mario',
+      verb: 'created',
+      collection: 'shopping_items',
+      target_title: `SMOKE latte ${Date.now()}`,
+      source: 'voice',
+      at: '2026-12-13 19:00:00.000Z',
+    },
+  })
+  check(
+    'creazione notifica (con fonte voce)',
+    notif.ok && notif.data?.source === 'voice' && notif.data?.verb === 'created',
+    `status ${notif.status}`,
+  )
+  let notifId = notif.ok ? notif.data.id : null
+
   const contact = await api('/api/collections/contacts/records', {
     method: 'POST',
     token,
@@ -501,6 +523,7 @@ async function main() {
   if (mealId) await api(`/api/collections/meal_entries/records/${mealId}`, { method: 'DELETE', token })
   if (expenseId) await api(`/api/collections/expenses/records/${expenseId}`, { method: 'DELETE', token })
   if (calendarNoteId) await api(`/api/collections/calendar_notes/records/${calendarNoteId}`, { method: 'DELETE', token })
+  if (notifId) await api(`/api/collections/notifications/records/${notifId}`, { method: 'DELETE', token })
   if (contactId) await api(`/api/collections/contacts/records/${contactId}`, { method: 'DELETE', token })
   if (documentId) await api(`/api/collections/documents/records/${documentId}`, { method: 'DELETE', token })
   if (offerItemId) await api(`/api/collections/shopping_items/records/${offerItemId}`, { method: 'DELETE', token })

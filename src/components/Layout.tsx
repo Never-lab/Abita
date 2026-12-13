@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   Home,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
 import VoiceAssistant from './VoiceAssistant'
+import { NotificationBell, NotificationBanners, NotificationPanel } from './Notifications'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import type { ShoppingItem, PantryItem, Task, HouseholdDocument } from '../lib/pb'
@@ -38,6 +40,7 @@ export default function Layout() {
   useOfflineFlush()
   const { user } = useAuth()
   const { t } = useLocale()
+  const [notifOpen, setNotifOpen] = useState(false)
 
   const shopping = useCollection<ShoppingItem>('shopping_items', {
     filter: "status = 'to_buy'",
@@ -97,6 +100,9 @@ export default function Layout() {
             <p className="font-display text-xl font-bold tracking-tight text-ink">{t('app.name')}</p>
             <p className="text-[11px] font-medium text-stone-500">{t('app.tagline')}</p>
           </div>
+          <div className="ml-auto">
+            <NotificationBell onOpen={() => setNotifOpen(true)} />
+          </div>
         </div>
 
         <nav className="flex flex-col gap-1 px-3" aria-label={t('app.name')}>
@@ -150,6 +156,9 @@ export default function Layout() {
               <p className="font-display text-lg font-bold tracking-tight text-ink">{t('app.name')}</p>
               <p className="text-[11px] font-medium text-stone-500">{t('app.tagline')}</p>
             </div>
+            <div className="ml-auto">
+              <NotificationBell onOpen={() => setNotifOpen(true)} />
+            </div>
           </div>
         </header>
 
@@ -159,6 +168,8 @@ export default function Layout() {
       </div>
 
       <VoiceAssistant />
+      <NotificationBanners onOpenPanel={() => setNotifOpen(true)} />
+      <NotificationPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
 
       {/* ---------- Bottom-nav (solo mobile) ---------- */}
       <nav

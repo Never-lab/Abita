@@ -512,6 +512,39 @@ voice:
   exampleEvent: "añade un evento mañana a las 10 llama al fontanero"
   exampleBill: "nueva factura de luz 62 euros para pagar antes del viernes"
 
+notifications:
+  openAria: "Centro de notificaciones"
+  title: Notificaciones
+  empty: "Sin notificaciones recientes."
+  you: Tú
+  voiceBadge: Voz
+  positionLabel: "Posición de los avisos"
+  posAuto: Automática
+  posTop: Arriba
+  posBottomLeft: "Abajo a la izquierda"
+  verbs:
+    created: "ha añadido {target} ({where})"
+    deleted: "ha eliminado {target} ({where})"
+    updated: "ha actualizado {target} ({where})"
+    bought: "ha comprado {target}"
+  where:
+    shopping_items: "a la lista de la compra"
+    pantry_items: "a la despensa"
+    tasks: "a las tareas"
+    task_completions: "a las tareas"
+    expenses: "a los gastos"
+    documents: "a los documentos"
+    flyers: "a los folletos"
+    meal_entries: "al menú"
+    calendar_notes: "al calendario"
+    contacts: "a los contactos"
+    categories: "a las categorías"
+    frequent_items: "a los habituales"
+    shopping_templates: "a las plantillas de compra"
+    template_items: "a las plantillas de compra"
+    known_products: "a los productos conocidos"
+    users: "a los usuarios"
+
 contacts:
   subtitle: "Números útiles y documentos importantes, siempre a mano"
   contactsTitle: Contactos

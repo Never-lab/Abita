@@ -326,51 +326,68 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
               quantity: item.quantity,
               unit: item.unit,
               added_by: user?.id,
+              source: 'voice',
             })
             activeNames.add(normalizeName(item.name))
             done++
           }
         } else if (action.kind === 'addPantry') {
           for (const item of action.items) {
-            await createRecord('pantry_items', {
-              name: item.name,
-              ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
-              ...(item.unit ? { unit: item.unit } : {}),
-              added_by: user?.id,
-            })
+            await createRecord(
+              'pantry_items',
+              {
+                name: item.name,
+                ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
+                ...(item.unit ? { unit: item.unit } : {}),
+                added_by: user?.id,
+              },
+              { source: 'voice' },
+            )
             done++
           }
           invalidate(queryClient, 'pantry_items')
         } else if (action.kind === 'addTask') {
-          await createRecord('tasks', {
-            title: action.title,
-            frequency_type: 'once',
-            is_active: true,
-            next_due_date: dateFieldValue(action.date),
-            ...(user?.id ? { assigned_to: user.id } : {}),
-          })
+          await createRecord(
+            'tasks',
+            {
+              title: action.title,
+              frequency_type: 'once',
+              is_active: true,
+              next_due_date: dateFieldValue(action.date),
+              ...(user?.id ? { assigned_to: user.id } : {}),
+            },
+            { source: 'voice' },
+          )
           invalidate(queryClient, 'tasks')
           done++
         } else if (action.kind === 'addEvent') {
-          await createRecord('calendar_notes', {
-            title: action.title,
-            date: dateFieldValue(action.date),
-            ...(action.time ? { note: action.time } : {}),
-            added_by: user?.id,
-          })
+          await createRecord(
+            'calendar_notes',
+            {
+              title: action.title,
+              date: dateFieldValue(action.date),
+              ...(action.time ? { note: action.time } : {}),
+              added_by: user?.id,
+            },
+            { source: 'voice' },
+          )
           invalidate(queryClient, 'calendar_notes')
           done++
         } else if (action.kind === 'addExpense') {
           const isBill = /bollett|fattur|bill|invoice|factura/i.test(action.title)
-          await createRecord('expenses', {
-            title: action.title,
-            amount: action.amount,
-            category: isBill ? 'bills' : 'other',
-            currency,
-            ...(action.dueDate
-              ? { due_date: dateFieldValue(action.dueDate) }
-              : { paid_at: dateFieldValue(today), paid_by: user?.id }),
-          })
+          await createRecord(
+            'expenses',
+            {
+              title: action.title,
+              amount: action.amount,
+              category: isBill ? 'bills' : 'other',
+              currency,
+              ...(action.dueDate
+                ? { due_date: dateFieldValue(action.dueDate) }
+                : { paid_at: dateFieldValue(today), paid_by: user?.id }),
+            },
+            { source: 'voice' },
+          )
           invalidate(queryClient, 'expenses')
           done++
         }

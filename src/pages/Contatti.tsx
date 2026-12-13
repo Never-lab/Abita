@@ -16,6 +16,7 @@ import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
+import { notifyChange } from '../lib/notifications'
 import { pb, type Contact, type ContactType, type DocumentCategory, type HouseholdDocument } from '../lib/pb'
 import {
   dateFieldValue,
@@ -159,6 +160,7 @@ export default function Contatti() {
       if (user?.id) formData.append('added_by', user.id)
       formData.append('file', dFile)
       await pb.collection('documents').create(formData)
+      void notifyChange({ collection: 'documents', verb: 'created', targetTitle: trimmed })
       invalidate(queryClient, 'documents')
       toast(t('contacts.docSaved', { title: trimmed }))
       resetDocForm()

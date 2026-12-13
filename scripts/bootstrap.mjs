@@ -186,6 +186,34 @@ async function cleanupExpiredFlyers(token) {
   if (removed > 0) log(`pulizia volantini: rimossi ${removed} volantini scaduti`)
 }
 
+/** Notifiche più vecchie di 30 giorni: eliminate a ogni avvio (niente accumuli). */
+async function cleanupOldNotifications(token) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const part = (type) => parts.find((p) => p.type === type)?.value ?? ''
+  const today = new Date(`${part('year')}-${part('month')}-${part('day')}T12:00:00.000Z`)
+  today.setDate(today.getDate() - 30)
+  const threshold = today.toISOString().slice(0, 10)
+  const old = await listRecords(
+    token,
+    'notifications',
+    `filter=${encodeURIComponent(`at < "${threshold}"`)}&perPage=200`,
+  )
+  let removed = 0
+  for (const rec of old) {
+    const del = await api(`/api/collections/notifications/records/${rec.id}`, {
+      method: 'DELETE',
+      token,
+    })
+    if (del.ok) removed++
+  }
+  if (removed > 0) log(`pulizia notifiche: rimosse ${removed} notifiche oltre i 30 giorni`)
+}
+
 /** Crea/aggiorna una chiave in app_meta (stato pubblico letto dalla UI). */
 async function upsertMeta(token, key, value) {
   const existing = await listRecords(
@@ -918,6 +946,27 @@ async function main() {
   await ensureField(token, 'shopping_items', rel('flyer', flyers.id))
   await ensureField(token, 'shopping_items', num('offer_price'))
   await cleanupExpiredFlyers(token)
+
+  // Notifiche in-app (centro notifiche): create dai client a ogni mutazione
+  // rilevante, lette in realtime dagli altri dispositivi. Pulizia a 30 giorni.
+  await ensureCollection(token, {
+    name: 'notifications',
+    fields: [
+      rel('actor', usersId),
+      text('actor_name'),
+      text('verb'),
+      text('collection'),
+      text('target_title'),
+      {
+        name: 'source',
+        type: 'select',
+        values: ['ui', 'voice'],
+        maxSelect: 1,
+      },
+      { name: 'at', type: 'date', required: true },
+    ],
+  })
+  await cleanupOldNotifications(token)
 
   // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
   // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla

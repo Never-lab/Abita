@@ -512,6 +512,39 @@ voice:
   exampleEvent: "aggiungi un evento domani alle 10 chiamare l'idraulico"
   exampleBill: "nuova bolletta luce 62 euro da pagare entro venerdì"
 
+notifications:
+  openAria: "Centro notifiche"
+  title: Notifiche
+  empty: "Nessuna notifica recente."
+  you: Tu
+  voiceBadge: Voce
+  positionLabel: "Posizione avvisi"
+  posAuto: Automatica
+  posTop: "In alto"
+  posBottomLeft: "In basso a sinistra"
+  verbs:
+    created: "ha aggiunto {target} ({where})"
+    deleted: "ha rimosso {target} ({where})"
+    updated: "ha aggiornato {target} ({where})"
+    bought: "ha comprato {target}"
+  where:
+    shopping_items: "nella lista della spesa"
+    pantry_items: "in dispensa"
+    tasks: "nei task"
+    task_completions: "nei task"
+    expenses: "nelle spese"
+    documents: "nei documenti"
+    flyers: "tra i volantini"
+    meal_entries: "nel menu"
+    calendar_notes: "nel calendario"
+    contacts: "nei contatti"
+    categories: "tra i reparti"
+    frequent_items: "tra gli abituali"
+    shopping_templates: "tra i modelli spesa"
+    template_items: "tra i modelli spesa"
+    known_products: "tra i prodotti noti"
+    users: "tra gli utenti"
+
 contacts:
   subtitle: "Numeri utili e documenti importanti, sempre a portata di mano"
   contactsTitle: Contatti

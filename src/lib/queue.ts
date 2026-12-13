@@ -1,4 +1,5 @@
 import { pb } from './pb'
+import { notifyChange } from './notifications'
 
 /**
  * Coda offline minima per le mutazioni della lista della spesa:
@@ -76,6 +77,26 @@ export async function flushQueue(): Promise<number> {
       queue = queue.slice(1)
       saveQueue(queue)
       sent++
+      if (op.collection !== 'notifications') {
+        const title =
+          typeof op.payload?.name === 'string'
+            ? op.payload.name
+            : typeof op.payload?.title === 'string'
+              ? op.payload.title
+              : ''
+        if (title) {
+          void notifyChange({
+            collection: op.collection,
+            verb:
+              op.kind === 'create'
+                ? 'created'
+                : op.payload?.status === 'bought'
+                  ? 'bought'
+                  : 'updated',
+            targetTitle: title,
+          })
+        }
+      }
     } catch (err) {
       if (isNetworkError(err)) break
       // errore non di rete (es. validazione): scarta l'operazione per non bloccare la coda

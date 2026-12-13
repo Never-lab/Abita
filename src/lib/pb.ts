@@ -160,6 +160,19 @@ export interface Expense extends BaseRecord {
   expand?: { paid_by?: AppUser }
 }
 
+export type NotificationVerb = 'created' | 'updated' | 'deleted' | 'bought'
+
+export interface AppNotification extends BaseRecord {
+  actor?: string
+  actor_name?: string
+  verb?: NotificationVerb | string
+  collection?: string
+  target_title?: string
+  source?: 'ui' | 'voice' | string
+  at?: string
+  expand?: { actor?: AppUser }
+}
+
 export interface CalendarNote extends BaseRecord {
   title: string
   note?: string

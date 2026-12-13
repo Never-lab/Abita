@@ -34,6 +34,7 @@ import {
   moveShoppingToPantry,
   setShoppingStatus,
 } from '../lib/actions'
+import { notifyChange } from '../lib/notifications'
 import { mutateOrQueue } from '../lib/queue'
 import { computeHabits } from '../lib/habits'
 import {
@@ -478,6 +479,7 @@ export default function Spesa() {
       if (user?.id) formData.append('added_by', user.id)
       formData.append('file', flyerFile)
       await pb.collection('flyers').create(formData)
+      void notifyChange({ collection: 'flyers', verb: 'created', targetTitle: market })
       invalidate(queryClient, 'flyers')
       toast(t('shopping.flyerSaved', { market }))
       resetFlyerForm()

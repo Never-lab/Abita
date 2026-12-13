@@ -132,6 +132,8 @@ export interface ShoppingPayload {
   added_by?: string
   flyer?: string
   offer_price?: number
+  /** Fonte dell'azione per le notifiche agli altri dispositivi. */
+  source?: 'ui' | 'voice'
 }
 
 /**
@@ -165,7 +167,7 @@ export async function addShoppingItem(
 
   const sentNow = await mutateOrQueue(
     { kind: 'create', collection: 'shopping_items', payload: body },
-    () => createRecord('shopping_items', body),
+    () => createRecord('shopping_items', body, { source: payload.source }),
   )
   invalidate(queryClient, 'shopping_items')
   return sentNow

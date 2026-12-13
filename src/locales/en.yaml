@@ -512,6 +512,39 @@ voice:
   exampleEvent: "add an event tomorrow at 10 call the plumber"
   exampleBill: "new electricity bill 62 euros due Friday"
 
+notifications:
+  openAria: "Notification center"
+  title: Notifications
+  empty: "No recent notifications."
+  you: You
+  voiceBadge: Voice
+  positionLabel: "Alert position"
+  posAuto: Automatic
+  posTop: Top
+  posBottomLeft: "Bottom left"
+  verbs:
+    created: "added {target} ({where})"
+    deleted: "removed {target} ({where})"
+    updated: "updated {target} ({where})"
+    bought: "bought {target}"
+  where:
+    shopping_items: "to the shopping list"
+    pantry_items: "to the pantry"
+    tasks: "to tasks"
+    task_completions: "to tasks"
+    expenses: "to expenses"
+    documents: "to documents"
+    flyers: "to flyers"
+    meal_entries: "to the menu"
+    calendar_notes: "to the calendar"
+    contacts: "to contacts"
+    categories: "to categories"
+    frequent_items: "to staples"
+    shopping_templates: "to shopping templates"
+    template_items: "to shopping templates"
+    known_products: "to known products"
+    users: "to users"
+
 contacts:
   subtitle: "Useful numbers and important documents, always at hand"
   contactsTitle: Contacts
