@@ -12,6 +12,7 @@ import TaskPage from './pages/Task'
 import Menu from './pages/Menu'
 import Spese from './pages/Spese'
 import Contatti from './pages/Contatti'
+import Setup from './pages/Setup'
 import Altro from './pages/Altro'
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -36,6 +37,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/setup" element={<Setup />} />
       <Route
         element={
           <ProtectedRoute>

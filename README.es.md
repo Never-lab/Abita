@@ -119,6 +119,11 @@ necesita para la cámara del escáner de códigos.
    despliegue**.
 4. Define las variables de la tabla siguiente (`SEED_DEMO=0`). No toques `PORT`
    a mano: lo proporciona Railway y el entrypoint lo usa solo.
+   **¿Sin variables a mano?** En el primer arranque la app genera un
+   superusuario de PocketBase (credenciales en los logs del servicio) y la
+   página de inicio muestra el botón *Configuración inicial guiada* para crear
+   las cuentas familiares desde la UI; después copia esas credenciales de
+   administrador a las variables `PB_ADMIN_*`.
 5. **Genera un dominio** (Settings → Networking): obtienes HTTPS gratis, que
    la PWA y el escáner necesitan.
 6. Abre el dominio, inicia sesión e instala la PWA en ambos móviles.

@@ -117,6 +117,11 @@ contenta, e la fotocamera per i barcode richiede un contesto sicuro.
    vive nel filesystem effimero del container e **perdi tutto a ogni redeploy**.
 4. Imposta le variabili della tabella sotto (`SEED_DEMO=0`). Non impostare
    `PORT` a mano: lo fornisce Railway e l'entrypoint lo usa da solo.
+   **Niente variabili a portata di mano?** Al primo avvio l'app genera un
+   superuser PocketBase (credenziali nei log del servizio) e la pagina di
+   login mostra il pulsante *Prima configurazione guidata* per creare gli
+   account familiari dalla UI — poi copia quelle credenziali amministratore
+   nelle variabili `PB_ADMIN_*`.
 5. **Genera un dominio** (Settings → Networking): ottieni HTTPS gratis, che
    servono alla PWA e allo scanner.
 6. Apri il dominio, accedi, installa la PWA su entrambi i telefoni.

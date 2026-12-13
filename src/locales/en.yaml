@@ -36,6 +36,9 @@ login:
   submit: Sign in
   invalidCredentials: "Wrong email or password. Please try again."
   reservedNote: "Access is reserved to family members."
+  setupCta: "Guided first-time setup"
+  setupHint: "No family account exists on this server yet: run setup to create one."
+  setupDone: "Setup complete: sign in with your new family account."
 
 dates:
   today: today
@@ -399,3 +402,20 @@ contacts:
 
 moreModules:
   title: Modules
+
+setup:
+  title: "First-time setup"
+  subtitle: "Two minutes: admin credentials and your first family account. The administrator is the PocketBase superuser generated on first boot (password in the service logs) or the one from the PB_ADMIN_* variables."
+  adminSection: "1 · Administrator account"
+  adminEmail: "Administrator email"
+  adminPassword: "Administrator password"
+  familySection: "2 · First family account"
+  family2Section: "3 · Second account (optional)"
+  name: Name
+  email: Email
+  password: Password
+  passwordConfirm: "Confirm password"
+  submit: "Complete setup"
+  working: "Running setup…"
+  failed: "Setup failed: check the administrator credentials and your input, then try again."
+  altHint: "Alternative: set PB_ADMIN_* and FAMILY_* in your Railway variables and restart the service — the accounts will be created automatically, without this page."

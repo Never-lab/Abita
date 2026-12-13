@@ -91,7 +91,7 @@ const rel = (name, collectionId) => ({
   cascadeDelete: false,
 })
 
-async function ensureCollection(token, spec) {
+async function ensureCollection(token, spec, opts = {}) {
   const existing = await getCollection(token, spec.name)
   if (existing) {
     log(`collezione ${spec.name} esiste già, la lascio com'è`)
@@ -104,8 +104,8 @@ async function ensureCollection(token, spec) {
       name: spec.name,
       type: 'base',
       fields: spec.fields,
-      listRule: AUTH_RULE,
-      viewRule: AUTH_RULE,
+      listRule: opts.publicRead ? '' : AUTH_RULE,
+      viewRule: opts.publicRead ? '' : AUTH_RULE,
       createRule: AUTH_RULE,
       updateRule: AUTH_RULE,
       deleteRule: AUTH_RULE,
@@ -135,6 +135,27 @@ async function ensureField(token, collectionName, field) {
     return
   }
   log(`campo ${field.name} aggiunto a ${collectionName}`)
+}
+
+/** Crea/aggiorna una chiave in app_meta (stato pubblico letto dalla UI). */
+async function upsertMeta(token, key, value) {
+  const existing = await listRecords(
+    token,
+    'app_meta',
+    `filter=${encodeURIComponent(`key = "${key}"`)}`,
+  )
+  if (existing.length > 0) {
+    const res = await api(`/api/collections/app_meta/records/${existing[0].id}`, {
+      method: 'PATCH',
+      token,
+      body: { value },
+    })
+    if (!res.ok) log(`WARN: aggiornamento app_meta ${key} fallito (${res.status})`)
+    return
+  }
+  await createRecord(token, 'app_meta', { key, value }).catch((err) =>
+    log(`WARN: creazione app_meta ${key} fallita: ${err.message}`),
+  )
 }
 
 async function ensureUserNameField(token) {
@@ -502,7 +523,21 @@ async function main() {
     ],
   })
 
+  // Stato di setup letto pubblicamente dalla UI (login → pulsante setup).
+  // initialized=true solo se esiste almeno un account familiare.
+  await ensureCollection(
+    token,
+    {
+      name: 'app_meta',
+      fields: [text('key', true), text('value')],
+    },
+    { publicRead: true },
+  )
+
   await seed(token, { usersId })
+
+  const allUsers = await listRecords(token, 'users')
+  await upsertMeta(token, 'initialized', allUsers.length > 0 ? 'true' : 'no-users')
   log(`bootstrap completato${familyUser1 ? ` — primo utente: ${familyUser1.email}` : ''}`)
 }
 

@@ -36,6 +36,9 @@ login:
   submit: Entrar
   invalidCredentials: "Correo o contraseña incorrectos. Inténtalo de nuevo."
   reservedNote: "Acceso reservado a los miembros de la familia."
+  setupCta: "Configuración inicial guiada"
+  setupHint: "Aún no existe ninguna cuenta familiar en este servidor: completa la configuración para crear una."
+  setupDone: "Configuración completada: inicia sesión con tu nueva cuenta familiar."
 
 dates:
   today: hoy
@@ -399,3 +402,20 @@ contacts:
 
 moreModules:
   title: Módulos
+
+setup:
+  title: "Configuración inicial"
+  subtitle: "Dos minutos: credenciales de administrador y tu primera cuenta familiar. El administrador es el superusuario de PocketBase generado en el primer arranque (contraseña en los logs del servicio) o el de las variables PB_ADMIN_*."
+  adminSection: "1 · Cuenta de administrador"
+  adminEmail: "Correo del administrador"
+  adminPassword: "Contraseña del administrador"
+  familySection: "2 · Primera cuenta familiar"
+  family2Section: "3 · Segunda cuenta (opcional)"
+  name: Nombre
+  email: Correo electrónico
+  password: Contraseña
+  passwordConfirm: "Confirmar contraseña"
+  submit: "Completar la configuración"
+  working: "Configurando…"
+  failed: "Configuración fallida: verifica las credenciales de administrador y los datos, e inténtalo de nuevo."
+  altHint: "Alternativa: define PB_ADMIN_* y FAMILY_* en las variables de Railway y reinicia el servicio: las cuentas se crearán automáticamente, sin esta página."

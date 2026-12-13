@@ -1,17 +1,47 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
-import { Home, KeyRound, Mail, LoaderCircle } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Home, KeyRound, Mail, LoaderCircle, Sparkles } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
+import { pb } from '../lib/pb'
+import { useToast } from '../components/Toast'
 import LanguageSelect from '../components/LanguageSelect'
 
 export default function Login() {
   const { user, isLoading, login } = useAuth()
   const { t } = useLocale()
+  const toast = useToast()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [setupNeeded, setSetupNeeded] = useState(false)
+
+  // Setup mai completato su questo server? Mostra l'ingresso al setup guidato.
+  useEffect(() => {
+    let alive = true
+    pb.collection('app_meta')
+      .getFirstListItem('key="initialized"')
+      .then((rec) => {
+        if (alive) setSetupNeeded(rec.value !== 'true')
+      })
+      .catch(() => {
+        if (alive) setSetupNeeded(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('setup') === 'done') {
+      toast(t('login.setupDone'))
+      window.history.replaceState({}, '', location.pathname)
+    }
+    // solo al mount: il parametro viene rimosso subito dopo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (!isLoading && user) return <Navigate to="/" replace />
 
@@ -42,6 +72,16 @@ export default function Login() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{t('app.name')}</h1>
           <p className="mt-1 text-sm text-stone-500">{t('login.subtitle')}</p>
         </div>
+
+        {setupNeeded && (
+          <div className="card mb-4 border-leaf/30 bg-leaf-soft/60 p-4">
+            <p className="text-sm font-medium text-leaf-dark">{t('login.setupHint')}</p>
+            <Link to="/setup" className="btn-primary mt-3 w-full">
+              <Sparkles className="size-5" />
+              {t('login.setupCta')}
+            </Link>
+          </div>
+        )}
 
         <form onSubmit={onSubmit} className="card flex flex-col gap-4 p-6">
           <div>

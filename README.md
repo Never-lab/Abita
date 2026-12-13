@@ -118,6 +118,10 @@ secure context).
    the ephemeral container filesystem and **all data is lost on every redeploy**.
 4. Set the variables from the table below (`SEED_DEMO=0`). Don't set `PORT` by
    hand: Railway provides it and the entrypoint uses it automatically.
+   **No variables handy?** On first boot the app generates a PocketBase
+   superuser (credentials in the service logs) and the login page shows a
+   *Guided first-time setup* button to create the family accounts from the UI —
+   afterwards, copy those admin credentials into the `PB_ADMIN_*` variables.
 5. **Generate a domain** (Settings → Networking): you get HTTPS for free, which
    the PWA and the camera scanner need.
 6. Open the domain, sign in, install the PWA on both phones.

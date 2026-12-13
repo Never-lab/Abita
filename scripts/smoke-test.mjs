@@ -333,6 +333,14 @@ async function main() {
     check('upload documento con file', false, err.message)
   }
 
+  // Stato setup leggibile pubblicamente (la UI decide se mostrare il setup guidato)
+  const meta = await api('/api/collections/app_meta/records?perPage=5')
+  check(
+    'app_meta pubblico con initialized=true',
+    meta.ok && (meta.data?.items ?? []).some((m) => m.key === 'initialized' && m.value === 'true'),
+    `status ${meta.status}`,
+  )
+
   // 9. Cleanup
   if (createdId) await api(`/api/collections/shopping_items/records/${createdId}`, { method: 'DELETE', token })
   if (pantryId) await api(`/api/collections/pantry_items/records/${pantryId}`, { method: 'DELETE', token })

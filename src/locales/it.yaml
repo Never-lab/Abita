@@ -36,6 +36,9 @@ login:
   submit: Entra
   invalidCredentials: "Email o password non corretti. Riprova."
   reservedNote: "Accesso riservato ai membri della famiglia."
+  setupCta: "Prima configurazione guidata"
+  setupHint: "Nessun account familiare esiste ancora su questo server: completa il setup per crearne uno."
+  setupDone: "Configurazione completata: accedi con il nuovo account familiare."
 
 dates:
   today: oggi
@@ -399,3 +402,20 @@ contacts:
 
 moreModules:
   title: Moduli
+
+setup:
+  title: "Prima configurazione"
+  subtitle: "Due minuti: credenziali amministratore e primo account familiare. L'amministratore è il superuser PocketBase generato al primo avvio (password nei log del servizio) o quello delle variabili PB_ADMIN_*."
+  adminSection: "1 · Account amministratore"
+  adminEmail: "Email amministratore"
+  adminPassword: "Password amministratore"
+  familySection: "2 · Primo account familiare"
+  family2Section: "3 · Secondo account (facoltativo)"
+  name: Nome
+  email: Email
+  password: Password
+  passwordConfirm: "Conferma password"
+  submit: "Completa la configurazione"
+  working: "Configurazione in corso…"
+  failed: "Setup non riuscito: verifica le credenziali amministratore e i dati inseriti, poi riprova."
+  altHint: "Alternativa: imposta PB_ADMIN_* e FAMILY_* nelle variabili Railway e riavvia il servizio — gli account verranno creati automaticamente, senza questa pagina."

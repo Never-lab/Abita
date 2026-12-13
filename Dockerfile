@@ -14,7 +14,7 @@ FROM alpine:3.21
 ARG PB_VERSION=0.40.6
 ARG TARGETARCH
 
-RUN apk add --no-cache ca-certificates nodejs unzip \
+RUN apk add --no-cache ca-certificates nodejs sqlite unzip \
   && wget -q -O /tmp/pocketbase.zip \
        "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
   && unzip -o /tmp/pocketbase.zip -d /usr/local/bin \
