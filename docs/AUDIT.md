@@ -241,16 +241,16 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 - **Insight nutrizionali mirati**: in copertura sono già esposti qualità,
   avviso zuccheri alti e fibre per prodotto; restano target per persona
   (dimensione famiglia) e dettagli sale/fibra per gruppo.
-- **OCR assistito per foto e PDF scansionati dei volantini**: i PDF con
-  livello di testo sono già coperti (estrazione info fatta, vedi sopra);
-  resta scoperto il caso foto del volantino cartaceo / PDF immagine.
-  Tesseract.js (OCR nel browser, supporta l'italiano) potrebbe estrarne il
-  testo, ma scarica motore + dati lingua alla prima esecuzione e su
-  impaginazioni a colonne con prezzi grafici l'abbinamento prodotto→prezzo
-  resterebbe da confermare a mano. Nessuna API pubblica gratuita ufficiale
-  delle catene italiane per i volantini è nota: la selezione offerte resta
-  manuale (con barcode→Open Food Facts già automatizzato puntando lo
-  scanner sui codici EAN stampati sul volantino).
+- **OCR assistito per foto e PDF scansionati dei volantini** — ✅ FATTO:
+  le foto (e i PDF immagine senza testo) passano da Tesseract.js nel
+  browser (worker+core+dati ITA int8 scaricati nel build Docker in
+  `/tesseract/`, fuori precache con cache runtime NetworkFirst; il PDF
+  resta il percorso veloce, l'OCR è più lento e meno preciso su foto
+  storte/sfumate — i campi precompilati si confermano a mano). Nessuna
+  API pubblica gratuita ufficiale delle catene italiane per i volantini
+  è nota: la selezione offerte resta manuale (con barcode→Open Food
+  Facts già automatizzato puntando lo scanner sui codici EAN stampati
+  sul volantino).
 - **Anteprima documenti in-app** (lightbox foto/PDF) e collegamento
   spesa ↔ scontrino fotografato.
 - **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.

@@ -6,7 +6,14 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run build \
+  && mkdir -p dist/tesseract \
+  && cd dist/tesseract \
+  && wget -q https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js \
+  && wget -q https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js \
+  && wget -q https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js \
+  && wget -q https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js \
+  && wget -q -O ita.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz
 
 # ---------- Stage 2: PocketBase + PWA statica ----------
 FROM alpine:3.21

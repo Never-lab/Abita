@@ -42,6 +42,8 @@ export default defineConfig({
           '**/pdfFlyer-*.js',
           '**/pdf-*.js',
           '**/pdf.worker*.mjs',
+          '**/ocrFlyer-*.js',
+          '**/tesseract/**',
         ],
         runtimeCaching: [
           {
@@ -58,6 +60,18 @@ export default defineConfig({
             options: {
               cacheName: 'flyer-pdf',
               expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+          {
+            // NetworkFirst: una risposta errata messa in cache in passato
+            // (es. HTML intercettato durante un redeploy) non deve restare
+            // servita all'infinito come farebbe CacheFirst.
+            urlPattern: /\/tesseract\/|ocrFlyer-[A-Za-z0-9_-]+\.js$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'flyer-ocr-v2',
+              networkTimeoutSeconds: 15,
+              expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],

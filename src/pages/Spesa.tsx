@@ -490,19 +490,22 @@ export default function Spesa() {
     }
   }
 
-  // PDF dei volantini scaricati dal sito del supermercato: il testo nascosto
-  // contiene spesso supermercato e validità — li leggiamo e precompiliamo il
-  // modulo (l'utente conferma prima di salvare). Foto a piena pagina e PDF
-  // scansionati non hanno testo: restano compilazione manuale.
+  // PDF dal sito del supermercato: il testo nascosto contiene spesso
+  // supermercato e validità. Foto del volantino cartaceo: OCR nel browser
+  // (tesseract.js, più lento e meno preciso). In entrambi i casi i valori
+  // precompilano il modulo e l'utente conferma prima di salvare.
   const onFlyerFileChange = async (file: File | null) => {
     setFlyerFile(file)
     if (!file) return
     const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
-    if (!isPdf) return
+    const isImage = file.type.startsWith('image/')
+    if (!isPdf && !isImage) return
     setFlyerReading(true)
     try {
-      const { extractFlyerInfoFromPdf } = await import('../lib/pdfFlyer')
-      const { info, text } = await extractFlyerInfoFromPdf(file)
+      // PDF: livello di testo incorporato. Foto: OCR nel browser (più lento).
+      const { info, text } = isPdf
+        ? await (await import('../lib/pdfFlyer')).extractFlyerInfoFromPdf(file)
+        : await (await import('../lib/ocrFlyer')).extractFlyerInfoFromImage(file)
       if (text.trim()) setFlyerText(text)
       if (info.supermarket) {
         setFlyerMarket((prev) => (prev.trim() ? prev : info.supermarket ?? ''))
