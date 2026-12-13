@@ -306,7 +306,6 @@ export function NotificationBanners({ onOpenPanel }: { onOpenPanel: () => void }
   }, [])
 
   useEffect(() => {
-    let cancelled = false
     const handler = (event: { record?: AppNotification }) => {
       const record = event.record
       if (!record?.id || !record.actor || record.actor === user?.id) return
@@ -323,8 +322,6 @@ export function NotificationBanners({ onOpenPanel }: { onOpenPanel: () => void }
         /* realtime non disponibile: il pannello si aggiorna al refetch */
       })
     return () => {
-      cancelled = true
-      void cancelled
       pb.collection('notifications').unsubscribe('*').catch(() => {})
       for (const timer of timeoutsRef.current.values()) clearTimeout(timer)
       timeoutsRef.current.clear()

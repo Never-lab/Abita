@@ -3,13 +3,15 @@
 > Analisi completa dello stato attuale (dicembre 2026): cosa esiste, cosa va
 > rivisto, cosa manca e in che ordine di priorità — con attenzione a
 > **famiglie numerose** e a **chi vive da solo**.
-> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 23 controlli
-> più `check-nutrition` e `check-flyers` in CI), test UI nel browser (desktop e
-> mobile emulato), deploy reale su Railway.
+> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 25 controlli
+> più `check-nutrition`, `check-flyers`, `check-calendar` e `check-voice`
+> in CI), test UI nel browser (desktop e mobile emulato), deploy reale
+> su Railway.
 > Aggiornato al 13/12/2026 dopo P1 completa (membri, abituali, categorie,
 > modifica oggetti, valuta con conversione, export/import, documenti in
 > Home, ricerca per nome), copertura alimentare v2, volantini offerte,
-> calendario interno, assistente vocale/comandi rapidi, più scansione di
+> calendario interno, assistente vocale/comandi rapidi ampliato,
+> notifiche in-app realtime con centro notifiche, più scansione di
 > sicurezza e due giri di revisione completa del codice con fix (vedi
 > sezioni dedicate).
 
@@ -20,9 +22,11 @@ coda offline (con volantini offerte dei supermercati da cui selezionare i
 prodotti in offerta), dispensa con scadenze e scansione barcode (EAN + GS1 2D),
 copertura alimentare a ruoli multipli con qualità nutrizionale, task
 ricorrenti, menu settimanale, spese con saldi, contatti e documenti con
-allegati, e un calendario interno che riunisce bollette da pagare,
-scadenze e promemoria. Tre lingue complete (IT/EN/ES) con controllo di
-parità in CI.
+allegati, un calendario interno che riunisce bollette da pagare,
+scadenze e promemoria, un assistente vocale per agire a voce o a testo
+senza compilare moduli, e notifiche in-app realtime sulle azioni degli
+altri familiari con centro notifiche. Tre lingue complete (IT/EN/ES)
+con controllo di parità in CI.
 
 I limiti principali non sono più nelle funzioni base, ma attorno ad esse:
 **template spesa senza UI di creazione**, **backup esterno**
@@ -134,6 +138,14 @@ ricerca per nome sono usciti da questa lista: sono fatti (vedi sotto).
   per utente): il passo successivo leggero è un **feed .ics in
   abbonamento** con token (Google/Apple Calendar lo interrogano da soli,
   niente riesportazioni manuali) — vedi P2.
+- **Assistente vocale + notifiche in-app**: pulsante microfono globale con
+  parser locale di comandi (Web Speech API + fallback testuale, anteprima
+  prima dell'esecuzione, azioni marcate `source=voice`) ed eventi
+  realtime tra dispositivi — banner in alto su viewport mobile / in basso
+  a sinistra su desktop (posizione modificabile), campanella con badge e
+  pannello ultime 15, generazione automatica a ogni mutazione rilevante
+  (wrapper centralizzati in `src/lib/hooks.ts`, coda offline inclusa),
+  pulizia oltre 30 giorni client+bootstrap.
 - **Fix bootstrap su volume fresco**: il seed demo usava la vecchia
   `catByName` (crash con `SEED_DEMO=1` su DB vuoto, intercettato dalla CI);
   la pipeline ora attende la riga "bootstrap completato" prima dello smoke
@@ -275,8 +287,8 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
 | Area | Oggi | Da aggiungere |
 |---|---|---|
-| Logica pura (`gs1`, `nutrition`, `barcode`, `flyerText`, `calendar`) | In CI senza framework (script Node): coverage/ruoli/qualità (`check-nutrition`), estrazione info volantini (`check-flyers`), aggregazione calendario ed export .ics (`check-calendar`); parser GS1 provato a mano su 4 formati | Unit test estesi (vitest o script) per: GS1 tutti i formati, quantità multipack, totals, date relative |
-| Flussi UI | Smoke API (23 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, copertura v2, volantino PDF→offerta→lista, promemoria ed eliminazione automatica) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
+| Logica pura (`gs1`, `nutrition`, `barcode`, `flyerText`, `calendar`, `voiceCommands`) | In CI senza framework (script Node): coverage/ruoli/qualità (`check-nutrition`), estrazione info volantini (`check-flyers`), aggregazione calendario ed export .ics (`check-calendar`), parser comandi vocali (`check-voice`); parser GS1 provato a mano su 4 formati | Unit test estesi (vitest o script) per: GS1 tutti i formati, quantità multipack, totals, date relative |
+| Flussi UI | Smoke API (25 check) + prove manuali nel browser (setup, membri, abituali, categorie, barcode/GS1, copertura v2, volantino PDF→offerta→lista, promemoria ed eliminazione automatica, calendario+bollette, assistente vocale testuale, notifiche realtime banner+pannello) | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
 | Device reali | Emulazione CDP 390px | Matrice fisica Android/iOS/desktop (P0-1) |
 | Offline | Coda spesa provata a codice | Test airplane-mode su device |
 | Lingue | Parità chiavi in CI ✓ | Controllo anche dei nuovi testi a ogni PR (già attivo) |
@@ -289,6 +301,11 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
   primo avvio → va ruotata/salvata in `PB_ADMIN_*` dopo il setup.
 - `app_meta` è leggibile pubblicamente di proposito (solo `initialized`)
   — nessun dato personale.
+- Le notifiche in-app sono leggibili/scrivibili solo da utenti familiari
+  attivi (regola standard `AUTH_RULE`); contengono attore, azione e
+  titolo del record — gli stessi dati già visibili ai membri nelle
+  rispettive pagine, nessuna informazione nuova esposta. I banner non
+  mostrano contenuti se non a dispositivi già autenticati.
 - Le foto documenti stanno nel volume insieme al DB: includerle nel backup
   esterno (P0-2) o un export che le perde è un backup incompleto.
 - A Open Food Facts va solo il numero di barcode; le foto prodotto sono
