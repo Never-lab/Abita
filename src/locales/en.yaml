@@ -35,7 +35,7 @@ settings:
   language: Language
   languageHint: "Change the interface language. Your choice stays saved on this device."
   currency: Currency
-  currencyHint: "Currency used to display amounts in Expenses. Amounts are entered directly in this currency: no automatic conversion."
+  currencyHint: "Currency used to display amounts in Expenses. Each expense keeps its own currency: totals are converted into this one at the day's rates."
 
 login:
   subtitle: "Shopping, pantry, expiry dates and family tasks."
@@ -413,6 +413,8 @@ expenses:
   date: Date
   dueDate: "Payment due date (optional)"
   payBy: "pay by {date}"
+  currencyLabel: "Expense currency"
+  convertedHint: "Totals converted to {currency} (rates of {date})"
   updated: "Expense \"{title}\" updated"
   editAria: "Edit {title}"
   category: Category

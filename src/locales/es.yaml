@@ -35,7 +35,7 @@ settings:
   language: Idioma
   languageHint: "Cambia el idioma de la interfaz. Tu elección queda guardada en este dispositivo."
   currency: Moneda
-  currencyHint: "Moneda usada para mostrar los importes en Gastos. Los importes se introducen directamente en esta moneda: sin conversión automática."
+  currencyHint: "Moneda para mostrar los importes en Gastos. Cada gasto guarda su moneda: los totales se convierten a esta con los cambios del día."
 
 login:
   subtitle: "Compra, despensa, caducidades y tareas de la familia."
@@ -413,6 +413,8 @@ expenses:
   date: Fecha
   dueDate: "Fecha de vencimiento (opcional)"
   payBy: "pagar antes del {date}"
+  currencyLabel: "Moneda del gasto"
+  convertedHint: "Totales convertidos a {currency} (cambios del {date})"
   updated: "Gasto \"{title}\" actualizado"
   editAria: "Editar {title}"
   category: Categoría

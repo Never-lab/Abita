@@ -825,6 +825,8 @@ async function main() {
       date('paid_at'),
       // Scadenza pagamento (bollette da pagare): vuota = nessun promemoria.
       date('due_date'),
+      // Valuta dell'importo (ISO 4217), scelta alla registrazione.
+      text('currency'),
       {
         name: 'category',
         type: 'select',
@@ -835,6 +837,7 @@ async function main() {
     ],
   })
   await ensureField(token, 'expenses', date('due_date'))
+  await ensureField(token, 'expenses', text('currency'))
 
   // Note e piccoli promemoria sul calendario interno.
   await ensureCollection(token, {

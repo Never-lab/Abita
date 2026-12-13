@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeftRight,
@@ -15,7 +15,8 @@ import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { localeTag } from '../lib/i18n'
-import { formatMoney, storedCurrency } from '../lib/currency'
+import { formatMoney, storedCurrency, supportedCurrencies } from '../lib/currency'
+import { convertAmount, fetchRates, type Rates } from '../lib/rates'
 import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
 import type { AppUser, Expense, ExpenseCategory } from '../lib/pb'
@@ -51,6 +52,18 @@ export default function Spese() {
   const [paidAt, setPaidAt] = useState(todayISO())
   const [dueDate, setDueDate] = useState('')
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
+  const [expenseCurrency, setExpenseCurrency] = useState(currency)
+  const [rates, setRates] = useState<Rates | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void fetchRates(currency).then((r) => {
+      if (alive) setRates(r)
+    })
+    return () => {
+      alive = false
+    }
+  }, [currency])
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [currency] = useState(() => storedCurrency())
   const [note, setNote] = useState('')
@@ -72,6 +85,10 @@ export default function Spese() {
     return u?.name || u?.email || '—'
   }
   const money = (value: number) => formatMoney(value, localeTag(locale), currency)
+  // Importo convertito nella valuta del dispositivo (record storici senza
+  // currency: trattati come già nella valuta corrente, nessuna conversione).
+  const converted = (e: Expense) =>
+    convertAmount(e.amount ?? 0, e.currency || currency, currency, rates)
 
   const monthExpenses = useMemo(
     () =>
@@ -82,18 +99,20 @@ export default function Spese() {
   )
 
   const monthTotal = useMemo(
-    () => monthExpenses.reduce((sum, e) => sum + (e.amount ?? 0), 0),
-    [monthExpenses],
+    () => monthExpenses.reduce((sum, e) => sum + converted(e), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [monthExpenses, rates, currency],
   )
 
   const paidByUser = useMemo(() => {
     const map = new Map<string, number>()
     for (const u of users) map.set(u.id, 0)
     for (const e of monthExpenses) {
-      if (e.paid_by) map.set(e.paid_by, (map.get(e.paid_by) ?? 0) + (e.amount ?? 0))
+      if (e.paid_by) map.set(e.paid_by, (map.get(e.paid_by) ?? 0) + converted(e))
     }
     return map
-  }, [monthExpenses, users])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monthExpenses, users, rates, currency])
 
   const settlements = useMemo<Settlement[]>(() => {
     if (users.length < 2 || monthTotal <= 0) return []
@@ -150,6 +169,7 @@ export default function Spese() {
     setPaidBy('')
     setPaidAt(todayISO())
     setDueDate('')
+    setExpenseCurrency(currency)
     setEditingExpenseId(null)
     setCategory('other')
     setNote('')
@@ -163,6 +183,7 @@ export default function Spese() {
     setPaidBy(expense.paid_by ?? '')
     setPaidAt(dateFromField(expense.paid_at))
     setDueDate(dateFromField(expense.due_date))
+    setExpenseCurrency(expense.currency || currency)
     setCategory((expense.category as ExpenseCategory) || 'other')
     setNote(expense.note ?? '')
     setShowForm(true)
@@ -184,6 +205,7 @@ export default function Spese() {
           paid_by: isPaid ? paidBy || user?.id || '' : '',
           paid_at: isPaid ? dateFieldValue(paidAt) : '',
           due_date: dueDate ? dateFieldValue(dueDate) : '',
+          currency: expenseCurrency,
           category,
           note: note.trim(),
         })
@@ -202,6 +224,7 @@ export default function Spese() {
             }
           : {}),
         ...(dueDate ? { due_date: dateFieldValue(dueDate) } : {}),
+        currency: expenseCurrency,
         category,
         ...(note.trim() ? { note: note.trim() } : {}),
       })
@@ -229,6 +252,12 @@ export default function Spese() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('nav.expenses')}</h1>
           <p className="text-sm text-stone-500">{t('expenses.subtitle')}</p>
+          {rates &&
+            monthExpenses.some((e) => e.currency && e.currency !== currency) && (
+              <p className="text-xs text-stone-400">
+                {t('expenses.convertedHint', { currency, date: formatDateIT(rates.date) })}
+              </p>
+            )}
         </div>
         <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary shrink-0">
           {showForm ? <X className="size-5" /> : <Plus className="size-5" strokeWidth={3} />}
@@ -304,6 +333,20 @@ export default function Spese() {
               onChange={(e) => setDueDate(e.target.value)}
               className="field"
             />
+          </div>
+          <div>
+            <Label>{t('expenses.currencyLabel')}</Label>
+            <select
+              value={expenseCurrency}
+              onChange={(e) => setExpenseCurrency(e.target.value)}
+              className="field"
+            >
+              {supportedCurrencies().map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <Label>{t('expenses.category')}</Label>
@@ -405,7 +448,7 @@ export default function Spese() {
                 </p>
               </div>
               <span className="shrink-0 font-display text-lg font-bold text-ink">
-                {money(expense.amount ?? 0)}
+                {money(converted(expense))}
               </span>
               <button
                 type="button"

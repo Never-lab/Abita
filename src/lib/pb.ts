@@ -153,6 +153,8 @@ export interface Expense extends BaseRecord {
   paid_at?: string
   /** Scadenza pagamento (bollette): vuota = nessun promemoria. */
   due_date?: string
+  /** Valuta dell'importo (ISO 4217); assente nei record storici → valuta del dispositivo. */
+  currency?: string
   category?: ExpenseCategory | string
   note?: string
   expand?: { paid_by?: AppUser }

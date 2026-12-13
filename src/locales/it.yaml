@@ -35,7 +35,7 @@ settings:
   language: Lingua
   languageHint: "Cambia la lingua dell'interfaccia. La scelta resta salvata su questo dispositivo."
   currency: Valuta
-  currencyHint: "Valuta usata per mostrare gli importi nelle spese. Gli importi si registrano già in questa valuta: nessun cambio automatico."
+  currencyHint: "Valuta usata per mostrare gli importi nelle spese. Ogni spesa salva la propria valuta: i totali si convertono in questa con i cambi del giorno."
 
 login:
   subtitle: "Spesa, dispensa, scadenze e task della famiglia."
@@ -413,6 +413,8 @@ expenses:
   date: Data
   dueDate: "Scadenza pagamento (facoltativa)"
   payBy: "da pagare entro {date}"
+  currencyLabel: "Valuta della spesa"
+  convertedHint: "Totali convertiti in {currency} (cambi del {date})"
   updated: "Spesa «{title}» aggiornata"
   editAria: "Modifica {title}"
   category: Categoria

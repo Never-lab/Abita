@@ -301,13 +301,15 @@ async function main() {
       amount: 42.5,
       category: 'bills',
       due_date: '2026-12-20 12:00:00.000Z',
+      currency: 'USD',
     },
   })
   check(
-    'creazione spesa con scadenza pagamento (da pagare)',
+    'creazione spesa con scadenza pagamento e valuta propria',
     expense.ok &&
       expense.data?.amount === 42.5 &&
-      (expense.data?.due_date ?? '').startsWith('2026-12-20'),
+      (expense.data?.due_date ?? '').startsWith('2026-12-20') &&
+      expense.data?.currency === 'USD',
     `status ${expense.status}`,
   )
   let expenseId = expense.ok ? expense.data.id : null
