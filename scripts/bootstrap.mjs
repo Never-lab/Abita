@@ -329,21 +329,21 @@ async function seed(token, ids) {
       name: 'Yogurt greco',
       quantity: 2,
       unit: 'vasetti',
-      category: catByName.get('Latticini e uova') || '',
+      category: catByCode.get('dairy') || '',
       expiry_date: inDays(2),
     })
     await createRecord(token, 'pantry_items', {
       name: 'Latte intero',
       quantity: 1,
       unit: 'L',
-      category: catByName.get('Latticini e uova') || '',
+      category: catByCode.get('dairy') || '',
       expiry_date: inDays(9),
     })
     await createRecord(token, 'pantry_items', {
       name: 'Olio extravergine',
       quantity: 1,
       unit: 'bottiglia',
-      category: catByName.get('Dispensa') || '',
+      category: catByCode.get('pantry') || '',
     })
     log('dispensa demo creata (SEED_DEMO)')
   }
