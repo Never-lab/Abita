@@ -10,6 +10,9 @@ nav:
   pantry: Despensa
   tasks: Tareas
   more: Más
+  menu: Menú
+  expenses: Gastos
+  contacts: Contactos
 
 common:
   add: Añadir
@@ -287,3 +290,112 @@ chips:
   d180: "+6 meses"
   d270: "+9 meses"
   d365: "+1 año"
+
+menu:
+  subtitle: "Comida y cena de la semana"
+  thisWeek: "Esta semana"
+  lunch: Comida
+  dinner: Cena
+  addMeal: "Añadir {slot}"
+  titleLabel: Plato
+  titlePlaceholder: "Ej. Pasta con tomate"
+  notesLabel: Notas
+  ingredientsLabel: Ingredientes
+  ingredientNamePlaceholder: "Ej. Pasta"
+  addIngredient: "Añadir ingrediente"
+  quantityShort: Cant.
+  saveMeal: "Guardar comida"
+  cancel: Cancelar
+  addMissing: "Faltantes → compra"
+  addedMissing: "{count} ingredientes añadidos a la lista de la compra"
+  addedMissingOne: "{count} ingrediente añadido a la lista de la compra"
+  skippedPresent: ", omitidos {count} ya presentes"
+  noIngredients: "Sin ingredientes para añadir"
+  deleteAria: "Eliminar {title}"
+  saveFailed: "No he podido guardar la comida"
+  saved: "Comida \"{title}\" guardada"
+  deleted: "Comida \"{title}\" eliminada"
+  deleteFailed: "No he podido eliminar la comida"
+
+expenses:
+  subtitle: "Quién pagó qué, en la familia"
+  monthTotal: "Total del mes"
+  newExpense: "Nuevo gasto"
+  description: Descripción
+  descriptionPlaceholder: "Ej. Factura de la luz"
+  amount: Importe
+  paidBy: "Pagado por"
+  date: Fecha
+  category: Categoría
+  note: Nota
+  notePlaceholder: Opcional
+  save: "Guardar gasto"
+  saved: "Gasto \"{title}\" registrado"
+  saveFailed: "No he podido guardar el gasto"
+  deleted: "Gasto eliminado"
+  deleteFailed: "No he podido eliminar el gasto"
+  emptyState: "Sin gastos este mes."
+  deleteAria: "Eliminar {title}"
+  balanceTitle: Saldos
+  settled: "Todos en paz"
+  owes: "{debtor} debe a {creditor} {amount}"
+  cat:
+    shopping: Compra
+    bills: Facturas
+    home: Hogar
+    health: Salud
+    leisure: Ocio
+    other: Otro
+
+contacts:
+  subtitle: "Números útiles y documentos importantes, siempre a mano"
+  contactsTitle: Contactos
+  addContact: "Añadir contacto"
+  editContact: "Editar contacto"
+  name: Nombre
+  phone: Teléfono
+  email: Correo electrónico
+  type: Tipo
+  notes: Notas
+  notesPlaceholder: Opcional
+  saveContact: "Guardar contacto"
+  cancel: Cancelar
+  saved: "\"{name}\" guardado"
+  deleted: "Contacto eliminado"
+  saveFailed: "No he podido guardar el contacto"
+  deleteFailed: "No he podido eliminar el contacto"
+  emptyContacts: "Sin contactos. Añade fontanero, pediatra, electricista…"
+  editAria: "Editar {name}"
+  deleteAria: "Eliminar {name}"
+  callAria: "Llamar a {name}"
+  types:
+    emergency: Emergencia
+    professional: Profesional
+    personal: Personal
+    other: Otro
+  docsTitle: Documentos
+  addDocument: "Añadir documento"
+  docTitle: Título
+  docTitlePlaceholder: "Ej. Garantía de la lavadora"
+  docCategory: Categoría
+  docExpiry: "Caducidad / fin de garantía"
+  docFile: "Archivo (foto o PDF)"
+  docFileHint: "Foto desde la cámara o PDF, máx. 10 MB."
+  docNote: Nota
+  docSave: "Guardar documento"
+  docSaved: "Documento \"{title}\" guardado"
+  docSaveFailed: "No he podido guardar el documento (¿archivo demasiado grande?)"
+  docDeleted: "Documento eliminado"
+  docDeleteFailed: "No he podido eliminar el documento"
+  docEmpty: "Sin documentos. Añade garantías, facturas, contratos…"
+  docOpen: "Abrir"
+  docDeleteAria: "Eliminar {title}"
+  docPickFileFirst: "Elige primero un archivo (foto o PDF)."
+  cat:
+    warranty: Garantía
+    receipt: "Recibo / factura"
+    contract: Contrato
+    other: Otro
+
+moreModules:
+  title: Módulos

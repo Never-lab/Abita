@@ -44,6 +44,9 @@
 | 📷 **Escaneo de códigos de barras** | Apunta la cámara al envase (o escribe el EAN): Open Food Facts rellena nombre, marca, cantidad, foto y valores nutricionales automáticamente. Los códigos 2D GS1 aportan también la caducidad real cuando viene impresa. |
 | 🥗 **Cobertura alimentaria** | Cada producto se clasifica en un grupo (verdura, fruta, cereales, proteínas, lácteos, grasas, dulces, bebidas). Los grupos ausentes se destacan: tócalos y van a la lista de la compra. Con estimación indicativa de kcal y proteínas en reserva desde las etiquetas. |
 | ✅ **Tareas recurrentes** | Basura, turnos de limpieza, filtros, facturas: puntuales o recurrentes (cada N días, semanal, mensual), asignables a un miembro. «Hecho» registra quién y cuándo, y el próximo vencimiento siempre cuenta desde el día de finalización. |
+| 🍽️ **Menú semanal** | Rejilla de comida/cena de toda la semana con ingredientes por plato: un toque envía los que faltan directos a la lista. |
+| 💶 **Gastos comunes** | Registro de quién pagó qué (facturas, compra, hogar…), totales mensuales y saldos automáticos: *«Sam debe a Alex 40 €»*. |
+| 📁 **Contactos y documentos** | Fontanero, pediatra, electricista con llamada en un toque; garantías, recibos y contratos como adjuntos foto/PDF con alerta de caducidad. |
 | 🏠 **Panel «Hoy»** | Tareas vencidas, productos por caducar y lista abierta en un vistazo, sin navegar pantalla a pantalla. |
 | 📱 **Móvil y escritorio** | Navegación inferior en el móvil; barra lateral y rejillas en el escritorio. PWA instalable, botones grandes, una sola mano. Interfaz en italiano, inglés y español (diccionarios YAML, elegidos en el primer arranque y cambiables en los ajustes). |
 | 🔒 **Privado por diseño** | Un solo servicio Docker, tus datos en un volumen SQLite, sin telemetría ni cuentas más allá de las familiares. Registro público cerrado: solo usuarios autenticados leen y escriben. |
@@ -203,9 +206,9 @@ la imagen Docker y este smoke test en cada push y pull request.
 
 ## Hoja de ruta
 
-- [ ] Planificador semanal de comidas → ingredientes faltantes a la lista
-- [ ] Registro de gastos comunes con totales mensuales y saldos
-- [ ] Contactos y documentos (números útiles, fotos de garantías)
+- [x] Planificador semanal de comidas → ingredientes faltantes a la lista
+- [x] Registro de gastos comunes con totales mensuales y saldos
+- [x] Contactos y documentos (números útiles, fotos de garantías)
 - [ ] Recordatorios push de tareas vencidas y productos por caducar
 
 ## Contribuir

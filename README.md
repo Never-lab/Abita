@@ -43,6 +43,9 @@
 | 📷 **Barcode scanning** | Point the camera at the package (or type the EAN): Open Food Facts fills in name, brand, quantity, photo and nutrition facts automatically. GS1 2D codes also provide the real expiry date when printed on the pack. |
 | 🥗 **Food-group coverage** | Every product is classified (vegetables, fruit, cereals, protein, dairy, fats, sweets, drinks). Missing groups are highlighted — tap one and it lands in the shopping list — with an indicative kcal/protein estimate of your stocks from label data. |
 | ✅ **Recurring tasks** | Bins, cleaning rota, filter changes, bills: one-off or recurring (every N days, weekly, monthly), assignable to a family member. *Done* records who and when, and the next due date always restarts from the completion day. |
+| 🍽️ **Weekly menu** | Lunch/dinner grid for the whole week with per-dish ingredients: one tap sends the missing ingredients straight to the shopping list. |
+| 💶 **Shared expenses** | Log who paid what (bills, shopping, home…), monthly totals and automatic settlements: *Sam owes Alex €40*. |
+| 📁 **Contacts & documents** | Plumber, pediatrician, electrician with one-tap calling; warranties, receipts and contracts as photo/PDF attachments with expiry alerts. |
 | 🏠 **Today dashboard** | Due tasks, products expiring soon and the open shopping list in a single glance — no digging through screens. |
 | 📱 **Phone & desktop** | Bottom navigation on mobile, sidebar and multi-column grids on desktop. Installable PWA, big touch targets. Interface in Italian, English and Spanish (YAML dictionaries, chosen at first launch and switchable in Settings). |
 | 🔒 **Private by design** | One Docker service, your data in one SQLite volume, no telemetry, no accounts except the family's. Public registration is closed; only authenticated users can read or write. |
@@ -201,9 +204,9 @@ build and this smoke test on every push and pull request.
 
 ## Roadmap
 
-- [ ] Weekly meal planner → missing ingredients to the shopping list
-- [ ] Shared expenses ledger with monthly totals and balances
-- [ ] Contacts & documents (utility numbers, warranty photos)
+- [x] Weekly meal planner → missing ingredients to the shopping list
+- [x] Shared expenses ledger with monthly totals and balances
+- [x] Contacts & documents (utility numbers, warranty photos)
 - [ ] Push reminders for due tasks and expiring products
 
 ## Contributing

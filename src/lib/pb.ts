@@ -97,6 +97,62 @@ export interface ShoppingTemplate extends BaseRecord {
   name: string
 }
 
+export interface MealIngredient {
+  name: string
+  quantity?: number
+  unit?: string
+}
+
+export type MealSlot = 'lunch' | 'dinner'
+
+export interface MealEntry extends BaseRecord {
+  entry_date?: string
+  slot: MealSlot
+  title: string
+  notes?: string
+  ingredients?: MealIngredient[]
+  created_by?: string
+}
+
+export type ExpenseCategory =
+  | 'shopping'
+  | 'bills'
+  | 'home'
+  | 'health'
+  | 'leisure'
+  | 'other'
+
+export interface Expense extends BaseRecord {
+  title: string
+  amount?: number
+  paid_by?: string
+  paid_at?: string
+  category?: ExpenseCategory | string
+  note?: string
+  expand?: { paid_by?: AppUser }
+}
+
+export type ContactType = 'emergency' | 'professional' | 'personal' | 'other'
+
+export interface Contact extends BaseRecord {
+  name: string
+  type?: ContactType | string
+  phone?: string
+  email?: string
+  notes?: string
+}
+
+export type DocumentCategory = 'warranty' | 'receipt' | 'contract' | 'other'
+
+export interface HouseholdDocument extends BaseRecord {
+  title: string
+  category?: DocumentCategory | string
+  expiry_date?: string
+  file?: string
+  note?: string
+  added_by?: string
+}
+
 export interface TemplateItem extends BaseRecord {
   template: string
   name: string

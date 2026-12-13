@@ -22,8 +22,15 @@ const STORAGE_KEY = 'abita-locale'
 type Dict = Record<string, unknown>
 
 function parseDict(raw: string): Dict {
-  const parsed = load(raw)
-  return parsed && typeof parsed === 'object' ? (parsed as Dict) : {}
+  try {
+    const parsed = load(raw)
+    return parsed && typeof parsed === 'object' ? (parsed as Dict) : {}
+  } catch (err) {
+    // Un dizionario rotto non deve mai lasciare l'app bianca:
+    // le chiavi mancanti ripiegano sulle altre lingue.
+    console.error('[i18n] dizionario non valido, verrà ignorato', err)
+    return {}
+  }
 }
 
 const DICTIONARIES: Record<Locale, Dict> = {

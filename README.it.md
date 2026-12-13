@@ -44,6 +44,9 @@
 | 📷 **Scansione codice a barre** | Inquadra la confezione (o digita l'EAN): Open Food Facts compila in automatico nome, marca, quantità, foto e valori nutrizionali. I codici 2D GS1 portano anche la scadenza vera, quando è stampata. |
 | 🥗 **Copertura alimentare** | Ogni prodotto è classificato in un gruppo (verdura, frutta, cereali, proteine, latticini, grassi, dolci, bevande). I gruppi mancanti sono evidenziati: tocchi e finiscono in spesa. Con stima indicativa di kcal e proteine in dispensa dalle etichette. |
 | ✅ **Task ricorrenti** | Differenziata, turni di pulizia, filtri, bollette: una tantum o ricorrenti (ogni N giorni, settimanali, mensili), assegnabili a un membro della famiglia. «Fatto» registra chi e quando, e la prossima scadenza riparte sempre dal completamento. |
+| 🍽️ **Menu settimanale** | Griglia pranzo/cena di tutta la settimana con ingredienti per piatto: un tap manda quelli mancanti dritti in spesa. |
+| 💶 **Spese comuni** | Registro di chi ha pagato cosa (bollette, spesa, casa…), totali mensili e saldi automatici: *«Marco deve a Sara 40 €»*. |
+| 📁 **Contatti e documenti** | Idraulico, pediatra, elettricista con chiamata in un tap; garanzie, scontrini e contratti come allegati foto/PDF con allerta scadenza. |
 | 🏠 **Home «Oggi»** | Task dovuti, prodotti in scadenza e spesa aperta in un colpo d'occhio, senza cercare schermata per schermata. |
 | 📱 **Telefono e PC** | Su mobile: bottom-nav, bottoni grandi, una mano sola. Su desktop: sidebar e griglie a più colonne. PWA installabile. Interfaccia in italiano, inglese e spagnolo (dizionari YAML, scelti al primo avvio e cambiabili nelle impostazioni). |
 | 🔒 **Privata per design** | Un solo servizio Docker, i dati in un unico volume SQLite, nessuna telemetria, nessun account oltre quelli familiari. Registrazione pubblica chiusa: solo utenti autenticati leggono e scrivono. |
@@ -201,9 +204,9 @@ test a ogni push e pull request.
 
 ## Roadmap
 
-- [ ] Menu settimanale → ingredienti mancanti in spesa
-- [ ] Registro spese comuni con totali mensili e saldi
-- [ ] Contatti e documenti (numeri utili, foto di garanzie)
+- [x] Menu settimanale → ingredienti mancanti in spesa
+- [x] Registro spese comuni con totali mensili e saldi
+- [x] Contatti e documenti (numeri utili, foto di garanzie)
 - [ ] Promemoria push per task dovuti e prodotti in scadenza
 
 ## Contribuire

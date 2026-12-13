@@ -427,6 +427,81 @@ async function main() {
   // Serve a mostrare il titolo nello storico anche se il task viene eliminato.
   await ensureField(token, 'task_completions', text('task_title'))
 
+  // --- Fase 2 ---
+  await ensureCollection(token, {
+    name: 'meal_entries',
+    fields: [
+      date('entry_date'),
+      {
+        name: 'slot',
+        type: 'select',
+        values: ['lunch', 'dinner'],
+        maxSelect: 1,
+        required: true,
+      },
+      text('title', true),
+      text('notes'),
+      { name: 'ingredients', type: 'json' },
+      rel('created_by', usersId),
+    ],
+  })
+
+  await ensureCollection(token, {
+    name: 'expenses',
+    fields: [
+      text('title', true),
+      num('amount'),
+      rel('paid_by', usersId),
+      date('paid_at'),
+      {
+        name: 'category',
+        type: 'select',
+        values: ['shopping', 'bills', 'home', 'health', 'leisure', 'other'],
+        maxSelect: 1,
+      },
+      text('note'),
+    ],
+  })
+
+  await ensureCollection(token, {
+    name: 'contacts',
+    fields: [
+      text('name', true),
+      {
+        name: 'type',
+        type: 'select',
+        values: ['emergency', 'professional', 'personal', 'other'],
+        maxSelect: 1,
+      },
+      text('phone'),
+      text('email'),
+      text('notes'),
+    ],
+  })
+
+  await ensureCollection(token, {
+    name: 'documents',
+    fields: [
+      text('title', true),
+      {
+        name: 'category',
+        type: 'select',
+        values: ['warranty', 'receipt', 'contract', 'other'],
+        maxSelect: 1,
+      },
+      date('expiry_date'),
+      {
+        name: 'file',
+        type: 'file',
+        maxSelect: 1,
+        maxSize: 10485760,
+        mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+      },
+      text('note'),
+      rel('added_by', usersId),
+    ],
+  })
+
   await seed(token, { usersId })
   log(`bootstrap completato${familyUser1 ? ` — primo utente: ${familyUser1.email}` : ''}`)
 }

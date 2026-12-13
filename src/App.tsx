@@ -9,6 +9,9 @@ import Oggi from './pages/Oggi'
 import Spesa from './pages/Spesa'
 import Dispensa from './pages/Dispensa'
 import TaskPage from './pages/Task'
+import Menu from './pages/Menu'
+import Spese from './pages/Spese'
+import Contatti from './pages/Contatti'
 import Altro from './pages/Altro'
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -44,6 +47,9 @@ export default function App() {
         <Route path="spesa" element={<Spesa />} />
         <Route path="dispensa" element={<Dispensa />} />
         <Route path="task" element={<TaskPage />} />
+        <Route path="menu" element={<Menu />} />
+        <Route path="expenses" element={<Spese />} />
+        <Route path="contacts" element={<Contatti />} />
         <Route path="altro" element={<Altro />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

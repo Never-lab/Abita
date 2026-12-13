@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom'
 import {
   BookOpenText,
   CalendarRange,
+  ChevronRight,
   Check,
   Download,
   HardDriveDownload,
@@ -11,7 +13,7 @@ import {
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { SUPPORTED_LOCALES } from '../lib/i18n'
-import { Badge, SectionTitle } from '../components/ui'
+import { SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
 
 export default function Altro() {
@@ -21,16 +23,19 @@ export default function Altro() {
   const phase2 = [
     {
       icon: CalendarRange,
+      route: '/menu',
       title: t('more.phase2MealsTitle'),
       text: t('more.phase2MealsText'),
     },
     {
       icon: Wallet,
+      route: '/expenses',
       title: t('more.phase2ExpensesTitle'),
       text: t('more.phase2ExpensesText'),
     },
     {
       icon: NotebookTabs,
+      route: '/contacts',
       title: t('more.phase2DocsTitle'),
       text: t('more.phase2DocsText'),
     },
@@ -87,20 +92,23 @@ export default function Altro() {
       </section>
 
       <section>
-        <SectionTitle>{t('more.phase2Title')}</SectionTitle>
+        <SectionTitle>{t('moreModules.title')}</SectionTitle>
         <ul className="grid items-start gap-2.5 md:grid-cols-3">
-          {phase2.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="card flex items-start gap-3 opacity-90">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
-                <Icon className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-semibold text-ink">
-                  {title}
-                  <Badge>{t('more.phase2Badge')}</Badge>
-                </p>
-                <p className="text-sm text-stone-500">{text}</p>
-              </div>
+          {phase2.map(({ icon: Icon, route, title, text }) => (
+            <li key={title}>
+              <Link
+                to={route}
+                className="card flex items-start gap-3 transition active:scale-[0.98]"
+              >
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">
+                  <Icon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">{title}</span>
+                  <span className="block text-sm text-stone-500">{text}</span>
+                </span>
+                <ChevronRight className="mt-1 size-5 shrink-0 text-stone-300" />
+              </Link>
             </li>
           ))}
         </ul>

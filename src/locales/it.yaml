@@ -10,6 +10,9 @@ nav:
   pantry: Dispensa
   tasks: Task
   more: Altro
+  menu: Menu
+  expenses: Spese
+  contacts: Contatti
 
 common:
   add: Aggiungi
@@ -287,3 +290,112 @@ chips:
   d180: "+6 mesi"
   d270: "+9 mesi"
   d365: "+1 anno"
+
+menu:
+  subtitle: "Pranzo e cena della settimana"
+  thisWeek: "Questa settimana"
+  lunch: Pranzo
+  dinner: Cena
+  addMeal: "Aggiungi {slot}"
+  titleLabel: Piatto
+  titlePlaceholder: "Es. Pasta al pomodoro"
+  notesLabel: Note
+  ingredientsLabel: Ingredienti
+  ingredientNamePlaceholder: "Es. Pasta"
+  addIngredient: "Aggiungi ingrediente"
+  quantityShort: Qtà
+  saveMeal: "Salva pasto"
+  cancel: Annulla
+  addMissing: "Mancanti → spesa"
+  addedMissing: "{count} ingredienti aggiunti alla spesa"
+  addedMissingOne: "{count} ingrediente aggiunto alla spesa"
+  skippedPresent: ", saltati {count} già presenti"
+  noIngredients: "Nessun ingrediente da aggiungere"
+  deleteAria: "Elimina {title}"
+  saveFailed: "Non sono riuscito a salvare il pasto"
+  saved: "Pasto «{title}» salvato"
+  deleted: "Pasto «{title}» eliminato"
+  deleteFailed: "Non sono riuscito a eliminare il pasto"
+
+expenses:
+  subtitle: "Chi ha pagato cosa, in famiglia"
+  monthTotal: "Totale del mese"
+  newExpense: "Nuova spesa"
+  description: Descrizione
+  descriptionPlaceholder: "Es. Bolletta luce"
+  amount: Importo
+  paidBy: "Pagato da"
+  date: Data
+  category: Categoria
+  note: Nota
+  notePlaceholder: Facoltativo
+  save: "Salva spesa"
+  saved: "Spesa «{title}» registrata"
+  saveFailed: "Non sono riuscito a salvare la spesa"
+  deleted: "Spesa eliminata"
+  deleteFailed: "Non sono riuscito a eliminare la spesa"
+  emptyState: "Nessuna spesa questo mese."
+  deleteAria: "Elimina {title}"
+  balanceTitle: Saldi
+  settled: "Tutti in pari"
+  owes: "{debtor} deve a {creditor} {amount}"
+  cat:
+    shopping: Spesa
+    bills: Bollette
+    home: Casa
+    health: Salute
+    leisure: "Tempo libero"
+    other: Altro
+
+contacts:
+  subtitle: "Numeri utili e documenti importanti, sempre a portata di mano"
+  contactsTitle: Contatti
+  addContact: "Aggiungi contatto"
+  editContact: "Modifica contatto"
+  name: Nome
+  phone: Telefono
+  email: Email
+  type: Tipo
+  notes: Note
+  notesPlaceholder: Facoltativo
+  saveContact: "Salva contatto"
+  cancel: Annulla
+  saved: "«{name}» salvato"
+  deleted: "Contatto eliminato"
+  saveFailed: "Non sono riuscito a salvare il contatto"
+  deleteFailed: "Non sono riuscito a eliminare il contatto"
+  emptyContacts: "Nessun contatto. Aggiungi idraulico, pediatra, elettricista…"
+  editAria: "Modifica {name}"
+  deleteAria: "Elimina {name}"
+  callAria: "Chiama {name}"
+  types:
+    emergency: Emergenza
+    professional: Professionista
+    personal: Personale
+    other: Altro
+  docsTitle: Documenti
+  addDocument: "Aggiungi documento"
+  docTitle: Titolo
+  docTitlePlaceholder: "Es. Garanzia lavatrice"
+  docCategory: Categoria
+  docExpiry: "Scadenza / fine garanzia"
+  docFile: "File (foto o PDF)"
+  docFileHint: "Foto dalla fotocamera o PDF, max 10 MB."
+  docNote: Nota
+  docSave: "Salva documento"
+  docSaved: "Documento «{title}» salvato"
+  docSaveFailed: "Non sono riuscito a salvare il documento (file troppo grande?)"
+  docDeleted: "Documento eliminato"
+  docDeleteFailed: "Non sono riuscito a eliminare il documento"
+  docEmpty: "Nessun documento. Aggiungi garanzie, bollette, contratti…"
+  docOpen: Apri
+  docDeleteAria: "Elimina {title}"
+  docPickFileFirst: "Scegli prima un file (foto o PDF)."
+  cat:
+    warranty: Garanzia
+    receipt: "Scontrino / bolletta"
+    contract: Contratto
+    other: Altro
+
+moreModules:
+  title: Moduli

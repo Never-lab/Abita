@@ -1,10 +1,19 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Home, ShoppingCart, Package, ListChecks, LayoutGrid } from 'lucide-react'
+import {
+  Home,
+  ShoppingCart,
+  Package,
+  ListChecks,
+  LayoutGrid,
+  UtensilsCrossed,
+  Wallet,
+  NotebookTabs,
+} from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
-import type { ShoppingItem, PantryItem, Task } from '../lib/pb'
-import { dateFromField, isExpiringSoon, isExpired, todayISO } from '../lib/utils'
+import type { ShoppingItem, PantryItem, Task, HouseholdDocument } from '../lib/pb'
+import { dateFromField, daysUntil, isExpiringSoon, isExpired, todayISO } from '../lib/utils'
 import { cn } from '../lib/cn'
 
 function countBadge(count: number, className?: string) {
@@ -46,12 +55,29 @@ export default function Layout() {
       return due && due <= today
     }).length ?? 0
 
+  const documents = useCollection<HouseholdDocument>('documents')
+  const docsExpiringCount =
+    documents.data?.filter((d) => {
+      const exp = dateFromField(d.expiry_date)
+      return exp && daysUntil(exp) <= 30
+    }).length ?? 0
+
   const tabs = [
     { to: '/', label: t('nav.today'), icon: Home, badge: 0 },
     { to: '/spesa', label: t('nav.shopping'), icon: ShoppingCart, badge: shoppingCount },
     { to: '/dispensa', label: t('nav.pantry'), icon: Package, badge: pantryCount },
     { to: '/task', label: t('nav.tasks'), icon: ListChecks, badge: taskCount },
     { to: '/altro', label: t('nav.more'), icon: LayoutGrid, badge: 0 },
+  ]
+
+  // Su desktop la sidebar mostra anche i moduli Fase 2; su mobile restano
+  // raggiungibili dalla pagina Altro (bottom-nav invariata a 5 voci).
+  const sidebarTabs = [
+    ...tabs.slice(0, 4),
+    { to: '/menu', label: t('nav.menu'), icon: UtensilsCrossed, badge: 0 },
+    { to: '/expenses', label: t('nav.expenses'), icon: Wallet, badge: 0 },
+    { to: '/contacts', label: t('nav.contacts'), icon: NotebookTabs, badge: docsExpiringCount },
+    tabs[4],
   ]
 
   return (
@@ -69,7 +95,7 @@ export default function Layout() {
         </div>
 
         <nav className="flex flex-col gap-1 px-3" aria-label={t('app.name')}>
-          {tabs.map(({ to, label, icon: Icon, badge }) => (
+          {sidebarTabs.map(({ to, label, icon: Icon, badge }) => (
             <NavLink
               key={to}
               to={to}

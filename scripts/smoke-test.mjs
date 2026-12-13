@@ -273,11 +273,75 @@ async function main() {
     if (completion.ok) completionId = completion.data.id
   }
 
-  // 8. Cleanup
+  // 8. Fase 2: menu, spese, contatti, documenti (upload file)
+  const meal = await api('/api/collections/meal_entries/records', {
+    method: 'POST',
+    token,
+    body: {
+      entry_date: '2030-01-07 12:00:00.000Z',
+      slot: 'dinner',
+      title: `SMOKE cena ${Date.now()}`,
+      ingredients: [{ name: 'Pasta', quantity: 500, unit: 'g' }],
+    },
+  })
+  check(
+    'creazione voce menu con ingredienti JSON',
+    meal.ok && meal.data?.ingredients?.[0]?.name === 'Pasta',
+    `status ${meal.status}`,
+  )
+  let mealId = meal.ok ? meal.data.id : null
+
+  const expense = await api('/api/collections/expenses/records', {
+    method: 'POST',
+    token,
+    body: { title: `SMOKE bolletta ${Date.now()}`, amount: 42.5, category: 'bills' },
+  })
+  check('creazione spesa comune', expense.ok && expense.data?.amount === 42.5, `status ${expense.status}`)
+  let expenseId = expense.ok ? expense.data.id : null
+
+  const contact = await api('/api/collections/contacts/records', {
+    method: 'POST',
+    token,
+    body: { name: `SMOKE Idraulico ${Date.now()}`, type: 'professional', phone: '333 0000000' },
+  })
+  check('creazione contatto', contact.ok, `status ${contact.status}`)
+  let contactId = contact.ok ? contact.data.id : null
+
+  let documentId = null
+  try {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      'base64',
+    )
+    const form = new FormData()
+    form.append('title', `SMOKE garanzia ${Date.now()}`)
+    form.append('category', 'warranty')
+    form.append('file', new Blob([png], { type: 'image/png' }), 'smoke.png')
+    const upload = await fetch(`${PB_URL}/api/collections/documents/records`, {
+      method: 'POST',
+      headers: { Authorization: token },
+      body: form,
+    })
+    const uploadData = await upload.json().catch(() => null)
+    if (upload.ok && uploadData?.file) documentId = uploadData.id
+    check(
+      'upload documento con file',
+      upload.ok && !!uploadData?.file,
+      `status ${upload.status}`,
+    )
+  } catch (err) {
+    check('upload documento con file', false, err.message)
+  }
+
+  // 9. Cleanup
   if (createdId) await api(`/api/collections/shopping_items/records/${createdId}`, { method: 'DELETE', token })
   if (pantryId) await api(`/api/collections/pantry_items/records/${pantryId}`, { method: 'DELETE', token })
   if (completionId) await api(`/api/collections/task_completions/records/${completionId}`, { method: 'DELETE', token })
   if (taskId) await api(`/api/collections/tasks/records/${taskId}`, { method: 'DELETE', token })
+  if (mealId) await api(`/api/collections/meal_entries/records/${mealId}`, { method: 'DELETE', token })
+  if (expenseId) await api(`/api/collections/expenses/records/${expenseId}`, { method: 'DELETE', token })
+  if (contactId) await api(`/api/collections/contacts/records/${contactId}`, { method: 'DELETE', token })
+  if (documentId) await api(`/api/collections/documents/records/${documentId}`, { method: 'DELETE', token })
   check('pulizia record di test', true)
 
   finish()

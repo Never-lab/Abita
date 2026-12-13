@@ -10,6 +10,9 @@ nav:
   pantry: Pantry
   tasks: Tasks
   more: More
+  menu: Menu
+  expenses: Expenses
+  contacts: Contacts
 
 common:
   add: Add
@@ -287,3 +290,112 @@ chips:
   d180: "+6 months"
   d270: "+9 months"
   d365: "+1 year"
+
+menu:
+  subtitle: "Lunch and dinner for the week"
+  thisWeek: "This week"
+  lunch: Lunch
+  dinner: Dinner
+  addMeal: "Add {slot}"
+  titleLabel: Dish
+  titlePlaceholder: "E.g. Pasta with tomato sauce"
+  notesLabel: Notes
+  ingredientsLabel: Ingredients
+  ingredientNamePlaceholder: "E.g. Pasta"
+  addIngredient: "Add ingredient"
+  quantityShort: Qty
+  saveMeal: "Save meal"
+  cancel: Cancel
+  addMissing: "Missing → shopping"
+  addedMissing: "{count} ingredients added to the shopping list"
+  addedMissingOne: "{count} ingredient added to the shopping list"
+  skippedPresent: ", skipped {count} already present"
+  noIngredients: "No ingredients to add"
+  deleteAria: "Delete {title}"
+  saveFailed: "Couldn't save the meal"
+  saved: "Meal \"{title}\" saved"
+  deleted: "Meal \"{title}\" deleted"
+  deleteFailed: "Couldn't delete the meal"
+
+expenses:
+  subtitle: "Who paid for what, in the family"
+  monthTotal: "Total for the month"
+  newExpense: "New expense"
+  description: Description
+  descriptionPlaceholder: "E.g. Electricity bill"
+  amount: Amount
+  paidBy: "Paid by"
+  date: Date
+  category: Category
+  note: Note
+  notePlaceholder: Optional
+  save: "Save expense"
+  saved: "Expense \"{title}\" recorded"
+  saveFailed: "Couldn't save the expense"
+  deleted: "Expense deleted"
+  deleteFailed: "Couldn't delete the expense"
+  emptyState: "No expenses this month."
+  deleteAria: "Delete {title}"
+  balanceTitle: Balances
+  settled: "All settled up"
+  owes: "{debtor} owes {creditor} {amount}"
+  cat:
+    shopping: Shopping
+    bills: Bills
+    home: Home
+    health: Health
+    leisure: Leisure
+    other: Other
+
+contacts:
+  subtitle: "Useful numbers and important documents, always at hand"
+  contactsTitle: Contacts
+  addContact: "Add contact"
+  editContact: "Edit contact"
+  name: Name
+  phone: Phone
+  email: Email
+  type: Type
+  notes: Notes
+  notesPlaceholder: Optional
+  saveContact: "Save contact"
+  cancel: Cancel
+  saved: "\"{name}\" saved"
+  deleted: "Contact deleted"
+  saveFailed: "Couldn't save the contact"
+  deleteFailed: "Couldn't delete the contact"
+  emptyContacts: "No contacts yet. Add plumber, pediatrician, electrician…"
+  editAria: "Edit {name}"
+  deleteAria: "Delete {name}"
+  callAria: "Call {name}"
+  types:
+    emergency: Emergency
+    professional: Professional
+    personal: Personal
+    other: Other
+  docsTitle: Documents
+  addDocument: "Add document"
+  docTitle: Title
+  docTitlePlaceholder: "E.g. Washing machine warranty"
+  docCategory: Category
+  docExpiry: "Expiry / warranty end"
+  docFile: "File (photo or PDF)"
+  docFileHint: "Photo from the camera or PDF, max 10 MB."
+  docNote: Note
+  docSave: "Save document"
+  docSaved: "Document \"{title}\" saved"
+  docSaveFailed: "Couldn't save the document (file too large?)"
+  docDeleted: "Document deleted"
+  docDeleteFailed: "Couldn't delete the document"
+  docEmpty: "No documents yet. Add warranties, bills, contracts…"
+  docOpen: Open
+  docDeleteAria: "Delete {title}"
+  docPickFileFirst: "Pick a file first (photo or PDF)."
+  cat:
+    warranty: Warranty
+    receipt: "Receipt / bill"
+    contract: Contract
+    other: Other
+
+moreModules:
+  title: Modules
