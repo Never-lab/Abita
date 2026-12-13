@@ -27,10 +27,11 @@ COPY scripts/bootstrap.mjs /bootstrap.mjs
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# /pb_data sarà il volume Railway (o il volume Docker locale): dentro ci sono
-# database SQLite, file caricati e backup. SENZA volume, i dati si perdono
-# a ogni redeploy.
-VOLUME ["/pb_data"]
+# NOTA: niente VOLUME nel Dockerfile — Railway lo rifiuta ("docker VOLUME is
+# not supported, use Railway Volumes"). Il volume su /pb_data (dove vivono
+# database SQLite, file caricati e backup) va dichiarato nella configurazione
+# del servizio: volume Railway in produzione, volume Compose in locale.
+# Senza, i dati si perdono a ogni redeploy.
 EXPOSE 8080
 
 ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]
