@@ -155,9 +155,11 @@ export interface Expense extends BaseRecord {
   due_date?: string
   /** Valuta dell'importo (ISO 4217); assente nei record storici → valuta del dispositivo. */
   currency?: string
+  /** Documento/scontrino collegato (anteprima in-app). */
+  receipt?: string
   category?: ExpenseCategory | string
   note?: string
-  expand?: { paid_by?: AppUser }
+  expand?: { paid_by?: AppUser; receipt?: HouseholdDocument }
 }
 
 export type NotificationVerb = 'created' | 'updated' | 'deleted' | 'bought'

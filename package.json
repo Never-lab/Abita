@@ -12,6 +12,7 @@
     "check-flyers": "node scripts/check-flyers.mjs",
     "check-calendar": "node scripts/check-calendar.mjs",
     "check-voice": "node scripts/check-voice.mjs",
+    "check-budget": "node scripts/check-budget.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

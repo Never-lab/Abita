@@ -36,6 +36,11 @@ settings:
   languageHint: "Cambia la lingua dell'interfaccia. La scelta resta salvata su questo dispositivo."
   currency: Valuta
   currencyHint: "Valuta usata per mostrare gli importi nelle spese. Ogni spesa salva la propria valuta: i totali si convertono in questa con i cambi del giorno."
+  theme: Tema
+  themeAuto: "Automatico (sistema)"
+  themeLight: Chiaro
+  themeDark: Scuro
+  themeHint: "«Automatico» segue la preferenza del dispositivo; la scelta resta salvata su questo dispositivo."
 
 login:
   subtitle: "Spesa, dispensa, scadenze e task della famiglia."
@@ -378,6 +383,11 @@ chips:
 menu:
   subtitle: "Pranzo e cena della settimana"
   thisWeek: "Questa settimana"
+  copyWeek: "Copia settimana scorsa"
+  weekCopied: "{count} pasti copiati dalla settimana scorsa"
+  weekCopyEmpty: "Nessun pasto da copiare dalla settimana scorsa"
+  repeatAria: "Ripeti domani: {title}"
+  repeated: "«{title}» ripetuto domani"
   historyTitle: "I tuoi piatti di sempre"
   lunch: Pranzo
   dinner: Cena
@@ -413,6 +423,9 @@ expenses:
   date: Data
   dueDate: "Scadenza pagamento (facoltativa)"
   payBy: "da pagare entro {date}"
+  receiptLabel: "Scontrino/documento"
+  receiptNone: "Nessuno"
+  receiptAria: "Apri lo scontrino: {title}"
   currencyLabel: "Valuta della spesa"
   convertedHint: "Totali convertiti in {currency} (cambi del {date})"
   updated: "Spesa «{title}» aggiornata"
@@ -587,6 +600,7 @@ contacts:
   docDeleteFailed: "Non sono riuscito a eliminare il documento"
   docEmpty: "Nessun documento. Aggiungi garanzie, bollette, contratti…"
   docOpen: Apri
+  docPreviewUnavailable: "Anteprima non disponibile per questo file: usa Apri per scaricarlo."
   docDeleteAria: "Elimina {title}"
   docPickFileFirst: "Scegli prima un file (foto o PDF)."
   cat:

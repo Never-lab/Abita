@@ -897,7 +897,7 @@ async function main() {
     ],
   })
 
-  await ensureCollection(token, {
+  const documentsCol = await ensureCollection(token, {
     name: 'documents',
     fields: [
       text('title', true),
@@ -919,6 +919,8 @@ async function main() {
       rel('added_by', usersId),
     ],
   })
+  // Scontrino collegato alla spesa (anteprima in-app dal documento).
+  await ensureField(token, 'expenses', rel('receipt', documentsCol.id))
 
   // Volantini offerte dei supermercati: foto/PDF caricati dalla spesa, da
   // cui si selezionano i prodotti in offerta (shopping_items.flyer).

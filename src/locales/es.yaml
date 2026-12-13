@@ -36,6 +36,11 @@ settings:
   languageHint: "Cambia el idioma de la interfaz. Tu elección queda guardada en este dispositivo."
   currency: Moneda
   currencyHint: "Moneda para mostrar los importes en Gastos. Cada gasto guarda su moneda: los totales se convierten a esta con los cambios del día."
+  theme: Tema
+  themeAuto: "Automático (sistema)"
+  themeLight: Claro
+  themeDark: Oscuro
+  themeHint: "«Automático» sigue la preferencia del dispositivo; la elección se guarda en este dispositivo."
 
 login:
   subtitle: "Compra, despensa, caducidades y tareas de la familia."
@@ -378,6 +383,11 @@ chips:
 menu:
   subtitle: "Comida y cena de la semana"
   thisWeek: "Esta semana"
+  copyWeek: "Copiar semana pasada"
+  weekCopied: "{count} comidas copiadas de la semana pasada"
+  weekCopyEmpty: "Sin comidas que copiar de la semana pasada"
+  repeatAria: "Repetir mañana: {title}"
+  repeated: "\"{title}\" repetido mañana"
   historyTitle: "Tus platos de siempre"
   lunch: Comida
   dinner: Cena
@@ -413,6 +423,9 @@ expenses:
   date: Fecha
   dueDate: "Fecha de vencimiento (opcional)"
   payBy: "pagar antes del {date}"
+  receiptLabel: "Recibo/documento"
+  receiptNone: "Ninguno"
+  receiptAria: "Abrir recibo: {title}"
   currencyLabel: "Moneda del gasto"
   convertedHint: "Totales convertidos a {currency} (cambios del {date})"
   updated: "Gasto \"{title}\" actualizado"
@@ -587,6 +600,7 @@ contacts:
   docDeleteFailed: "No he podido eliminar el documento"
   docEmpty: "Sin documentos. Añade garantías, facturas, contratos…"
   docOpen: "Abrir"
+  docPreviewUnavailable: "Sin vista previa para este archivo: usa Abrir para descargarlo."
   docDeleteAria: "Eliminar {title}"
   docPickFileFirst: "Elige primero un archivo (foto o PDF)."
   cat:

@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
+  Paperclip,
   Pencil,
   Plus,
   Scale,
@@ -19,7 +20,8 @@ import { formatMoney, storedCurrency, supportedCurrencies } from '../lib/currenc
 import { convertAmount, fetchRates, type Rates } from '../lib/rates'
 import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
-import type { AppUser, Expense, ExpenseCategory } from '../lib/pb'
+import type { AppUser, Expense, ExpenseCategory, HouseholdDocument } from '../lib/pb'
+import DocumentPreview from '../components/DocumentPreview'
 import { dateFieldValue, dateFromField, daysUntil, formatDateIT, todayISO } from '../lib/utils'
 import { Badge, EmptyState, Label, SectionTitle } from '../components/ui'
 
@@ -52,6 +54,8 @@ export default function Spese() {
   const [paidAt, setPaidAt] = useState(todayISO())
   const [dueDate, setDueDate] = useState('')
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
+  const [receiptId, setReceiptId] = useState('')
+  const [previewReceipt, setPreviewReceipt] = useState<HouseholdDocument | null>(null)
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [currency] = useState(() => storedCurrency())
   const [expenseCurrency, setExpenseCurrency] = useState(currency)
@@ -70,8 +74,9 @@ export default function Spese() {
 
   const expensesQuery = useCollection<Expense>('expenses', {
     sort: '-paid_at',
-    expand: 'paid_by',
+    expand: 'paid_by,receipt',
   })
+  const documentsQuery = useCollection<HouseholdDocument>('documents')
   const usersQuery = useCollection<AppUser>('users', { sort: 'name' })
 
   const users = usersQuery.data ?? []
@@ -180,6 +185,7 @@ export default function Spese() {
     setPaidAt(todayISO())
     setDueDate('')
     setExpenseCurrency(currency)
+    setReceiptId('')
     setEditingExpenseId(null)
     setCategory('other')
     setNote('')
@@ -194,6 +200,7 @@ export default function Spese() {
     setPaidAt(dateFromField(expense.paid_at))
     setDueDate(dateFromField(expense.due_date))
     setExpenseCurrency(expense.currency || currency)
+    setReceiptId(expense.receipt ?? '')
     setCategory((expense.category as ExpenseCategory) || 'other')
     setNote(expense.note ?? '')
     setShowForm(true)
@@ -216,6 +223,7 @@ export default function Spese() {
           paid_at: isPaid ? dateFieldValue(paidAt) : '',
           due_date: dueDate ? dateFieldValue(dueDate) : '',
           currency: expenseCurrency,
+          receipt: receiptId || '',
           category,
           note: note.trim(),
         })
@@ -235,6 +243,7 @@ export default function Spese() {
           : {}),
         ...(dueDate ? { due_date: dateFieldValue(dueDate) } : {}),
         currency: expenseCurrency,
+        ...(receiptId ? { receipt: receiptId } : {}),
         category,
         ...(note.trim() ? { note: note.trim() } : {}),
       })
@@ -354,6 +363,21 @@ export default function Spese() {
               {supportedCurrencies().map((code) => (
                 <option key={code} value={code}>
                   {code}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label>{t('expenses.receiptLabel')}</Label>
+            <select
+              value={receiptId}
+              onChange={(e) => setReceiptId(e.target.value)}
+              className="field"
+            >
+              <option value="">{t('expenses.receiptNone')}</option>
+              {(documentsQuery.data ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
                 </option>
               ))}
             </select>
@@ -505,6 +529,21 @@ export default function Spese() {
               <span className="shrink-0 font-display text-lg font-bold text-ink">
                 {money(converted(expense))}
               </span>
+              {(() => {
+                const receiptDoc =
+                  expense.expand?.receipt ??
+                  (documentsQuery.data ?? []).find((d) => d.id === expense.receipt)
+                return receiptDoc?.file ? (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewReceipt(receiptDoc)}
+                    aria-label={t('expenses.receiptAria', { title: receiptDoc.title })}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-leaf transition active:scale-90"
+                  >
+                    <Paperclip className="size-5" />
+                  </button>
+                ) : null
+              })()}
               <button
                 type="button"
                 onClick={() => openEditExpense(expense)}
@@ -525,6 +564,7 @@ export default function Spese() {
           ))}
         </ul>
       )}
+      <DocumentPreview doc={previewReceipt} onClose={() => setPreviewReceipt(null)} />
     </div>
   )
 }

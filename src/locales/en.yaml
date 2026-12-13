@@ -36,6 +36,11 @@ settings:
   languageHint: "Change the interface language. Your choice stays saved on this device."
   currency: Currency
   currencyHint: "Currency used to display amounts in Expenses. Each expense keeps its own currency: totals are converted into this one at the day's rates."
+  theme: Theme
+  themeAuto: "Automatic (system)"
+  themeLight: Light
+  themeDark: Dark
+  themeHint: "\"Automatic\" follows the device preference; the choice is saved on this device."
 
 login:
   subtitle: "Shopping, pantry, expiry dates and family tasks."
@@ -378,6 +383,11 @@ chips:
 menu:
   subtitle: "Lunch and dinner for the week"
   thisWeek: "This week"
+  copyWeek: "Copy last week"
+  weekCopied: "{count} meals copied from last week"
+  weekCopyEmpty: "No meals to copy from last week"
+  repeatAria: "Repeat tomorrow: {title}"
+  repeated: "\"{title}\" repeated tomorrow"
   historyTitle: "Your tried-and-true dishes"
   lunch: Lunch
   dinner: Dinner
@@ -413,6 +423,9 @@ expenses:
   date: Date
   dueDate: "Payment due date (optional)"
   payBy: "pay by {date}"
+  receiptLabel: "Receipt/document"
+  receiptNone: "None"
+  receiptAria: "Open receipt: {title}"
   currencyLabel: "Expense currency"
   convertedHint: "Totals converted to {currency} (rates of {date})"
   updated: "Expense \"{title}\" updated"
@@ -587,6 +600,7 @@ contacts:
   docDeleteFailed: "Couldn't delete the document"
   docEmpty: "No documents yet. Add warranties, bills, contracts…"
   docOpen: Open
+  docPreviewUnavailable: "No preview available for this file: use Open to download it."
   docDeleteAria: "Delete {title}"
   docPickFileFirst: "Pick a file first (photo or PDF)."
   cat:

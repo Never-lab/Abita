@@ -43,6 +43,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Performance budget
+        run: npm run check-budget
+
       - name: Build Docker image
         run: docker build -t abita:ci .
 

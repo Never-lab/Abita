@@ -9,6 +9,9 @@ import { AuthProvider } from './lib/AuthContext.tsx'
 import { LocaleProvider } from './lib/LocaleContext.tsx'
 import { ToastProvider } from './components/Toast.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
+import { initTheme } from './lib/theme.ts'
+
+initTheme()
 
 const queryClient = new QueryClient({
   defaultOptions: {

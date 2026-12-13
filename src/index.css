@@ -69,6 +69,45 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dark mode: le utility Tailwind leggono queste variabili, quindi basta
+   ridefinirle. Override mirati per i componenti che usano colori letterali
+   (campi bianchi, bordi stone) per restare leggibili su fondo scuro. */
+:root[data-theme="dark"] {
+  --color-cream: #171310;
+  --color-paper: #241e19;
+  --color-ink: #f3ead9;
+  --color-leaf: #359e76;
+  --color-leaf-dark: #8fd8b6;
+  --color-leaf-soft: #1e2f26;
+  --color-clay: #e07a56;
+  --color-honey: #d9a13f;
+}
+:root[data-theme="dark"] .field {
+  background-color: #2b241e;
+  border-color: rgb(255 255 255 / 0.14);
+  color: var(--color-ink);
+}
+:root[data-theme="dark"] .btn-ghost {
+  background-color: #2b241e;
+  border-color: rgb(255 255 255 / 0.14);
+  color: var(--color-ink);
+}
+:root[data-theme="dark"] .card {
+  border-color: rgb(255 255 255 / 0.09);
+}
+:root[data-theme="dark"] .bg-white {
+  background-color: #2b241e;
+}
+:root[data-theme="dark"] .bg-stone-50,
+:root[data-theme="dark"] .bg-stone-100 {
+  background-color: rgb(255 255 255 / 0.06);
+}
+:root[data-theme="dark"] .border-stone-200,
+:root[data-theme="dark"] .border-stone-300,
+:root[data-theme="dark"] .divide-stone-100 > * {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);

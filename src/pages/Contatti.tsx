@@ -26,6 +26,7 @@ import {
   initials,
 } from '../lib/utils'
 import { Badge, EmptyState, Label, SectionTitle } from '../components/ui'
+import DocumentPreview from '../components/DocumentPreview'
 import { cn } from '../lib/cn'
 
 const CONTACT_TYPES: ContactType[] = ['emergency', 'professional', 'personal', 'other']
@@ -52,6 +53,7 @@ export default function Contatti() {
 
   // --- Documenti ---
   const [showDocForm, setShowDocForm] = useState(false)
+  const [previewDoc, setPreviewDoc] = useState<HouseholdDocument | null>(null)
   const [dTitle, setDTitle] = useState('')
   const [dCategory, setDCategory] = useState<DocumentCategory>('warranty')
   const [dExpiry, setDExpiry] = useState('')
@@ -474,15 +476,14 @@ export default function Contatti() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {url && (
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc(doc)}
                         className="btn-ghost !min-h-10 flex-1 !px-3 text-sm"
                       >
                         <ExternalLink className="size-4 text-leaf" />
                         {t('contacts.docOpen')}
-                      </a>
+                      </button>
                     )}
                     <button
                       type="button"
@@ -499,6 +500,7 @@ export default function Contatti() {
           </div>
         )}
       </div>
+      <DocumentPreview doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </div>
   )
 }

@@ -23,6 +23,7 @@ import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { SUPPORTED_LOCALES } from '../lib/i18n'
 import { persistCurrency, storedCurrency, supportedCurrencies } from '../lib/currency'
+import { persistTheme, storedTheme, type ThemeSetting } from '../lib/theme'
 import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/hooks'
 import { invalidate } from '../lib/actions'
 import { exportAllData, importAllData } from '../lib/backup'
@@ -43,6 +44,7 @@ export default function Altro() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const [currency, setCurrency] = useState(() => storedCurrency())
+  const [theme, setTheme] = useState<ThemeSetting>(() => storedTheme())
   const [exportBusy, setExportBusy] = useState(false)
   const [importFile, setImportFile] = useState<File | null>(null)
   const [importBusy, setImportBusy] = useState(false)
@@ -284,6 +286,25 @@ export default function Altro() {
           ))}
         </select>
         <p className="mt-2 text-xs text-stone-400">{t('settings.currencyHint')}</p>
+      </section>
+
+      <section className="md:max-w-2xl">
+        <SectionTitle>{t('settings.theme')}</SectionTitle>
+        <select
+          value={theme}
+          onChange={(e) => {
+            const next = e.target.value as ThemeSetting
+            setTheme(next)
+            persistTheme(next)
+          }}
+          aria-label={t('settings.theme')}
+          className="field md:max-w-64"
+        >
+          <option value="auto">{t('settings.themeAuto')}</option>
+          <option value="light">{t('settings.themeLight')}</option>
+          <option value="dark">{t('settings.themeDark')}</option>
+        </select>
+        <p className="mt-2 text-xs text-stone-400">{t('settings.themeHint')}</p>
       </section>
 
       <section>

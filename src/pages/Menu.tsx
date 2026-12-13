@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   ChevronLeft,
   ChevronRight,
+  Copy,
   Moon,
   Pencil,
   Plus,
@@ -252,6 +253,62 @@ export default function Menu() {
     )
   }
 
+  const copyEntryToDate = async (entry: MealEntry, targetDate: string) => {
+    await createRecord('meal_entries', {
+      entry_date: dateFieldValue(targetDate),
+      slot: entry.slot,
+      title: entry.title,
+      notes: entry.notes || undefined,
+      ingredients: entry.ingredients ?? [],
+      created_by: user?.id,
+    })
+  }
+
+  const onRepeatEntry = async (entry: MealEntry) => {
+    try {
+      await copyEntryToDate(entry, addDaysISO(dateFromField(entry.entry_date), 1))
+      invalidate(queryClient, 'meal_entries')
+      toast(t('menu.repeated', { title: entry.title }))
+    } catch {
+      toast(t('menu.saveFailed'), 'offline')
+    }
+  }
+
+  const onCopyPreviousWeek = async () => {
+    const prevStart = addDaysISO(weekStart, -7)
+    const prevDates = new Set(Array.from({ length: 7 }, (_, i) => addDaysISO(prevStart, i)))
+    const sources = (mealsQuery.data ?? []).filter((e) =>
+      prevDates.has(dateFromField(e.entry_date)),
+    )
+    if (sources.length === 0) {
+      toast(t('menu.weekCopyEmpty'), 'offline')
+      return
+    }
+    const existing = new Set(
+      (mealsQuery.data ?? []).map(
+        (e) => `${dateFromField(e.entry_date)}:${e.slot}:${normalizeName(e.title)}`,
+      ),
+    )
+    let copied = 0
+    try {
+      for (const source of sources) {
+        const targetDate = addDaysISO(dateFromField(source.entry_date), 7)
+        const key = `${targetDate}:${source.slot}:${normalizeName(source.title)}`
+        if (existing.has(key)) continue
+        await copyEntryToDate(source, targetDate)
+        existing.add(key)
+        copied++
+      }
+      invalidate(queryClient, 'meal_entries')
+      toast(
+        copied > 0 ? t('menu.weekCopied', { count: copied }) : t('menu.weekCopyEmpty'),
+        copied > 0 ? undefined : 'offline',
+      )
+    } catch {
+      toast(t('menu.saveFailed'), 'offline')
+    }
+  }
+
   const weekRangeLabel = `${formatDateIT(weekStart)} — ${formatDateIT(addDaysISO(weekStart, 6))}`
   const isCurrentWeek = weekStart === mondayOfISO(todayISO())
 
@@ -307,6 +364,14 @@ export default function Menu() {
                 >
                   <ShoppingCart className="size-4 shrink-0" />
                   {t('menu.addMissing')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void onRepeatEntry(entry)}
+                  aria-label={t('menu.repeatAria', { title: entry.title })}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-stone-500 transition active:scale-90 hover:text-leaf-dark"
+                >
+                  <Copy className="size-4.5" />
                 </button>
                 <button
                   type="button"
@@ -367,7 +432,17 @@ export default function Menu() {
         </div>
       </div>
 
-      <p className="text-sm font-medium capitalize text-stone-500">{weekRangeLabel}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-sm font-medium capitalize text-stone-500">{weekRangeLabel}</p>
+        <button
+          type="button"
+          onClick={() => void onCopyPreviousWeek()}
+          className="btn-ghost !min-h-10 !px-3.5 text-sm"
+        >
+          <Copy className="size-4" />
+          {t('menu.copyWeek')}
+        </button>
+      </div>
 
       {form && (
         <form onSubmit={onSubmit} className="card flex flex-col gap-3">
