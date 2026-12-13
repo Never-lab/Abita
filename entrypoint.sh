@@ -1,6 +1,14 @@
 #!/bin/sh
 set -e
 
+# Esegui come utente non-root: la prima volta (root) correggiamo la
+# proprietà del volume dati (Railway lo crea root-owned), poi ci
+# rieseguiamo come appuser per tutto il resto.
+if [ "$(id -u)" = "0" ]; then
+  chown -R appuser:appuser /pb_data 2>/dev/null || true
+  exec su-exec appuser "$0" "$@"
+fi
+
 PORT="${PORT:-8080}"
 mkdir -p /pb_data /pb_public
 

@@ -14,7 +14,7 @@ FROM alpine:3.21
 ARG PB_VERSION=0.40.6
 ARG TARGETARCH
 
-RUN apk add --no-cache ca-certificates nodejs sqlite unzip \
+RUN apk add --no-cache ca-certificates nodejs sqlite unzip su-exec \
   && wget -q -O /tmp/pocketbase.zip \
        "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
   && case "$TARGETARCH" in \
@@ -25,7 +25,11 @@ RUN apk add --no-cache ca-certificates nodejs sqlite unzip \
   && echo "$PB_SHA256  /tmp/pocketbase.zip" | sha256sum -c - \
   && unzip -o /tmp/pocketbase.zip -d /usr/local/bin \
   && chmod +x /usr/local/bin/pocketbase \
-  && rm /tmp/pocketbase.zip
+  && rm /tmp/pocketbase.zip \
+  && addgroup -S appuser \
+  && adduser -S appuser -G appuser -h /home/appuser \
+  && mkdir -p /pb_data /pb_hooks \
+  && chown -R appuser:appuser /pb_data /pb_hooks /home/appuser
 
 # La build Vite viene servita da PocketBase stesso (pb_public)
 COPY --from=build /app/dist /pb_public
