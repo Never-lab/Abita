@@ -37,6 +37,7 @@ abituali e categorie sono usciti da questa lista: sono fatti (vedi sotto).
 | Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
 | Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
 | Copertura alimentare + stime | ✅ | Ruoli multipli per prodotto con qualità (Nutri-Score/fibre/zuccheri); stati per gruppo con esempi; stime macro (kcal, proteine) |
+| Volantini offerte in spesa | ✅ | Upload foto/PDF del volantino, validità, selezione prodotti con prezzo offerta collegati alla lista |
 | Task ricorrenti | ✅ | 4 tipi di frequenza, assegnatario, storico |
 | Menu settimanale | ✅ | Ingredienti → spesa; niente ricette riutilizzabili |
 | Spese + saldi | ⚠️ | Split pari tra utenti; valuta impostabile (ISO 4217); niente modifica voce |
@@ -167,6 +168,14 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 - **Insight nutrizionali mirati**: in copertura sono già esposti qualità,
   avviso zuccheri alti e fibre per prodotto; restano target per persona
   (dimensione famiglia) e dettagli sale/fibra per gruppo.
+- **OCR assistito sui volantini**: Tesseract.js (OCR nel browser, supporta
+  l'italiano) può estrarre il testo dalla foto del volantino, ma scarica
+  motore + dati lingua alla prima esecuzione e su impaginazioni a colonne
+  con prezzi grafici l'abbinamento prodotto→prezzo resta da confermare a
+  mano. Nessuna API pubblica gratuita ufficiale delle catene italiane per
+  i volantini è nota: la selezione offerte resta manuale (con barcode→
+  Open Food Facts già automatizzato puntando lo scanner sui codici EAN
+  stampati sul volantino).
 - **Anteprima documenti in-app** (lightbox foto/PDF) e collegamento
   spesa ↔ scontrino fotografato.
 - **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.

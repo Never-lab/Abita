@@ -126,6 +126,30 @@ shopping:
   removedOffline: "Sei offline: verrà rimosso al ritorno della rete"
   nowInPantry: "«{name}» è ora in dispensa"
   actionFailed: "Operazione non riuscita. Riprova."
+  flyersTitle: "Volantini offerte"
+  flyersHint: "Carica la foto (o il PDF) del volantino di un supermercato, poi aggiungi alla spesa i prodotti in offerta che ti interessano."
+  flyerEmpty: "Nessun volantino per ora."
+  flyerMarket: Supermercato
+  flyerMarketPlaceholder: "Es. Conad, Coop, Esselunga…"
+  flyerFrom: "Valido dal (facoltativo)"
+  flyerUntil: "Valido fino (facoltativo)"
+  flyerFile: "Foto o PDF del volantino"
+  flyerFileHint: "Foto scattata al volantino cartaceo o PDF: massimo 10 MB."
+  flyerUpload: "Carica volantino"
+  flyerPickFileFirst: "Scegli prima la foto o il PDF del volantino"
+  flyerSaved: "Volantino di {market} salvato"
+  flyerSaveFailed: "Non sono riuscito a salvare il volantino"
+  flyerDeleted: "Volantino rimosso"
+  flyerDeleteFailed: "Non sono riuscito a rimuovere il volantino"
+  flyerOpen: Apri
+  flyerDeleteAria: "Rimuovi il volantino di {market}"
+  flyerExpired: Scaduto
+  flyerValidUntil: "fino al {date}"
+  flyerLinked: "{count} prodotti in lista da questo volantino"
+  flyerAddProduct: "Aggiungi un prodotto in offerta"
+  offerPrice: "Prezzo offerta"
+  offerPriceInvalid: "Inserisci un prezzo offerta valido"
+  offerBadge: "Offerta {price}"
 
 pantry:
   inHomeNone: Niente in dispensa

@@ -126,6 +126,30 @@ shopping:
   removedOffline: "Estás sin conexión: se eliminará al volver la red"
   nowInPantry: "\"{name}\" ya está en la despensa"
   actionFailed: "Algo ha salido mal. Inténtalo de nuevo."
+  flyersTitle: "Folletos de ofertas"
+  flyersHint: "Sube una foto (o un PDF) del folleto de un supermercado y añade a la lista las ofertas que te interesen."
+  flyerEmpty: "Aún no hay folletos."
+  flyerMarket: Supermercado
+  flyerMarketPlaceholder: "Ej.: Conad, Coop, Esselunga…"
+  flyerFrom: "Válido desde (opcional)"
+  flyerUntil: "Válido hasta (opcional)"
+  flyerFile: "Foto o PDF del folleto"
+  flyerFileHint: "Foto del folleto en papel o un PDF: máximo 10 MB."
+  flyerUpload: "Subir folleto"
+  flyerPickFileFirst: "Elige primero la foto o el PDF del folleto"
+  flyerSaved: "Folleto de {market} guardado"
+  flyerSaveFailed: "No he podido guardar el folleto"
+  flyerDeleted: "Folleto eliminado"
+  flyerDeleteFailed: "No he podido eliminar el folleto"
+  flyerOpen: Abrir
+  flyerDeleteAria: "Eliminar el folleto de {market}"
+  flyerExpired: Caducado
+  flyerValidUntil: "hasta el {date}"
+  flyerLinked: "{count} productos en la lista desde este folleto"
+  flyerAddProduct: "Añadir un producto en oferta"
+  offerPrice: "Precio de oferta"
+  offerPriceInvalid: "Introduce un precio de oferta válido"
+  offerBadge: "Oferta {price}"
 
 pantry:
   inHomeNone: Nada en la despensa

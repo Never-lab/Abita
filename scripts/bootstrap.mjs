@@ -827,6 +827,28 @@ async function main() {
     ],
   })
 
+  // Volantini offerte dei supermercati: foto/PDF caricati dalla spesa, da
+  // cui si selezionano i prodotti in offerta (shopping_items.flyer).
+  const flyers = await ensureCollection(token, {
+    name: 'flyers',
+    fields: [
+      text('supermarket', true),
+      {
+        name: 'file',
+        type: 'file',
+        maxSelect: 1,
+        maxSize: 10485760,
+        mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+      },
+      date('valid_from'),
+      date('valid_until'),
+      text('note'),
+      rel('added_by', usersId),
+    ],
+  })
+  await ensureField(token, 'shopping_items', rel('flyer', flyers.id))
+  await ensureField(token, 'shopping_items', num('offer_price'))
+
   // Memoria locale dei prodotti scansionati: se un EAN non è su Open Food
   // Facts, i dati inseriti a mano vengono salvati qui e ritrovati alla
   // prossima scansione dello stesso articolo.

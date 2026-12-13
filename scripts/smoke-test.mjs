@@ -335,6 +335,51 @@ async function main() {
     check('upload documento con file', false, err.message)
   }
 
+  // Volantino offerte: upload foto/PDF + voce spesa collegata con prezzo
+  let flyerId = null
+  let offerItemId = null
+  try {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      'base64',
+    )
+    const form = new FormData()
+    form.append('supermarket', `SMOKE volantino ${Date.now()}`)
+    form.append('file', new Blob([png], { type: 'image/png' }), 'volantino.png')
+    const uploadFlyer = await fetch(`${PB_URL}/api/collections/flyers/records`, {
+      method: 'POST',
+      headers: { Authorization: token },
+      body: form,
+    })
+    const flyerData = await uploadFlyer.json().catch(() => null)
+    if (uploadFlyer.ok && flyerData?.file) flyerId = flyerData.id
+    check(
+      'upload volantino con file',
+      uploadFlyer.ok && !!flyerData?.file,
+      `status ${uploadFlyer.status}`,
+    )
+
+    const offer = await api('/api/collections/shopping_items/records', {
+      method: 'POST',
+      token,
+      body: {
+        name: `SMOKE offerta ${Date.now()}`,
+        status: 'to_buy',
+        flyer: flyerId,
+        offer_price: 1.99,
+      },
+    })
+    if (offer.ok) offerItemId = offer.data.id
+    check(
+      'voce spesa collegata a volantino con prezzo offerta',
+      offer.ok && offer.data?.flyer === flyerId && Number(offer.data?.offer_price) === 1.99,
+      `status ${offer.status}`,
+    )
+  } catch (err) {
+    check('upload volantino con file', false, err.message)
+    check('voce spesa collegata a volantino con prezzo offerta', false, err.message)
+  }
+
   // Memoria locale prodotti per EAN (univoco)
   const known = await api('/api/collections/known_products/records', {
     method: 'POST',
@@ -426,6 +471,8 @@ async function main() {
   if (expenseId) await api(`/api/collections/expenses/records/${expenseId}`, { method: 'DELETE', token })
   if (contactId) await api(`/api/collections/contacts/records/${contactId}`, { method: 'DELETE', token })
   if (documentId) await api(`/api/collections/documents/records/${documentId}`, { method: 'DELETE', token })
+  if (offerItemId) await api(`/api/collections/shopping_items/records/${offerItemId}`, { method: 'DELETE', token })
+  if (flyerId) await api(`/api/collections/flyers/records/${flyerId}`, { method: 'DELETE', token })
   if (knownId) await api(`/api/collections/known_products/records/${knownId}`, { method: 'DELETE', token })
   check('pulizia record di test', true)
 

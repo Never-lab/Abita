@@ -90,6 +90,8 @@ export interface ShoppingPayload {
   note?: string
   category?: string
   added_by?: string
+  flyer?: string
+  offer_price?: number
 }
 
 /**
@@ -111,6 +113,15 @@ export async function addShoppingItem(
   if (payload.note) body.note = payload.note
   if (payload.category) body.category = payload.category
   if (payload.added_by) body.added_by = payload.added_by
+  if (payload.flyer) body.flyer = payload.flyer
+  if (
+    payload.offer_price !== undefined &&
+    payload.offer_price !== null &&
+    !Number.isNaN(payload.offer_price) &&
+    payload.offer_price > 0
+  ) {
+    body.offer_price = payload.offer_price
+  }
 
   const sentNow = await mutateOrQueue(
     { kind: 'create', collection: 'shopping_items', payload: body },

@@ -126,6 +126,30 @@ shopping:
   removedOffline: "You're offline: it will be removed when the connection returns"
   nowInPantry: "\"{name}\" is now in the pantry"
   actionFailed: "Something went wrong. Please try again."
+  flyersTitle: "Offer flyers"
+  flyersHint: "Upload a photo (or PDF) of a supermarket flyer, then add the offers you want to your shopping list."
+  flyerEmpty: "No flyers yet."
+  flyerMarket: Supermarket
+  flyerMarketPlaceholder: "E.g. Conad, Coop, Esselunga…"
+  flyerFrom: "Valid from (optional)"
+  flyerUntil: "Valid until (optional)"
+  flyerFile: "Flyer photo or PDF"
+  flyerFileHint: "Photo of the paper flyer or a PDF: maximum 10 MB."
+  flyerUpload: "Upload flyer"
+  flyerPickFileFirst: "Pick the flyer photo or PDF first"
+  flyerSaved: "{market} flyer saved"
+  flyerSaveFailed: "I could not save the flyer"
+  flyerDeleted: "Flyer removed"
+  flyerDeleteFailed: "I could not remove the flyer"
+  flyerOpen: Open
+  flyerDeleteAria: "Remove the {market} flyer"
+  flyerExpired: Expired
+  flyerValidUntil: "until {date}"
+  flyerLinked: "{count} items on the list from this flyer"
+  flyerAddProduct: "Add an offer product"
+  offerPrice: "Offer price"
+  offerPriceInvalid: "Enter a valid offer price"
+  offerBadge: "Offer {price}"
 
 pantry:
   inHomeNone: Nothing in the pantry

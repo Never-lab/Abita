@@ -54,7 +54,18 @@ export interface ShoppingItem extends BaseRecord {
   added_by?: string
   bought_at?: string
   sort_order?: number
-  expand?: { category?: Category; added_by?: AppUser }
+  flyer?: string
+  offer_price?: number
+  expand?: { category?: Category; added_by?: AppUser; flyer?: Flyer }
+}
+
+export interface Flyer extends BaseRecord {
+  supermarket: string
+  file?: string
+  valid_from?: string
+  valid_until?: string
+  note?: string
+  added_by?: string
 }
 
 export interface ProductRole {

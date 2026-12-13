@@ -1,18 +1,23 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Bookmark,
   BookmarkCheck,
+  CalendarClock,
   Check,
   ChevronDown,
   Circle,
+  ExternalLink,
+  FileText,
   LayoutTemplate,
+  Newspaper,
   PackagePlus,
   Pencil,
   Plus,
   ShoppingCart,
   Sparkles,
   Star,
+  Tag,
   Trash2,
   Undo2,
   X,
@@ -30,23 +35,40 @@ import {
 } from '../lib/actions'
 import { mutateOrQueue } from '../lib/queue'
 import { computeHabits } from '../lib/habits'
-import type {
-  Category,
-  FrequentItem,
-  KnownProduct,
-  ShoppingItem,
-  ShoppingTemplate,
-  TemplateItem,
+import {
+  pb,
+  type Category,
+  type Flyer,
+  type FrequentItem,
+  type KnownProduct,
+  type ShoppingItem,
+  type ShoppingTemplate,
+  type TemplateItem,
 } from '../lib/pb'
-import { formatQuantity, normalizeName } from '../lib/utils'
-import { categoryDisplayName, EmptyState, Label, SectionTitle } from '../components/ui'
+import {
+  dateFieldValue,
+  dateFromField,
+  daysUntil,
+  formatDateIT,
+  formatQuantity,
+  normalizeName,
+} from '../lib/utils'
+import { formatMoney, storedCurrency } from '../lib/currency'
+import { localeTag } from '../lib/i18n'
+import { Badge, categoryDisplayName, EmptyState, Label, SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
+
+function isImageFile(fileName?: string): boolean {
+  return !!fileName && /\.(jpe?g|png|webp|gif)$/i.test(fileName)
+}
 
 export default function Spesa() {
   const { user } = useAuth()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const [currency] = useState(() => storedCurrency())
+  const money = (value: number) => formatMoney(value, localeTag(locale), currency)
 
   const [showForm, setShowForm] = useState(false)
   const [showBought, setShowBought] = useState(false)
@@ -63,10 +85,24 @@ export default function Spesa() {
   const [fUnit, setFUnit] = useState('')
   const [fCategoryId, setFCategoryId] = useState('')
   const [fFavorite, setFFavorite] = useState(false)
+  const [showFlyerForm, setShowFlyerForm] = useState(false)
+  const [flyerMarket, setFlyerMarket] = useState('')
+  const [flyerFrom, setFlyerFrom] = useState('')
+  const [flyerUntil, setFlyerUntil] = useState('')
+  const [flyerFile, setFlyerFile] = useState<File | null>(null)
+  const [flyerBusy, setFlyerBusy] = useState(false)
+  const flyerInputRef = useRef<HTMLInputElement>(null)
+  const [openFlyerId, setOpenFlyerId] = useState<string | null>(null)
+  const [ofName, setOfName] = useState('')
+  const [ofQuantity, setOfQuantity] = useState('')
+  const [ofUnit, setOfUnit] = useState('')
+  const [ofPrice, setOfPrice] = useState('')
+  const [offerBusy, setOfferBusy] = useState(false)
 
   const shoppingQuery = useCollection<ShoppingItem>('shopping_items', {
-    expand: 'category,added_by',
+    expand: 'category,added_by,flyer',
   })
+  const flyersQuery = useCollection<Flyer>('flyers')
   const frequentQuery = useCollection<FrequentItem>('frequent_items', {
     sort: '-is_favorite,-last_used_at',
     expand: 'category',
@@ -97,6 +133,21 @@ export default function Spesa() {
   )
   const categories = categoriesQuery.data ?? []
   const frequent = frequentQuery.data ?? []
+
+  // Volantini validi prima (scadenza più vicina), poi quelli senza scadenza,
+  // gli scaduti in fondo.
+  const flyers = useMemo(() => {
+    const rank = (f: Flyer) => {
+      const until = dateFromField(f.valid_until)
+      if (!until) return 2
+      return daysUntil(until) < 0 ? 3 : 1
+    }
+    return [...(flyersQuery.data ?? [])].sort((a, b) => {
+      const byRank = rank(a) - rank(b)
+      if (byRank !== 0) return byRank
+      return (dateFromField(a.valid_until) ?? '').localeCompare(dateFromField(b.valid_until) ?? '')
+    })
+  }, [flyersQuery.data])
 
   const groups = useMemo(() => {
     const byKey = new Map<string, { label: string; icon?: string; sortOrder: number; items: ShoppingItem[] }>()
@@ -359,6 +410,106 @@ export default function Spesa() {
       toast(t('shopping.actionFailed'), 'offline')
     }
   }
+
+  const resetFlyerForm = () => {
+    setFlyerMarket('')
+    setFlyerFrom('')
+    setFlyerUntil('')
+    setFlyerFile(null)
+    if (flyerInputRef.current) flyerInputRef.current.value = ''
+    setShowFlyerForm(false)
+  }
+
+  const onSubmitFlyer = async (e: FormEvent) => {
+    e.preventDefault()
+    const market = flyerMarket.trim()
+    if (!market) return
+    if (!flyerFile) {
+      toast(t('shopping.flyerPickFileFirst'), 'offline')
+      return
+    }
+    setFlyerBusy(true)
+    try {
+      const formData = new FormData()
+      formData.append('supermarket', market)
+      if (flyerFrom) formData.append('valid_from', dateFieldValue(flyerFrom))
+      if (flyerUntil) formData.append('valid_until', dateFieldValue(flyerUntil))
+      if (user?.id) formData.append('added_by', user.id)
+      formData.append('file', flyerFile)
+      await pb.collection('flyers').create(formData)
+      invalidate(queryClient, 'flyers')
+      toast(t('shopping.flyerSaved', { market }))
+      resetFlyerForm()
+    } catch {
+      toast(t('shopping.flyerSaveFailed'), 'offline')
+    } finally {
+      setFlyerBusy(false)
+    }
+  }
+
+  const onDeleteFlyer = async (flyer: Flyer) => {
+    try {
+      // Sgancia prima le voci in lista: restano in spesa (con il prezzo
+      // offerta), ma non puntano più a un volantino inesistente.
+      for (const item of items.filter((i) => i.flyer === flyer.id)) {
+        await updateRecord('shopping_items', item.id, { flyer: '' })
+      }
+      await deleteRecord('flyers', flyer.id)
+      invalidate(queryClient, 'flyers')
+      invalidate(queryClient, 'shopping_items')
+      if (openFlyerId === flyer.id) setOpenFlyerId(null)
+      toast(t('shopping.flyerDeleted'))
+    } catch {
+      toast(t('shopping.flyerDeleteFailed'), 'offline')
+    }
+  }
+
+  const resetOfferForm = () => {
+    setOfName('')
+    setOfQuantity('')
+    setOfUnit('')
+    setOfPrice('')
+  }
+
+  const onSubmitOffer = async (e: FormEvent, flyer: Flyer) => {
+    e.preventDefault()
+    const trimmed = ofName.trim()
+    if (!trimmed) return
+    const price = Number(ofPrice.trim().replace(',', '.'))
+    if (!Number.isFinite(price) || price <= 0) {
+      toast(t('shopping.offerPriceInvalid'), 'offline')
+      return
+    }
+    if (alreadyActive(trimmed)) {
+      toast(t('common.alreadyInList', { name: trimmed }))
+      return
+    }
+    setOfferBusy(true)
+    try {
+      const qty = ofQuantity.trim() ? Number(ofQuantity.trim().replace(',', '.')) : undefined
+      const sentNow = await addShoppingItem(queryClient, {
+        name: trimmed,
+        quantity: qty,
+        unit: ofUnit.trim() || undefined,
+        offer_price: price,
+        flyer: flyer.id,
+        added_by: user?.id,
+      })
+      toast(
+        sentNow ? t('shopping.added', { name: trimmed }) : t('shopping.addedOffline'),
+        sentNow ? 'ok' : 'offline',
+      )
+      // Form aperto per aggiungere subito la prossima offerta dal volantino.
+      resetOfferForm()
+    } finally {
+      setOfferBusy(false)
+    }
+  }
+
+  const flyerFileUrl = (flyer: Flyer, thumb = false) =>
+    flyer.file
+      ? pb.files.getUrl(flyer, flyer.file, thumb ? { thumb: '300x300' } : undefined)
+      : ''
 
   const loading =
     shoppingQuery.isLoading || frequentQuery.isLoading || categoriesQuery.isLoading
@@ -649,6 +800,227 @@ export default function Spesa() {
         </section>
       )}
 
+      <section>
+        <SectionTitle
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                if (showFlyerForm) resetFlyerForm()
+                else setShowFlyerForm(true)
+              }}
+              className="btn-ghost !min-h-10 !px-3.5 text-sm"
+            >
+              {showFlyerForm ? <X className="size-4" /> : <Plus className="size-4" />}
+              {t('shopping.flyerUpload')}
+            </button>
+          }
+        >
+          {t('shopping.flyersTitle')}
+        </SectionTitle>
+        <p className="mb-3 text-sm text-stone-500">{t('shopping.flyersHint')}</p>
+
+        {showFlyerForm && (
+          <form onSubmit={onSubmitFlyer} className="card mb-4 flex flex-col gap-3 md:grid md:grid-cols-2">
+            <div className="md:col-span-2">
+              <Label>{t('shopping.flyerMarket')}</Label>
+              <input
+                autoFocus
+                value={flyerMarket}
+                onChange={(e) => setFlyerMarket(e.target.value)}
+                placeholder={t('shopping.flyerMarketPlaceholder')}
+                className="field"
+                required
+              />
+            </div>
+            <div>
+              <Label>{t('shopping.flyerFrom')}</Label>
+              <input
+                type="date"
+                value={flyerFrom}
+                onChange={(e) => setFlyerFrom(e.target.value)}
+                className="field"
+              />
+            </div>
+            <div>
+              <Label>{t('shopping.flyerUntil')}</Label>
+              <input
+                type="date"
+                value={flyerUntil}
+                onChange={(e) => setFlyerUntil(e.target.value)}
+                className="field"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label>{t('shopping.flyerFile')}</Label>
+              <input
+                ref={flyerInputRef}
+                type="file"
+                accept="image/*,application/pdf"
+                onChange={(e) => setFlyerFile(e.target.files?.[0] ?? null)}
+                className="field"
+              />
+              <p className="mt-1.5 text-xs text-stone-400">{t('shopping.flyerFileHint')}</p>
+              {flyerFile && (
+                <p className="mt-1 truncate text-sm font-medium text-ink">{flyerFile.name}</p>
+              )}
+            </div>
+            <button type="submit" disabled={flyerBusy} className="btn-primary w-full md:col-span-2">
+              <Newspaper className="size-5" />
+              {t('shopping.flyerUpload')}
+            </button>
+          </form>
+        )}
+
+        {flyersQuery.isLoading ? (
+          <p className="py-6 text-center text-sm text-stone-400">{t('common.loading')}</p>
+        ) : flyers.length === 0 ? (
+          <EmptyState>{t('shopping.flyerEmpty')}</EmptyState>
+        ) : (
+          <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {flyers.map((flyer) => {
+              const until = dateFromField(flyer.valid_until)
+              const days = until ? daysUntil(until) : null
+              const expired = days !== null && days < 0
+              const url = flyerFileUrl(flyer)
+              const thumb = flyerFileUrl(flyer, true)
+              const linked = items.filter((i) => i.flyer === flyer.id).length
+              const isOpen = openFlyerId === flyer.id
+              return (
+                <article key={flyer.id} className="card flex flex-col gap-2.5">
+                  <div className="flex items-start gap-3">
+                    {isImageFile(flyer.file) && thumb ? (
+                      <img
+                        src={thumb}
+                        alt=""
+                        loading="lazy"
+                        className="size-14 shrink-0 rounded-2xl bg-stone-100 object-cover"
+                      />
+                    ) : (
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-dark">
+                        <FileText className="size-6" />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold leading-snug text-ink">{flyer.supermarket}</p>
+                      {until && (
+                        <p
+                          className={cn(
+                            'mt-1 flex items-center gap-1.5 text-sm font-medium',
+                            expired ? 'text-red-600' : 'text-stone-500',
+                          )}
+                        >
+                          <CalendarClock className="size-4 shrink-0" />
+                          {expired
+                            ? `${t('shopping.flyerExpired')} · ${formatDateIT(until)}`
+                            : t('shopping.flyerValidUntil', { date: formatDateIT(until) })}
+                        </p>
+                      )}
+                      {linked > 0 && (
+                        <p className="mt-0.5 text-xs font-medium text-leaf-dark">
+                          {t('shopping.flyerLinked', { count: linked })}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void onDeleteFlyer(flyer)}
+                      aria-label={t('shopping.flyerDeleteAria', { market: flyer.supermarket })}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-stone-400 transition active:scale-90 active:text-red-600"
+                    >
+                      <Trash2 className="size-5" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {url && (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-ghost !min-h-10 flex-1 !px-3 text-sm"
+                      >
+                        <ExternalLink className="size-4" />
+                        {t('shopping.flyerOpen')}
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isOpen) {
+                          setOpenFlyerId(null)
+                          resetOfferForm()
+                        } else {
+                          setOpenFlyerId(flyer.id)
+                        }
+                      }}
+                      aria-expanded={isOpen}
+                      className="btn-ghost !min-h-10 flex-1 !px-3 text-sm"
+                    >
+                      <Tag className="size-4" />
+                      {t('shopping.flyerAddProduct')}
+                    </button>
+                  </div>
+                  {isOpen && (
+                    <form
+                      onSubmit={(e) => void onSubmitOffer(e, flyer)}
+                      className="flex flex-col gap-2 border-t border-stone-100 pt-3"
+                    >
+                      <div>
+                        <Label>{t('shopping.product')}</Label>
+                        <input
+                          autoFocus
+                          value={ofName}
+                          onChange={(e) => setOfName(e.target.value)}
+                          placeholder={t('shopping.productPlaceholder')}
+                          className="field"
+                          required
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label>{t('shopping.quantity')}</Label>
+                          <input
+                            value={ofQuantity}
+                            onChange={(e) => setOfQuantity(e.target.value)}
+                            inputMode="decimal"
+                            placeholder="2"
+                            className="field"
+                          />
+                        </div>
+                        <div>
+                          <Label>{t('shopping.unit')}</Label>
+                          <input
+                            value={ofUnit}
+                            onChange={(e) => setOfUnit(e.target.value)}
+                            placeholder={t('shopping.unitPlaceholder')}
+                            className="field"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label>{t('shopping.offerPrice')}</Label>
+                        <input
+                          value={ofPrice}
+                          onChange={(e) => setOfPrice(e.target.value)}
+                          inputMode="decimal"
+                          placeholder="1,99"
+                          className="field"
+                          required
+                        />
+                      </div>
+                      <button type="submit" disabled={offerBusy} className="btn-primary w-full">
+                        <ShoppingCart className="size-5" />
+                        {t('shopping.addToList')}
+                      </button>
+                    </form>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
       {loading ? (
         <p className="py-10 text-center text-sm text-stone-400">{t('common.loading')}</p>
       ) : toBuy.length === 0 ? (
@@ -689,6 +1061,16 @@ export default function Spesa() {
                       </p>
                       {item.note && (
                         <p className="truncate text-sm text-stone-400">{item.note}</p>
+                      )}
+                      {(item.offer_price ?? 0) > 0 && (
+                        <p className="mt-1 flex flex-wrap items-center gap-1">
+                          <Badge tone="amber">
+                            {t('shopping.offerBadge', { price: money(item.offer_price ?? 0) })}
+                          </Badge>
+                          {item.expand?.flyer?.supermarket && (
+                            <Badge tone="stone">{item.expand.flyer.supermarket}</Badge>
+                          )}
+                        </p>
                       )}
                     </div>
                     <button
