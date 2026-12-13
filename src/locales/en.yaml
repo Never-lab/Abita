@@ -80,6 +80,7 @@ home:
   andOthers: "{count} more items…"
   suggestionsTitle: "Suggested for you"
   flyersExpiringTitle: "Flyers expiring"
+  docsExpiringTitle: "Documents expiring"
   flyerExpiresToday: "Last day: {date}"
   flyerExpiresTomorrow: "Expires tomorrow ({date}): grab the offers today"
   suggestionFrequent: "bought {count} times"

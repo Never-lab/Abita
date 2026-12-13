@@ -80,6 +80,7 @@ home:
   andOthers: "y {count} artículos más…"
   suggestionsTitle: "Sugerido para ti"
   flyersExpiringTitle: "Folletos que caducan"
+  docsExpiringTitle: "Documentos que vencen"
   flyerExpiresToday: "Último día: {date}"
   flyerExpiresTomorrow: "Caduca mañana ({date}): aprovecha las ofertas hoy"
   suggestionFrequent: "comprado {count} veces"

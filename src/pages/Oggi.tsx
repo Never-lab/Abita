@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CalendarClock,
   Check,
+  FileText,
   ListChecks,
   Newspaper,
   Package,
@@ -18,7 +19,7 @@ import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
 import { addShoppingItem, cleanupExpiredFlyers, completeTask, finishPantryItem } from '../lib/actions'
 import { computeHabits, normalizeProductName, suggestRestock, suggestVariety } from '../lib/habits'
-import type { Flyer, FrequentItem, KnownProduct, PantryItem, ShoppingItem, Task } from '../lib/pb'
+import type { Flyer, FrequentItem, HouseholdDocument, KnownProduct, PantryItem, ShoppingItem, Task } from '../lib/pb'
 import {
   dateFromField,
   daysUntil,
@@ -58,6 +59,7 @@ export default function Oggi() {
   })
   const knownQuery = useCollection<KnownProduct>('known_products')
   const flyersQuery = useCollection<Flyer>('flyers')
+  const documentsQuery = useCollection<HouseholdDocument>('documents')
 
   // Volantini scaduti: eliminati alla prima apertura (stessa pulizia lato
   // bootstrap a ogni avvio del container).
@@ -88,6 +90,14 @@ export default function Oggi() {
       return days === 0 || days === 1
     })
     .sort((a, b) => a.until.localeCompare(b.until))
+  // Documenti (garanzie, bollette, contratti) in scadenza entro 30 giorni,
+  // inclusi quelli già scaduti: prima i più urgenti.
+  const expiringDocs = (documentsQuery.data ?? [])
+    .filter((d) => {
+      const exp = dateFromField(d.expiry_date)
+      return exp && daysUntil(exp) <= 30
+    })
+    .sort((a, b) => dateFromField(a.expiry_date).localeCompare(dateFromField(b.expiry_date)))
   const toBuy = (shoppingQuery.data ?? [])
     .filter((s) => s.status === 'to_buy')
     .sort((a, b) => (a.created ?? a.id).localeCompare(b.created ?? b.id))
@@ -349,6 +359,49 @@ export default function Oggi() {
               </ul>
             )}
           </section>
+
+          {expiringDocs.length > 0 && (
+            <section className="lg:col-span-2">
+              <SectionTitle
+                action={
+                  <Link to="/contacts" className="flex items-center gap-1 text-sm font-semibold text-leaf">
+                    {t('nav.contacts')} <ArrowRight className="size-4" />
+                  </Link>
+                }
+              >
+                {t('home.docsExpiringTitle')}
+              </SectionTitle>
+              <ul className="flex flex-col gap-2.5">
+                {expiringDocs.slice(0, 5).map((doc) => {
+                  const exp = dateFromField(doc.expiry_date)
+                  const expired = isExpired(exp)
+                  return (
+                    <li key={doc.id} className="card flex items-center gap-3">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                        <FileText className="size-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-ink">{doc.title}</p>
+                        <p
+                          className={
+                            expired
+                              ? 'text-sm font-semibold text-red-600'
+                              : 'text-sm font-medium text-honey'
+                          }
+                        >
+                          {expiryLabel(exp)}
+                          {doc.category ? ` · ${t(`contacts.cat.${doc.category}`)}` : ''}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold text-stone-400">
+                        {formatDateIT(exp)}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
           {expiringFlyers.length > 0 && (
             <section className="lg:col-span-2">
