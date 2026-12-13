@@ -243,7 +243,7 @@ more:
 scanner:
   title: Scan the product
   closeAria: "Close scanner"
-  hint: "Frame the barcode on the package"
+  hint: "Frame the barcode — including the one on the side with the expiry date"
   manualPlaceholder: "Or type the EAN code"
   manualAria: "Manual barcode"
   useCode: "Use code"

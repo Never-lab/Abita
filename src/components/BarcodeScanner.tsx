@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { BrowserMultiFormatReader, type IScannerControls } from '@zxing/browser'
+import {
+  BarcodeFormat,
+  BrowserMultiFormatReader,
+  type IScannerControls,
+} from '@zxing/browser'
+import { DecodeHintType } from '@zxing/library'
 import { Keyboard, X } from 'lucide-react'
 import { useLocale } from '../lib/LocaleContext'
 
@@ -31,11 +36,30 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
       return
     }
 
-    const reader = new BrowserMultiFormatReader()
+    // Formati espliciti inclusi DataMatrix/QR (codici 2D GS1 con scadenza
+    // sul lato/fondo della confezione) + TRY_HARDER per codici piccoli.
+    const hints = new Map<DecodeHintType, unknown>()
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+      BarcodeFormat.EAN_13,
+      BarcodeFormat.UPC_A,
+      BarcodeFormat.EAN_8,
+      BarcodeFormat.CODE_128,
+      BarcodeFormat.QR_CODE,
+      BarcodeFormat.DATA_MATRIX,
+      BarcodeFormat.AZTEC,
+    ])
+    hints.set(DecodeHintType.TRY_HARDER, true)
+    const reader = new BrowserMultiFormatReader(hints)
     const start = async () => {
       try {
-        const controls = await reader.decodeFromVideoDevice(
-          undefined,
+        const controls = await reader.decodeFromConstraints(
+          {
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+          },
           videoRef.current ?? undefined,
           (result, _err, ctrls) => {
             if (result && !cancelled) {
@@ -82,7 +106,7 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
     const raw = manualCode.trim()
     // Incollare un codice GS1 (da un QR 2D) deve passare così com'è:
     // contiene anche la scadenza. Il codice puro invece va ripulito.
-    if (raw.includes('(')) {
+    if (raw.includes('(') || /^01\d{14}(17\d{6}|\x1d17\d{6})/.test(raw)) {
       onDetected(raw)
       return
     }
@@ -90,9 +114,10 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
     if (code.length >= 8) onDetected(code)
   }
 
-  const manualValid = manualCode.includes('(')
-    ? manualCode.trim().length >= 10
-    : manualCode.replace(/\D/g, '').length >= 8
+  const manualValid =
+    manualCode.includes('(') || /^01\d{14}(17\d{6}|\x1d17\d{6})/.test(manualCode.trim())
+      ? manualCode.trim().length >= 16
+      : manualCode.replace(/\D/g, '').length >= 8
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black/90" role="dialog" aria-label={t('scanner.title')}>

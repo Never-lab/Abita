@@ -12,6 +12,17 @@ export interface BarcodeProduct {
   foodGroup: string
 }
 
+/**
+ * Forma canonica del codice: un GTIN-14 con indicatore 0 (quello dentro i
+ * codici GS1 2D) equivale all'EAN-13 senza lo zero iniziale. Canonicalizzare
+ * evita che la stessa confezione risulti "diversa" tra scansione EAN e GS1.
+ */
+export function canonicalBarcode(raw: string): string {
+  const digits = raw.replace(/\D/g, '')
+  if (digits.length === 14 && digits.startsWith('0')) return digits.slice(1)
+  return digits
+}
+
 const FIELDS = [
   'product_name_it',
   'product_name',
@@ -64,7 +75,7 @@ export function normalizeQuantity(
  * non esiste nel database (molti prodotti piccoli non sono presenti).
  */
 export async function lookupBarcode(rawCode: string): Promise<BarcodeProduct | null> {
-  const code = rawCode.replace(/\D/g, '')
+  const code = canonicalBarcode(rawCode)
   if (code.length < 8) throw new Error('Codice troppo corto: deve avere almeno 8 cifre')
 
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`

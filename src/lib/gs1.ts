@@ -63,6 +63,31 @@ export function parseGs1(raw: string): Gs1Parse {
     return out
   }
 
+  // Formato grezzo sequenziale senza parentesi né FNC1:
+  // 01<GTIN-14>17<YYMMDD>10<lotto…>
+  if (/^01\d{14}/.test(text)) {
+    out.gtin = text.slice(2, 16)
+    let i = 16
+    while (i + 1 < text.length) {
+      if (text[i] === '\x1d') {
+        i++
+        continue
+      }
+      const ai = text.slice(i, i + 2)
+      if (ai === '17') {
+        out.expiryISO = gs1DateToISO(text.slice(i + 2, i + 8))
+        i += 8
+        continue
+      }
+      if (ai === '10') {
+        out.lot = text.slice(i + 2).split('\x1d')[0] || undefined
+        break
+      }
+      break
+    }
+    return out
+  }
+
   return out
 }
 

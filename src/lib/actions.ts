@@ -1,18 +1,28 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { pb, type KnownProduct, type PantryItem, type ShoppingItem, type Task, type TemplateItem } from './pb'
+import { canonicalBarcode } from './barcode'
 import { createRecord, updateRecord, deleteRecord } from './hooks'
 import { mutateOrQueue } from './queue'
 import { computeNextDue, dateFieldValue, normalizeName, todayISO } from './utils'
 
 /** Cerca un prodotto nella memoria locale per codice a barre. */
 export async function findKnownProduct(barcode: string): Promise<KnownProduct | null> {
-  const code = barcode.replace(/\D/g, '')
+  const code = canonicalBarcode(barcode)
   if (code.length < 8) return null
   try {
     const res = await pb.collection('known_products').getList(1, 1, {
       filter: `barcode = "${code}"`,
     })
-    return (res.items[0] as KnownProduct | undefined) ?? null
+    const hit = res.items[0] as KnownProduct | undefined
+    if (hit) return hit
+    // Fallback: record salvato prima della canonicalizzazione in forma GTIN-14
+    if (code.length === 13) {
+      const res14 = await pb.collection('known_products').getList(1, 1, {
+        filter: `barcode = "0${code}"`,
+      })
+      return (res14.items[0] as KnownProduct | undefined) ?? null
+    }
+    return null
   } catch {
     return null
   }
@@ -32,7 +42,7 @@ export interface RememberProductInput {
 
 /** Salva/aggiorna un prodotto nella memoria locale (upsert per barcode). */
 export async function rememberProduct(input: RememberProductInput): Promise<void> {
-  const code = input.barcode.replace(/\D/g, '')
+  const code = canonicalBarcode(input.barcode)
   const name = input.name.trim()
   if (code.length < 8 || !name) return
   const payload: Record<string, unknown> = { barcode: code, name }

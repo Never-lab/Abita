@@ -243,7 +243,7 @@ more:
 scanner:
   title: Escanea el producto
   closeAria: "Cerrar escáner"
-  hint: "Encuadra el código de barras del envase"
+  hint: "Encuadra el código de barras, también el del lateral con la fecha de caducidad"
   manualPlaceholder: "O escribe el código EAN"
   manualAria: "Código de barras manual"
   useCode: "Usar código"

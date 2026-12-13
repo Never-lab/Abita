@@ -243,7 +243,7 @@ more:
 scanner:
   title: Scansiona il prodotto
   closeAria: "Chiudi scanner"
-  hint: "Inquadra il codice a barre sulla confezione"
+  hint: "Inquadra il codice a barre — anche quello sul lato con la data di scadenza"
   manualPlaceholder: "Oppure digita il codice EAN"
   manualAria: "Codice a barre manuale"
   useCode: "Usa codice"
