@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpenText,
@@ -28,13 +28,7 @@ import { useCollection, createRecord, updateRecord, deleteRecord } from '../lib/
 import { invalidate } from '../lib/actions'
 import { exportAllData, importAllData } from '../lib/backup'
 import { useToast } from '../components/Toast'
-import type {
-  Category,
-  FrequentItem,
-  KnownProduct,
-  PantryItem,
-  ShoppingItem,
-} from '../lib/pb'
+import { pb, type AppMeta, type AppUser, type Category, type FrequentItem, type KnownProduct, type PantryItem, type ShoppingItem } from '../lib/pb'
 import { categoryDisplayName, Label, SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
 
@@ -45,6 +39,38 @@ export default function Altro() {
   const queryClient = useQueryClient()
   const [currency, setCurrency] = useState(() => storedCurrency())
   const [theme, setTheme] = useState<ThemeSetting>(() => storedTheme())
+  const [familySizeInput, setFamilySizeInput] = useState('')
+  const [familySizeBusy, setFamilySizeBusy] = useState(false)
+  const usersQuery = useCollection<AppUser>('users')
+  const metaQuery = useCollection<AppMeta>('app_meta', { filter: "key = 'family_size'" })
+
+  useEffect(() => {
+    const saved = metaQuery.data?.[0]?.value
+    if (saved) setFamilySizeInput(saved)
+  }, [metaQuery.data])
+
+  const onSaveFamilySize = async () => {
+    const n = parseInt(familySizeInput, 10)
+    if (!Number.isFinite(n) || n < 1 || n > 20) {
+      toast(t('settings.familySizeInvalid'), 'offline')
+      return
+    }
+    setFamilySizeBusy(true)
+    try {
+      const existing = metaQuery.data?.[0]
+      if (existing) {
+        await pb.collection('app_meta').update(existing.id, { value: String(n) })
+      } else {
+        await pb.collection('app_meta').create({ key: 'family_size', value: String(n) })
+      }
+      invalidate(queryClient, 'app_meta')
+      toast(t('settings.familySizeSaved'))
+    } catch {
+      toast(t('common.saveFailed'), 'offline')
+    } finally {
+      setFamilySizeBusy(false)
+    }
+  }
   const [exportBusy, setExportBusy] = useState(false)
   const [importFile, setImportFile] = useState<File | null>(null)
   const [importBusy, setImportBusy] = useState(false)
@@ -305,6 +331,32 @@ export default function Altro() {
           <option value="dark">{t('settings.themeDark')}</option>
         </select>
         <p className="mt-2 text-xs text-stone-400">{t('settings.themeHint')}</p>
+      </section>
+
+      <section className="md:max-w-2xl">
+        <SectionTitle>{t('settings.familySize')}</SectionTitle>
+        <div className="flex gap-2">
+          <input
+            type="number"
+            min={1}
+            max={20}
+            inputMode="numeric"
+            value={familySizeInput}
+            onChange={(e) => setFamilySizeInput(e.target.value)}
+            placeholder={String(usersQuery.data?.length ?? 2)}
+            aria-label={t('settings.familySize')}
+            className="field min-w-0 flex-1 md:max-w-40"
+          />
+          <button
+            type="button"
+            onClick={() => void onSaveFamilySize()}
+            disabled={familySizeBusy}
+            className="btn-primary shrink-0 !min-h-11 !px-4 text-sm disabled:opacity-40"
+          >
+            {t('common.save')}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-stone-400">{t('settings.familySizeHint')}</p>
       </section>
 
       <section>

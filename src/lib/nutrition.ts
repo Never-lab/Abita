@@ -289,6 +289,9 @@ export interface CoverageGroup {
   poorCount: number
   examples: string[]
   status: 'good' | 'present' | 'missing'
+  /** Media per 100g sui prodotti del gruppo con etichetta (undefined se nessuno). */
+  avgFiber?: number
+  avgSalt?: number
 }
 
 export interface Coverage {
@@ -314,7 +317,13 @@ export function computeCoverage(items: PantryItem[]): Coverage {
         count: 0,
         goodCount: 0,
         poorCount: 0,
-        entries: [] as Array<{ name: string; quality: QualityLevel; weight: number }>,
+        entries: [] as Array<{
+          name: string
+          quality: QualityLevel
+          weight: number
+          fiber?: number
+          salt?: number
+        }>,
       },
     ]),
   )
@@ -333,7 +342,13 @@ export function computeCoverage(items: PantryItem[]): Coverage {
       entry.count++
       if (quality === 'good') entry.goodCount++
       if (quality === 'poor') entry.poorCount++
-      entry.entries.push({ name: item.name, quality, weight: role.weight })
+      entry.entries.push({
+        name: item.name,
+        quality,
+        weight: role.weight,
+        fiber: signalNum(item.nutriments, ['fiber_100g']),
+        salt: signalNum(item.nutriments, ['salt_100g']),
+      })
     }
   }
   const groups: CoverageGroup[] = FOOD_GROUPS.map((g) => {
@@ -345,6 +360,11 @@ export function computeCoverage(items: PantryItem[]): Coverage {
       )
       .slice(0, 3)
       .map((e) => e.name)
+    const avgOf = (pick: (e: (typeof entry.entries)[number]) => number | undefined) => {
+      const values = entry.entries.map(pick).filter((v): v is number => v !== undefined)
+      if (values.length === 0) return undefined
+      return Math.round((values.reduce((s, v) => s + v, 0) / values.length) * 10) / 10
+    }
     return {
       group: g,
       count: entry.count,
@@ -352,6 +372,8 @@ export function computeCoverage(items: PantryItem[]): Coverage {
       poorCount: entry.poorCount,
       examples,
       status: entry.count === 0 ? 'missing' : entry.goodCount > 0 ? 'good' : 'present',
+      avgFiber: avgOf((e) => e.fiber),
+      avgSalt: avgOf((e) => e.salt),
     }
   })
   const counts: Record<string, number> = {}

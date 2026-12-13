@@ -41,6 +41,10 @@ settings:
   themeLight: Chiaro
   themeDark: Scuro
   themeHint: "«Automatico» segue la preferenza del dispositivo; la scelta resta salvata su questo dispositivo."
+  familySize: "Dimensione della famiglia"
+  familySizeHint: "Quante persone mangiano di solito a casa: serve alle stime nutrizionali per persona nella copertura dispensa."
+  familySizeInvalid: "Inserisci un numero tra 1 e 20"
+  familySizeSaved: "Dimensione famiglia salvata"
 
 login:
   subtitle: "Spesa, dispensa, scadenze e task della famiglia."
@@ -219,6 +223,8 @@ pantry:
   totalsInMany: "in {count} prodotti"
   totalsOthers: "(gli altri {count} non hanno etichetta completa)"
   totalsDisclaimer: "Valore indicativo, non un consiglio medico."
+  perPersonTotals: "Per persona: circa {kcal} kcal e {protein} g di proteine nelle scorte (riferimento indicativo per adulto: ~14.000 kcal e ~420 g a settimana)."
+  groupNutrition: "in media fibre ~{fiber} g · sale ~{salt} g/100g"
   coverageSuggestions: "Consigli per completare i gruppi mancanti"
   covGood: "Buona qualità"
   covPresent: Presente

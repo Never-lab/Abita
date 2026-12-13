@@ -44,7 +44,7 @@ import {
 import { parseGs1 } from '../lib/gs1'
 import { localeTag } from '../lib/i18n'
 import { computeHabits, type Habit } from '../lib/habits'
-import type { Category, KnownProduct, MealEntry, PantryItem, ShoppingItem } from '../lib/pb'
+import type { AppMeta, Category, KnownProduct, MealEntry, PantryItem, ShoppingItem } from '../lib/pb'
 import {
   addDaysISO,
   dateFieldValue,
@@ -594,6 +594,19 @@ export default function Dispensa() {
         ? t('pantry.inHomeOne', { count: items.length })
         : t('pantry.inHomeMany', { count: items.length })
 
+  const metaQuery = useCollection<AppMeta>('app_meta', { filter: "key = 'family_size'" })
+  const familySize = (() => {
+    const v = parseInt(metaQuery.data?.[0]?.value ?? '', 10)
+    return Number.isFinite(v) && v >= 2 && v <= 20 ? v : null
+  })()
+  const perPersonLine =
+    familySize !== null && totals.counted > 0
+      ? t('pantry.perPersonTotals', {
+          kcal: new Intl.NumberFormat(localeTag()).format(Math.round(totals.kcal / familySize)),
+          protein: Math.round(totals.proteinG / familySize),
+        })
+      : null
+
   const totalsLine =
     totals.counted > 0
       ? [
@@ -873,7 +886,7 @@ export default function Dispensa() {
           </div>
           <p className="mb-3 text-sm text-stone-500">{t('pantry.coverageIntro')}</p>
           <ul className="divide-y divide-stone-100">
-            {coverage.groups.map(({ group: g, count, poorCount, examples, status }) => (
+            {coverage.groups.map(({ group: g, count, poorCount, examples, status, avgFiber, avgSalt }) => (
               <li key={g.id} className="flex items-center gap-3 py-2.5">
                 <span
                   className={cn(
@@ -914,6 +927,28 @@ export default function Dispensa() {
                         · {t('pantry.covHighSugar', { count: poorCount })}
                       </span>
                     )}
+                    {(avgFiber !== undefined || avgSalt !== undefined) && (
+                      <span className="text-stone-400">
+                        {' '}
+                        ·{' '}
+                        {t('pantry.groupNutrition', {
+                          fiber:
+                            avgFiber !== undefined
+                              ? new Intl.NumberFormat(localeTag(), {
+                                  minimumFractionDigits: 1,
+                                  maximumFractionDigits: 1,
+                                }).format(avgFiber)
+                              : '—',
+                          salt:
+                            avgSalt !== undefined
+                              ? new Intl.NumberFormat(localeTag(), {
+                                  minimumFractionDigits: 1,
+                                  maximumFractionDigits: 1,
+                                }).format(avgSalt)
+                              : '—',
+                        })}
+                      </span>
+                    )}
                   </p>
                 </div>
                 {status === 'missing' && (
@@ -932,6 +967,7 @@ export default function Dispensa() {
             ))}
           </ul>
           {totalsLine && <p className="mt-3 text-xs text-stone-400">{totalsLine}</p>}
+          {perPersonLine && <p className="mt-1 text-xs text-stone-400">{perPersonLine}</p>}
           {coverageSuggestions.length > 0 && (
             <div className="mt-4 border-t border-stone-200/70 pt-3">
               <p className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">

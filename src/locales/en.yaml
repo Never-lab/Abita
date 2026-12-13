@@ -41,6 +41,10 @@ settings:
   themeLight: Light
   themeDark: Dark
   themeHint: "\"Automatic\" follows the device preference; the choice is saved on this device."
+  familySize: "Family size"
+  familySizeHint: "How many people usually eat at home: used for the per-person nutrition estimates in pantry coverage."
+  familySizeInvalid: "Enter a number between 1 and 20"
+  familySizeSaved: "Family size saved"
 
 login:
   subtitle: "Shopping, pantry, expiry dates and family tasks."
@@ -219,6 +223,8 @@ pantry:
   totalsInMany: "in {count} products"
   totalsOthers: "(the other {count} have no complete label data)"
   totalsDisclaimer: "Indicative value, not medical advice."
+  perPersonTotals: "Per person: about {kcal} kcal and {protein} g of protein in stock (indicative adult reference: ~14,000 kcal and ~420 g per week)."
+  groupNutrition: "average fiber ~{fiber} g · salt ~{salt} g/100g"
   coverageSuggestions: "Suggestions to complete the missing groups"
   covGood: "Good quality"
   covPresent: Present

@@ -41,6 +41,10 @@ settings:
   themeLight: Claro
   themeDark: Oscuro
   themeHint: "«Automático» sigue la preferencia del dispositivo; la elección se guarda en este dispositivo."
+  familySize: "Tamaño de la familia"
+  familySizeHint: "Cuántas personas comen normalmente en casa: se usa para las estimaciones nutricionales por persona en la cobertura."
+  familySizeInvalid: "Introduce un número entre 1 y 20"
+  familySizeSaved: "Tamaño de familia guardado"
 
 login:
   subtitle: "Compra, despensa, caducidades y tareas de la familia."
@@ -219,6 +223,8 @@ pantry:
   totalsInMany: "en {count} productos"
   totalsOthers: "(los otros {count} no tienen etiqueta completa)"
   totalsDisclaimer: "Valor indicativo, no es un consejo médico."
+  perPersonTotals: "Por persona: unas {kcal} kcal y {protein} g de proteína en reserva (referencia indicativa por adulto: ~14.000 kcal y ~420 g por semana)."
+  groupNutrition: "media de fibra ~{fiber} g · sal ~{salt} g/100g"
   coverageSuggestions: "Consejos para completar los grupos que faltan"
   covGood: "Buena calidad"
   covPresent: Presente

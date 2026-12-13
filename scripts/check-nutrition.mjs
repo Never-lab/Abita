@@ -111,5 +111,10 @@ check(
 )
 check('copertura: cereali e frutta coperti dalla barretta', byId.cereali.count === 1 && byId.frutta.count === 1)
 check('copertura: verdura risulta mancante', byId.verdura.status === 'missing')
+check(
+  'copertura: medie fibra/sale del gruppo cereali dalla barretta',
+  byId.cereali.avgFiber === 3.7 && byId.cereali.avgSalt === 0.6,
+  `avgFiber=${byId.cereali.avgFiber} avgSalt=${byId.cereali.avgSalt}`,
+)
 
 process.exit(failed ? 1 : 0)
