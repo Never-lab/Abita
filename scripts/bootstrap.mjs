@@ -331,7 +331,10 @@ async function restrictUserCreationToAdmins(token) {
 async function ensureFamilyUser(token, suffix) {
   const email = process.env[`FAMILY_EMAIL_${suffix}`]
   const password = process.env[`FAMILY_PASSWORD_${suffix}`]
-  const name = process.env[`FAMILY_NAME_${suffix}`] || ''
+  // In demo (SEED_DEMO=1) i due utenti familiari hanno nomi propri di
+  // default, così i dati di esempio mostrano persone invece di ruoli.
+  const demoName = suffix === '1' ? 'Mario' : suffix === '2' ? 'Nicholas' : ''
+  const name = process.env[`FAMILY_NAME_${suffix}`] || (SEED_DEMO ? demoName : '')
   if (!email || !password) return null
   const existing = await listRecords(
     token,

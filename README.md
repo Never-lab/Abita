@@ -70,10 +70,11 @@ docker compose up --build
 
 Open <http://localhost:8080> and sign in with the demo account created on first boot:
 
-| Role | Email | Password |
-|---|---|---|
-| Family user (local demo) | `famiglia@abita.local` | `Abita1234!` |
-| PocketBase superuser (`/_/`) | `admin@abita.local` | `Admin1234!` |
+| Name | Role | Email | Password |
+|---|---|---|---|
+| Mario | Family admin (local demo) | `famiglia@abita.local` | `Abita1234!` |
+| Nicholas | Family user (local demo) | `nicholas@abita.local` | `Abita2345!` |
+| — | PocketBase superuser (`/_/`) | `admin@abita.local` | `Admin1234!` |
 
 > ⚠️ These credentials are **only for the first local run**. Before any public
 > deployment, set your own via environment variables (see below) — copying

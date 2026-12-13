@@ -19,10 +19,10 @@ services:
       PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-Admin1234!}
       FAMILY_EMAIL_1: ${FAMILY_EMAIL_1:-famiglia@abita.local}
       FAMILY_PASSWORD_1: ${FAMILY_PASSWORD_1:-Abita1234!}
-      FAMILY_NAME_1: ${FAMILY_NAME_1:-Famiglia}
-      FAMILY_EMAIL_2: ${FAMILY_EMAIL_2:-}
-      FAMILY_PASSWORD_2: ${FAMILY_PASSWORD_2:-}
-      FAMILY_NAME_2: ${FAMILY_NAME_2:-}
+      FAMILY_NAME_1: ${FAMILY_NAME_1:-Mario}
+      FAMILY_EMAIL_2: ${FAMILY_EMAIL_2:-nicholas@abita.local}
+      FAMILY_PASSWORD_2: ${FAMILY_PASSWORD_2:-Abita2345!}
+      FAMILY_NAME_2: ${FAMILY_NAME_2:-Nicholas}
       SEED_DEMO: ${SEED_DEMO:-1}
     volumes:
       - pb_data:/pb_data
