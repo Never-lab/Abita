@@ -9,8 +9,9 @@
 > Aggiornato al 13/12/2026 dopo P1 completa (membri, abituali, categorie,
 > modifica oggetti, valuta con conversione, export/import, documenti in
 > Home, ricerca per nome), copertura alimentare v2, volantini offerte,
-> calendario interno, più scansione di sicurezza e due giri di revisione
-> completa del codice con fix (vedi sezioni dedicate).
+> calendario interno, assistente vocale/comandi rapidi, più scansione di
+> sicurezza e due giri di revisione completa del codice con fix (vedi
+> sezioni dedicate).
 
 ## Sintesi
 
@@ -55,6 +56,7 @@ ricerca per nome sono usciti da questa lista: sono fatti (vedi sotto).
 | Documenti (foto/PDF) | ✅ | Expiry alert nelle card e badge sidebar |
 | Calendario interno | ✅ | Mese con eventi da task ricorrenti (espansi), scadenze dispensa/documenti, bollette (`due_date` in Spese), fine volantini, menu e note/promemoria (`calendar_notes`); agenda del giorno, prossime scadenze, export .ics dei prossimi 180 giorni |
 | i18n IT/EN/ES + setup guidato | ✅ | YAML a build-time, scelta al primo avvio |
+| Assistente vocale / comandi rapidi | ✅ | Pulsante microfono globale (Web Speech API) + casella comandi testuale: aggiunte a spesa/dispensa (anche più voci in una frase, quantità/unità), task con data («domani», «tra 3 giorni», giorni della settimana), spesa/bolletta con importo, interrogazioni (task di oggi, contenuto lista, prossime scadenze) e navigazione; parser locale senza LLM/server (`src/lib/voiceCommands.ts`, test in CI), anteprima prima dell'esecuzione |
 | Notifiche push / promemoria esterni | ❌ | Solo badge in-app |
 
 ## Correzioni applicate durante l'audit (già nel codice)
@@ -247,7 +249,7 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 ## P3 — esplorazioni
 
 - Suggerimenti "svuota-frigo" da prodotti in scadenza (euristici, non AI generativa)
-- Dettatura vocale nei campi dell'app (Web Speech API) — utile in cucina
+- Dettatura vocale nei singoli campi (oltre all'assistente comandi già presente) — utile in cucina
 - Foto→decode barcode come fallback dove la camera live è difficile (iOS)
 - Multi-istanza/single sign-on "household" per chi ospita più famiglie
   (oggi un deploy = una famiglia: per il self-hosted è corretto, va solo

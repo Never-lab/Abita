@@ -474,6 +474,38 @@ calendar:
     meal: Menu
     note: Promemoria
 
+voice:
+  open: "Assistente vocale"
+  title: "Comandi vocali"
+  hint: "Puoi dettare più cose insieme: verranno separate una per una. Le aggiunte partono solo dopo il tuo tap su «Esegui»."
+  tapToSpeak: "Tocca il microfono e parla"
+  listening: "Ti ascolto…"
+  stopListening: "Ferma l'ascolto"
+  notSupported: "Il riconoscimento vocale non è supportato su questo browser: usa la casella di testo qui sotto."
+  micDenied: "Microfono non consentito: abilita l'accesso nelle impostazioni del browser o usa la casella di testo."
+  micError: "Non sono riuscito ad ascoltare. Riprova o scrivi il comando."
+  typePlaceholder: "Oppure scrivi un comando…"
+  run: Esegui
+  execute: Esegui
+  previewTitle: "Ho capito:"
+  previewShopping: "Aggiungi alla spesa: {items}"
+  previewPantry: "Aggiungi in dispensa: {items}"
+  previewTask: "Nuovo task «{title}» per {date}"
+  previewExpense: "Registra spesa «{title}» ({amount})"
+  doneCount: "{count} azioni eseguite"
+  skippedDuplicates: "{count} già in lista, saltati"
+  executeFailed: "Esecuzione non riuscita. Controlla la connessione."
+  unknown: "Non ho capito il comando. Prova con «aggiungi alla lista …», «quali task ho oggi?» o «cosa scade?»."
+  answerTasksToday: "I tuoi task di oggi:"
+  answerTasksNone: "Nessun task assegnato a te per oggi."
+  answerShopping: "Nella lista della spesa:"
+  answerShoppingEmpty: "La lista della spesa è vuota."
+  answerExpiring: "Prossime scadenze:"
+  examplesTitle: "Esempi"
+  exampleAdd: "aggiungi alla lista della spesa latte e uova"
+  exampleTasks: "quali task ho oggi?"
+  exampleExpiring: "cosa scade questa settimana?"
+
 contacts:
   subtitle: "Numeri utili e documenti importanti, sempre a portata di mano"
   contactsTitle: Contatti

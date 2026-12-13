@@ -474,6 +474,38 @@ calendar:
     meal: Menú
     note: Recordatorio
 
+voice:
+  open: "Asistente de voz"
+  title: "Comandos de voz"
+  hint: "Puedes dictar varias cosas a la vez: se separan una a una. Las altas solo se ejecutan tras tu toque en «Ejecutar»."
+  tapToSpeak: "Toca el micrófono y habla"
+  listening: "Te escucho…"
+  stopListening: "Detener la escucha"
+  notSupported: "El reconocimiento de voz no es compatible con este navegador: usa el cuadro de texto de abajo."
+  micDenied: "Micrófono no permitido: actívalo en los ajustes del navegador o usa el cuadro de texto."
+  micError: "No he podido escuchar. Inténtalo de nuevo o escribe el comando."
+  typePlaceholder: "O escribe un comando…"
+  run: Ejecutar
+  execute: Ejecutar
+  previewTitle: "He entendido:"
+  previewShopping: "Añadir a la lista: {items}"
+  previewPantry: "Añadir a la despensa: {items}"
+  previewTask: "Nueva tarea \"{title}\" para el {date}"
+  previewExpense: "Registrar gasto \"{title}\" ({amount})"
+  doneCount: "{count} acciones realizadas"
+  skippedDuplicates: "{count} ya están en la lista, omitidos"
+  executeFailed: "Ejecución fallida. Comprueba la conexión."
+  unknown: "No he entendido el comando. Prueba con «añade a la lista …», «¿qué tareas tengo hoy?» o «¿qué caduca?»."
+  answerTasksToday: "Tus tareas de hoy:"
+  answerTasksNone: "Sin tareas asignadas a ti hoy."
+  answerShopping: "En la lista de la compra:"
+  answerShoppingEmpty: "La lista de la compra está vacía."
+  answerExpiring: "Próximos vencimientos:"
+  examplesTitle: "Ejemplos"
+  exampleAdd: "añade a la lista de la compra leche y huevos"
+  exampleTasks: "¿qué tareas tengo hoy?"
+  exampleExpiring: "¿qué caduca esta semana?"
+
 contacts:
   subtitle: "Números útiles y documentos importantes, siempre a mano"
   contactsTitle: Contactos

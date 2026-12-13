@@ -474,6 +474,38 @@ calendar:
     meal: Menu
     note: Reminder
 
+voice:
+  open: "Voice assistant"
+  title: "Voice commands"
+  hint: "You can dictate several things at once: they are split one by one. Additions only run after you tap \"Run\"."
+  tapToSpeak: "Tap the microphone and speak"
+  listening: "I'm listening…"
+  stopListening: "Stop listening"
+  notSupported: "Speech recognition is not supported in this browser: use the text box below."
+  micDenied: "Microphone not allowed: enable it in the browser settings or use the text box."
+  micError: "I could not listen. Try again or type the command."
+  typePlaceholder: "Or type a command…"
+  run: Run
+  execute: Run
+  previewTitle: "I understood:"
+  previewShopping: "Add to shopping list: {items}"
+  previewPantry: "Add to pantry: {items}"
+  previewTask: "New task \"{title}\" for {date}"
+  previewExpense: "Record expense \"{title}\" ({amount})"
+  doneCount: "{count} actions done"
+  skippedDuplicates: "{count} already on the list, skipped"
+  executeFailed: "Execution failed. Check your connection."
+  unknown: "I didn't understand the command. Try \"add to the shopping list …\", \"what tasks do I have today?\" or \"what's expiring?\"."
+  answerTasksToday: "Your tasks for today:"
+  answerTasksNone: "No tasks assigned to you for today."
+  answerShopping: "On the shopping list:"
+  answerShoppingEmpty: "The shopping list is empty."
+  answerExpiring: "Upcoming deadlines:"
+  examplesTitle: "Examples"
+  exampleAdd: "add to the shopping list milk and eggs"
+  exampleTasks: "what tasks do I have today?"
+  exampleExpiring: "what's expiring this week?"
+
 contacts:
   subtitle: "Useful numbers and important documents, always at hand"
   contactsTitle: Contacts

@@ -34,6 +34,9 @@ jobs:
       - name: Check calendar aggregation
         run: npm run check-calendar
 
+      - name: Check voice command parser
+        run: npm run check-voice
+
       - name: Lint
         run: npm run lint
 

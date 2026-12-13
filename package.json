@@ -11,6 +11,7 @@
     "check-nutrition": "node scripts/check-nutrition.mjs",
     "check-flyers": "node scripts/check-flyers.mjs",
     "check-calendar": "node scripts/check-calendar.mjs",
+    "check-voice": "node scripts/check-voice.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

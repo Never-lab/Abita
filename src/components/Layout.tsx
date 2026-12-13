@@ -12,6 +12,7 @@ import {
   CalendarDays,
 } from 'lucide-react'
 import { useCollection, useRealtimeSync, useOfflineFlush } from '../lib/hooks'
+import VoiceAssistant from './VoiceAssistant'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import type { ShoppingItem, PantryItem, Task, HouseholdDocument } from '../lib/pb'
@@ -156,6 +157,8 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <VoiceAssistant />
 
       {/* ---------- Bottom-nav (solo mobile) ---------- */}
       <nav
