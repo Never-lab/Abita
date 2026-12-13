@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import {
   BookOpenText,
   CalendarRange,
@@ -13,12 +14,14 @@ import {
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { SUPPORTED_LOCALES } from '../lib/i18n'
+import { persistCurrency, storedCurrency, supportedCurrencies } from '../lib/currency'
 import { SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
 
 export default function Altro() {
   const { user, logout } = useAuth()
   const { t, locale, setLocale } = useLocale()
+  const [currency, setCurrency] = useState(() => storedCurrency())
 
   const phase2 = [
     {
@@ -89,6 +92,26 @@ export default function Altro() {
           })}
         </div>
         <p className="mt-2 text-xs text-stone-400">{t('settings.languageHint')}</p>
+      </section>
+
+      <section className="md:max-w-2xl">
+        <SectionTitle>{t('settings.currency')}</SectionTitle>
+        <select
+          value={currency}
+          onChange={(e) => {
+            setCurrency(e.target.value)
+            persistCurrency(e.target.value)
+          }}
+          aria-label={t('settings.currency')}
+          className="field md:max-w-64"
+        >
+          {supportedCurrencies().map((code) => (
+            <option key={code} value={code}>
+              {code}
+            </option>
+          ))}
+        </select>
+        <p className="mt-2 text-xs text-stone-400">{t('settings.currencyHint')}</p>
       </section>
 
       <section>

@@ -29,6 +29,8 @@ common:
 settings:
   language: Language
   languageHint: "Change the interface language. Your choice stays saved on this device."
+  currency: Currency
+  currencyHint: "Currency used to display amounts in Expenses. Amounts are entered directly in this currency: no automatic conversion."
 
 login:
   subtitle: "Shopping, pantry, expiry dates and family tasks."
@@ -74,6 +76,11 @@ home:
   shoppingEmpty: "The list is empty: nothing to buy right now."
   open: Open
   andOthers: "{count} more items…"
+  suggestionsTitle: "Suggested for you"
+  suggestionFrequent: "bought {count} times"
+  suggestionVarietyLong: "not bought since {when}"
+  suggestionVarietyGroup: "alternative in the {group} group"
+  suggestionSeed: "from your staples"
   taskDone: "\"{title}\" done"
   taskFailed: "Couldn't complete the task. Please try again."
   finishAdded: "\"{name}\" added to the shopping list"
@@ -166,6 +173,7 @@ pantry:
   totalsInMany: "in {count} products"
   totalsOthers: "(the other {count} have no complete label data)"
   totalsDisclaimer: "Indicative value, not medical advice."
+  coverageSuggestions: "Suggestions to complete the missing groups"
   emptyState: "The pantry is empty. Add the products you have at home — barcode scan included — and we'll warn you before they expire."
   noExpiry: "No expiry date"
   kcalSuffix: "{kcal} kcal/100g"
@@ -305,6 +313,7 @@ chips:
 menu:
   subtitle: "Lunch and dinner for the week"
   thisWeek: "This week"
+  historyTitle: "Your tried-and-true dishes"
   lunch: Lunch
   dinner: Dinner
   addMeal: "Add {slot}"
@@ -428,3 +437,14 @@ setup:
   failed: "Setup failed: check the administrator credentials and your input, then try again."
   backendNotReady: "The backend isn't initialized yet: set PB_ADMIN_EMAIL and PB_ADMIN_PASSWORD in the service variables (using the existing superuser credentials) and restart the service. The bootstrap will create collections and accounts, then this setup will be available."
   altHint: "Alternative: set PB_ADMIN_* and FAMILY_* in your Railway variables and restart the service — the accounts will be created automatically, without this page."
+
+categories:
+  produce: Produce
+  dairy: "Dairy & Eggs"
+  meat: "Meat & Fish"
+  bakery: Bakery
+  pantry: Pantry
+  frozen: Frozen
+  drinks: Drinks
+  cleaning: "Household Cleaning"
+  personal: "Personal Care"

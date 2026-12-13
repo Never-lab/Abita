@@ -17,7 +17,15 @@ import { useLocale } from '../lib/LocaleContext'
 import { localeTag } from '../lib/i18n'
 import { useToast } from '../components/Toast'
 import { addShoppingItem, invalidate } from '../lib/actions'
-import type { MealEntry, MealIngredient, MealSlot, ShoppingItem } from '../lib/pb'
+import { computeHabits, mealHistory } from '../lib/habits'
+import type {
+  KnownProduct,
+  MealEntry,
+  MealIngredient,
+  MealSlot,
+  PantryItem,
+  ShoppingItem,
+} from '../lib/pb'
 import {
   addDaysISO,
   dateFieldValue,
@@ -26,6 +34,7 @@ import {
   formatQuantity,
   normalizeName,
   parseISODate,
+  // (normalizeName arriva da utils)
   todayISO,
 } from '../lib/utils'
 import { Label } from '../components/ui'
@@ -69,6 +78,11 @@ export default function Menu() {
   const shoppingQuery = useCollection<ShoppingItem>('shopping_items', {
     filter: "status = 'to_buy'",
   })
+  const allShoppingQuery = useCollection<ShoppingItem>('shopping_items', {
+    expand: 'category',
+  })
+  const knownQuery = useCollection<KnownProduct>('known_products')
+  const pantryQuery = useCollection<PantryItem>('pantry_items')
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDaysISO(weekStart, i)),
@@ -84,6 +98,42 @@ export default function Menu() {
     }
     return map
   }, [mealsQuery.data])
+
+  // Ingredienti suggeriti in base alle abitudini (acquisti + pasti + memoria)
+  const ingredientSuggestions = useMemo(() => {
+    const habits = computeHabits({
+      shoppingItems: allShoppingQuery.data ?? [],
+      knownProducts: knownQuery.data ?? [],
+      mealEntries: mealsQuery.data ?? [],
+    })
+    const seen = new Set<string>()
+    const names: string[] = []
+    const push = (name: string) => {
+      const key = normalizeName(name)
+      if (key && !seen.has(key)) {
+        seen.add(key)
+        names.push(name)
+      }
+    }
+    for (const h of habits) push(h.name)
+    for (const p of pantryQuery.data ?? []) push(p.name)
+    return names.slice(0, 30)
+  }, [allShoppingQuery.data, knownQuery.data, mealsQuery.data, pantryQuery.data])
+
+  // Piatti già cucinati (non in questa settimana) da riproporre in un tap.
+  const historyChips = useMemo(() => {
+    const weekTitles = new Set<string>()
+    for (const day of days) {
+      for (const slot of ['lunch', 'dinner'] as const) {
+        for (const e of entriesByDaySlot.get(`${day}:${slot}`) ?? []) {
+          weekTitles.add(normalizeName(e.title))
+        }
+      }
+    }
+    return mealHistory(mealsQuery.data ?? [])
+      .filter((h) => !weekTitles.has(normalizeName(h.title)))
+      .slice(0, 6)
+  }, [mealsQuery.data, entriesByDaySlot, days])
 
   const dayLabel = (iso: string) => {
     const label = new Intl.DateTimeFormat(localeTag(locale), {
@@ -347,6 +397,29 @@ export default function Menu() {
             />
           </div>
 
+          {historyChips.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-stone-500">
+                {t('menu.historyTitle')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {historyChips.map((h) => (
+                  <button
+                    key={h.title}
+                    type="button"
+                    onClick={() => setTitle(h.title)}
+                    className="flex min-h-10 items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 text-sm font-semibold text-ink transition active:scale-95"
+                  >
+                    {h.title}
+                    {h.count > 1 && (
+                      <span className="text-xs font-normal text-stone-400">×{h.count}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <Label>{t('menu.ingredientsLabel')}</Label>
             <div className="flex flex-col gap-2">
@@ -357,6 +430,7 @@ export default function Menu() {
                     onChange={(e) =>
                       setRows((prev) => prev.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))
                     }
+                    list="ingredient-suggestions"
                     placeholder={t('menu.ingredientNamePlaceholder')}
                     className="field min-w-0"
                   />
@@ -391,6 +465,11 @@ export default function Menu() {
                 </div>
               ))}
             </div>
+            <datalist id="ingredient-suggestions">
+              {ingredientSuggestions.map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
             <button
               type="button"
               onClick={() => setRows((prev) => [...prev, { name: '', quantity: '', unit: '' }])}

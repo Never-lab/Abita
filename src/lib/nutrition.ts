@@ -111,14 +111,14 @@ export function shelfLifeDays(groupId?: string): number | undefined {
 
 /** Gruppo suggerito lato spesa: dal gruppo alimentare al reparto del supermercato. */
 export const GROUP_TO_CATEGORY_NAME: Record<string, string> = {
-  verdura: 'Ortofrutta',
-  frutta: 'Ortofrutta',
-  cereali: 'Dispensa',
-  proteine: 'Carne e pesce',
-  latticini: 'Latticini e uova',
-  grassi: 'Dispensa',
-  dolci: 'Dispensa',
-  bevande: 'Bevande',
+  verdura: 'produce',
+  frutta: 'produce',
+  cereali: 'pantry',
+  proteine: 'meat',
+  latticini: 'dairy',
+  grassi: 'pantry',
+  dolci: 'pantry',
+  bevande: 'drinks',
 }
 
 export interface Coverage {

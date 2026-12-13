@@ -29,6 +29,8 @@ common:
 settings:
   language: Idioma
   languageHint: "Cambia el idioma de la interfaz. Tu elección queda guardada en este dispositivo."
+  currency: Moneda
+  currencyHint: "Moneda usada para mostrar los importes en Gastos. Los importes se introducen directamente en esta moneda: sin conversión automática."
 
 login:
   subtitle: "Compra, despensa, caducidades y tareas de la familia."
@@ -74,6 +76,11 @@ home:
   shoppingEmpty: "La lista está vacía: nada que comprar por ahora."
   open: Abrir
   andOthers: "y {count} artículos más…"
+  suggestionsTitle: "Sugerido para ti"
+  suggestionFrequent: "comprado {count} veces"
+  suggestionVarietyLong: "sin comprar desde {when}"
+  suggestionVarietyGroup: "alternativa en el grupo {group}"
+  suggestionSeed: "de tus productos habituales"
   taskDone: "\"{title}\" completado"
   taskFailed: "No he podido completar la tarea. Inténtalo de nuevo."
   finishAdded: "\"{name}\" añadido a la lista de la compra"
@@ -166,6 +173,7 @@ pantry:
   totalsInMany: "en {count} productos"
   totalsOthers: "(los otros {count} no tienen etiqueta completa)"
   totalsDisclaimer: "Valor indicativo, no es un consejo médico."
+  coverageSuggestions: "Consejos para completar los grupos que faltan"
   emptyState: "La despensa está vacía. Añade los productos que tienes en casa — también escaneando el código — y te avisaremos antes de que caduquen."
   noExpiry: "Sin fecha de caducidad"
   kcalSuffix: "{kcal} kcal/100g"
@@ -305,6 +313,7 @@ chips:
 menu:
   subtitle: "Comida y cena de la semana"
   thisWeek: "Esta semana"
+  historyTitle: "Tus platos de siempre"
   lunch: Comida
   dinner: Cena
   addMeal: "Añadir {slot}"
@@ -428,3 +437,14 @@ setup:
   failed: "Configuración fallida: verifica las credenciales de administrador y los datos, e inténtalo de nuevo."
   backendNotReady: "El backend aún no está inicializado: define PB_ADMIN_EMAIL y PB_ADMIN_PASSWORD en las variables del servicio (con las credenciales del superusuario existente) y reinicia el servicio. El bootstrap creará las colecciones y las cuentas, y entonces esta configuración estará disponible."
   altHint: "Alternativa: define PB_ADMIN_* y FAMILY_* en las variables de Railway y reinicia el servicio: las cuentas se crearán automáticamente, sin esta página."
+
+categories:
+  produce: Verduras y fruta
+  dairy: "Lácteos y huevos"
+  meat: "Carne y pescado"
+  bakery: Panadería
+  pantry: Despensa
+  frozen: Congelados
+  drinks: Bebidas
+  cleaning: Limpieza del hogar
+  personal: "Cuidado personal"

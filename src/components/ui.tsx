@@ -1,5 +1,23 @@
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import type { Category } from '../lib/pb'
+
+/**
+ * Nome categoria da mostrare: se la categoria ha un codice stabile
+ * (tassonomie seminate in inglese), l'etichetta viene tradotta;
+ * le categorie create dall'utente mantengono il loro nome.
+ */
+export function categoryDisplayName(
+  category: Pick<Category, 'name' | 'code'>,
+  t: (key: string) => string,
+): string {
+  if (category.code) {
+    const key = `categories.${category.code}`
+    const translated = t(key)
+    if (translated !== key) return translated
+  }
+  return category.name
+}
 
 export function SectionTitle({
   children,

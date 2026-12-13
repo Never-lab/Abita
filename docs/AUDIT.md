@@ -29,6 +29,7 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 | Spesa realtime + offline | ✅ | Coda offline solo per la spesa |
 | Prodotti abituali / template | ⚠️ | Seed da bootstrap; nessuna UI di gestione |
 | Dispensa + scadenze | ✅ | Batch separati per scadenza possibili |
+| Suggerimenti da abitudini | ✅ | Home (riacquisto/variazione), chip Spesa, consigli copertura, ingredienti e piatti storici nel Menu |
 | Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato» |
 | Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
 | Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
@@ -51,6 +52,20 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 - Nei giri precedenti: fix deploy Railway (`VOLUME` rimosso), fix crash
   ordinamento `created` su PocketBase 0.40, gestione 404 di Open Food Facts,
   canonicalizzazione EAN↔GTIN, setup guidato al primo avvio.
+- **Abitudini**: motore `src/lib/habits.ts` (frequenze da storico acquisti,
+  pasti e memoria prodotti) con suggerimenti di riacquisto, variazione per
+  gruppo alimentare e piatti storici; test unitari ad hoc verdi.
+- **Prestazioni/rete scarsa**: code-splitting per rotta, scanner fuori dal
+  precache (cache runtime al primo uso), font self-hosted (niente richieste
+  a Google), miniature immagini ridotte, `prefers-reduced-motion`,
+  sottoscrizioni realtime chiuse con app in background.
+- **Valuta impostabile**: selettore con elenco ISO 4217 completo
+  (`Intl.supportedValuesOf`), default EUR, persistito per dispositivo;
+  gli importi non vengono convertiti (si registrano già nella valuta scelta).
+- **Tassonomie DB in inglese**: le categorie seminate hanno codice stabile
+  (`produce`, `dairy`, …) e nome inglese nel DB (migrazione automatica dei
+  DB esistenti con nomi italiani); la UI mostra l'etichetta tradotta per
+  codice, le categorie personalizzate mantengono il loro nome.
 
 ---
 
@@ -68,12 +83,28 @@ pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
 Per un progetto open source "da scaricare e usare", tutto ciò che oggi
 richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 
-1. **Gestione membri della famiglia** — oggi hard limit: wizard e bootstrap
-   creano al massimo **2 account**. Per famiglie numerose serve: aggiungi
-   membro (nome/email/password temporanea), rinomina, disattiva. Decisione
-   di sicurezza da prendere: creazione riservata a un admin (superuser
-   re-autenticato) o aperta ai membri autenticati (istanza familiare
-   singola, rischio accettabile e documentato).
+1. **Gestione membri della famiglia** — spiegata bene, perché oggi è il
+   limite strutturale più evidente:
+   - **Stato attuale**: gli account nascono solo da bootstrap
+     (`FAMILY_EMAIL_1/_2`) o dal wizard di prima configurazione, che crea
+     al massimo **2 account**. Una famiglia di 4–5 persone non può entrare:
+     deve condividere un login o far aprire l'accesso a mano nel pannello
+     PocketBase. È il primo vero muro per le famiglie numerose.
+   - **Modello proposto**: campo `role` sugli utenti (`admin`/`member`);
+     chi completa il setup diventa `admin`. Pagina "Famiglia" nelle
+     impostazioni: l'admin crea membri con nome/email/password temporanea
+     (nessun SMTP richiesto per un'istanza self-hosted familiare), li
+     rinomina e li disattiva. Regole API: crea account **solo un admin**
+     (`@request.auth.role = 'admin'`); i membri normali usano l'app ma non
+     creano account né vedono password altrui. I saldi spese mostrano
+     l'email quando due nomi coincidono (oggi due membri possono chiamarsi
+     entrambi "Famiglia" e i saldi diventano illeggibili).
+   - **Criteri di accettazione**: famiglia di 5 entra con 5 account distinti
+     creati dalla UI senza riavvii; un non-admin non può creare account;
+     disattivare un membro gli blocca il login senza cancellarne lo storico
+     (spese/task restano attribuiti). I profili limitati per bambini e
+     ragazzi restano invece in P2 (ruoli). Per chi vive da solo il modello
+     non cambia nulla: 1 account admin, tutto il resto invariato.
 2. **Gestione prodotti abituali e template di spesa** — oggi solo seed.
    Serve CRUD completo (anche "aggiungi questo prodotto agli abituali"
    direttamente dalla lista spesa).
@@ -83,7 +114,11 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
 4. **Modifica completa degli oggetti**: spesa (mancante), prodotto in
    dispensa (nome/scadenza/categoria oggi non editabili senza ricreare),
    voce di menu esistente ✓ (già c'è).
-5. **Valuta impostabile** nelle spese (oggi EUR fisso nelle formattazioni).
+5. **Conversione multi-valuta**: il selettore valuta (elenco ISO 4217
+   completo, default EUR) esiste già come formato di visualizzazione e gli
+   importi si registrano nella valuta scelta; la conversione automatica tra
+   valute diverse resta fuori scope (per un'istanza familiare singola è
+   quasi sempre inutile).
 6. **Export/import JSON** di tutti i dati (portabilità e backup lato utente,
    coerente con la filosofia self-hosted).
 7. **Documenti in scadenza in Home** (oggi solo badge sidebar desktop):
@@ -113,8 +148,9 @@ richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
   spesa ↔ scontrino fotografato.
 - **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.
 - **Dark mode** (oggi solo tema chiaro) con preferenza di sistema.
-- **Code-splitting per rotta** (il chunk principale è ~550 kB, precache ~1 MB)
-  e budget di performance in CI.
+- **Budget di performance in CI** (code-splitting per rotta, font self-hosted,
+  scanner fuori precache e miniature ridotte sono già stati fatti: restano
+  budget numerici in CI e code-split delle librerie più pesanti).
 - **Container non-root** e aggiornamenti dipendenze (audit npm: 4 moderate
   transitive); policy di aggiornamento PocketBase pinnato documentata.
 

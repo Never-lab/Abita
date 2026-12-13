@@ -33,7 +33,20 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
+        // Lo scanner ZXing è grande e serve di rado: fuori dal precache,
+        // in cache runtime al primo uso (niente ~480 kB al primo avvio).
+        globIgnores: ['**/BarcodeScanner-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: /BarcodeScanner-.*\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'scanner-chunk',
+              expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+        ],
         navigateFallback: '/index.html',
       },
     }),

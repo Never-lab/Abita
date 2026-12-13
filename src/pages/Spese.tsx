@@ -14,6 +14,7 @@ import { useCollection, createRecord, deleteRecord } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { localeTag } from '../lib/i18n'
+import { formatMoney, storedCurrency } from '../lib/currency'
 import { useToast } from '../components/Toast'
 import { invalidate } from '../lib/actions'
 import type { AppUser, Expense, ExpenseCategory } from '../lib/pb'
@@ -48,6 +49,7 @@ export default function Spese() {
   const [paidBy, setPaidBy] = useState('')
   const [paidAt, setPaidAt] = useState(todayISO())
   const [category, setCategory] = useState<ExpenseCategory>('other')
+  const [currency] = useState(() => storedCurrency())
   const [note, setNote] = useState('')
 
   const expensesQuery = useCollection<Expense>('expenses', {
@@ -66,8 +68,7 @@ export default function Spese() {
     const u = id ? userById.get(id) : undefined
     return u?.name || u?.email || '—'
   }
-  const money = (value: number) =>
-    new Intl.NumberFormat(localeTag(locale), { style: 'currency', currency: 'EUR' }).format(value)
+  const money = (value: number) => formatMoney(value, localeTag(locale), currency)
 
   const monthExpenses = useMemo(
     () =>
@@ -221,7 +222,7 @@ export default function Spese() {
             />
           </div>
           <div>
-            <Label>{t('expenses.amount')} (€)</Label>
+            <Label>{t('expenses.amount')} ({currency})</Label>
             <input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}

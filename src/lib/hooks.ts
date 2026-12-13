@@ -38,32 +38,19 @@ export function useCollection<T extends BaseRecord>(collection: string, opts: Li
   })
 }
 
-/** Si iscrive agli eventi realtime di tutte le collezioni e invalida le query. */
+/**
+ * Si iscrive agli eventi realtime di tutte le collezioni e invalida le query.
+ * Con scheda/app in background le sottoscrizioni vengono chiuse (SSE aperta =
+ * radio sveglia su telefono) e riaperte al ritorno in primo piano: i dati
+ * vengono comunque riallineati dalle query allo sblocco.
+ */
 export function useRealtimeSync() {
   const queryClient = useQueryClient()
   useEffect(() => {
-    const unsubscribes: Array<() => void> = []
     let cancelled = false
-    for (const name of COLLECTIONS) {
-      const maybePromise = pb
-        .collection(name)
-        .subscribe('*', () => {
-          queryClient.invalidateQueries({ queryKey: [name] })
-        })
-        .then((unsub) => {
-          if (cancelled) {
-            if (typeof unsub === 'function') unsub()
-            return
-          }
-          if (typeof unsub === 'function') unsubscribes.push(unsub as () => void)
-        })
-        .catch((err) => {
-          console.warn(`[realtime] subscribe ${name} fallita`, err)
-        })
-      void maybePromise
-    }
-    return () => {
-      cancelled = true
+    let unsubscribes: Array<() => void> = []
+
+    const closeAll = () => {
       for (const unsub of unsubscribes) {
         try {
           unsub()
@@ -71,6 +58,38 @@ export function useRealtimeSync() {
           /* gia chiusa */
         }
       }
+      unsubscribes = []
+    }
+
+    const subscribeAll = () => {
+      for (const name of COLLECTIONS) {
+        pb.collection(name)
+          .subscribe('*', () => {
+            queryClient.invalidateQueries({ queryKey: [name] })
+          })
+          .then((unsub) => {
+            if (cancelled || document.hidden) {
+              if (typeof unsub === 'function') unsub()
+              return
+            }
+            if (typeof unsub === 'function') unsubscribes.push(unsub as () => void)
+          })
+          .catch((err) => {
+            console.warn(`[realtime] subscribe ${name} fallita`, err)
+          })
+      }
+    }
+
+    subscribeAll()
+    const onVisibility = () => {
+      if (document.hidden) closeAll()
+      else subscribeAll()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      closeAll()
     }
   }, [queryClient])
 }

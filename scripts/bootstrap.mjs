@@ -221,47 +221,91 @@ async function ensureFamilyUser(token, suffix) {
 }
 
 async function seed(token, ids) {
-  // Reparti supermercato
+  // Reparti supermercato: nel DB vivono codice stabile + nome inglese
+  // (manutenzione internazionale); la UI mostra l'etichetta tradotta per codice.
   let categories = await listRecords(token, 'categories', 'sort=sort_order')
+  const CATEGORY_DEFS = [
+    { code: 'produce', name: 'Produce', icon: '🥕' },
+    { code: 'dairy', name: 'Dairy & Eggs', icon: '🥛' },
+    { code: 'meat', name: 'Meat & Fish', icon: '🥩' },
+    { code: 'bakery', name: 'Bakery', icon: '🍞' },
+    { code: 'pantry', name: 'Pantry', icon: '🥫' },
+    { code: 'frozen', name: 'Frozen', icon: '❄️' },
+    { code: 'drinks', name: 'Drinks', icon: '🧃' },
+    { code: 'cleaning', name: 'Household Cleaning', icon: '🧹' },
+    { code: 'personal', name: 'Personal Care', icon: '🧴' },
+  ]
   if (categories.length === 0) {
-    const seedCategories = [
-      ['Ortofrutta', '🥕'],
-      ['Latticini e uova', '🥛'],
-      ['Carne e pesce', '🥩'],
-      ['Panetteria', '🍞'],
-      ['Dispensa', '🥫'],
-      ['Surgelati', '❄️'],
-      ['Bevande', '🧃'],
-      ['Pulizia casa', '🧹'],
-      ['Cura persona', '🧴'],
-    ]
-    for (let i = 0; i < seedCategories.length; i++) {
-      const [name, icon] = seedCategories[i]
-      await createRecord(token, 'categories', { name, icon, sort_order: i + 1 })
+    for (let i = 0; i < CATEGORY_DEFS.length; i++) {
+      const def = CATEGORY_DEFS[i]
+      await createRecord(token, 'categories', {
+        code: def.code,
+        name: def.name,
+        icon: def.icon,
+        sort_order: i + 1,
+      })
     }
     log('reparti iniziali creati')
     categories = await listRecords(token, 'categories', 'sort=sort_order')
   }
-  const catByName = new Map(categories.map((c) => [c.name, c.id]))
+  // Migrazione DB esistenti: categorie seminate in italiano -> codice + nome EN
+  const LEGACY_IT_NAMES = {
+    Ortofrutta: 'produce',
+    'Latticini e uova': 'dairy',
+    'Carne e pesce': 'meat',
+    Panetteria: 'bakery',
+    Dispensa: 'pantry',
+    Surgelati: 'frozen',
+    Bevande: 'drinks',
+    'Pulizia casa': 'cleaning',
+    'Cura persona': 'personal',
+  }
+  for (const cat of categories) {
+    const code = cat.code || LEGACY_IT_NAMES[cat.name]
+    const def = CATEGORY_DEFS.find((d) => d.code === code)
+    if (def && (cat.code !== def.code || cat.name !== def.name)) {
+      const res = await api(`/api/collections/categories/records/${cat.id}`, {
+        method: 'PATCH',
+        token,
+        body: {
+          code: def.code,
+          name: def.name,
+          icon: def.icon,
+          sort_order: cat.sort_order ?? CATEGORY_DEFS.indexOf(def) + 1,
+        },
+      })
+      if (res.ok) {
+        cat.code = def.code
+        cat.name = def.name
+        cat.icon = def.icon
+        log(`categoria migrata: ${def.code}`)
+      } else {
+        log(`WARN: migrazione categoria ${cat.name} fallita (${res.status})`)
+      }
+    }
+  }
+  const catByCode = new Map(
+    categories.filter((c) => c.code).map((c) => [c.code, c.id]),
+  )
 
   // Prodotti abituali
   const frequents = await listRecords(token, 'frequent_items')
   if (frequents.length === 0) {
     const seedFrequents = [
-      ['Latte intero', 'Latticini e uova', 1, 'L'],
-      ['Uova', 'Latticini e uova', 6, 'pz'],
-      ['Pane', 'Panetteria', 1, ''],
-      ['Pasta', 'Dispensa', 1, ''],
-      ['Olio extravergine', 'Dispensa', 1, 'bt'],
-      ['Yogurt', 'Latticini e uova', 4, 'pz'],
-      ['Pomodori pelati', 'Dispensa', 2, 'scatole'],
-      ['Carta igienica', 'Pulizia casa', 1, ''],
-      ['Detersivo lavatrice', 'Pulizia casa', 1, ''],
+      ['Latte intero', 'dairy', 1, 'L'],
+      ['Uova', 'dairy', 6, 'pz'],
+      ['Pane', 'bakery', 1, ''],
+      ['Pasta', 'pantry', 1, ''],
+      ['Olio extravergine', 'pantry', 1, 'bt'],
+      ['Yogurt', 'dairy', 4, 'pz'],
+      ['Pomodori pelati', 'pantry', 2, 'scatole'],
+      ['Carta igienica', 'cleaning', 1, ''],
+      ['Detersivo lavatrice', 'cleaning', 1, ''],
     ]
-    for (const [name, catName, qty, unit] of seedFrequents) {
+    for (const [name, catCode, qty, unit] of seedFrequents) {
       await createRecord(token, 'frequent_items', {
         name,
-        category: catByName.get(catName) || '',
+        category: catByCode.get(catCode) || '',
         default_quantity: qty,
         ...(unit ? { unit } : {}),
         is_favorite: true,
@@ -337,8 +381,9 @@ async function main() {
 
   const categories = await ensureCollection(token, {
     name: 'categories',
-    fields: [text('name', true), text('icon'), num('sort_order')],
+    fields: [text('name', true), text('code'), text('icon'), num('sort_order')],
   })
+  await ensureField(token, 'categories', text('code'))
 
   await ensureCollection(token, {
     name: 'frequent_items',

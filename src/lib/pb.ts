@@ -24,6 +24,7 @@ export interface AppUser extends BaseRecord {
 
 export interface Category extends BaseRecord {
   name: string
+  code?: string
   icon?: string
   sort_order?: number
 }

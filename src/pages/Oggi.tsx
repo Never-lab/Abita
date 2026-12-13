@@ -7,14 +7,16 @@ import {
   ListChecks,
   Package,
   PartyPopper,
+  Plus,
   ShoppingCart,
 } from 'lucide-react'
 import { useCollection } from '../lib/hooks'
 import { useAuth } from '../lib/AuthContext'
 import { useLocale } from '../lib/LocaleContext'
 import { useToast } from '../components/Toast'
-import { completeTask, finishPantryItem } from '../lib/actions'
-import type { PantryItem, ShoppingItem, Task } from '../lib/pb'
+import { addShoppingItem, completeTask, finishPantryItem } from '../lib/actions'
+import { computeHabits, normalizeProductName, suggestRestock, suggestVariety } from '../lib/habits'
+import type { FrequentItem, KnownProduct, PantryItem, ShoppingItem, Task } from '../lib/pb'
 import {
   dateFromField,
   expiryLabel,
@@ -23,11 +25,12 @@ import {
   initials,
   isExpired,
   isExpiringSoon,
+  normalizeName,
   relativeDueLabel,
   todayISO,
   todayLongIT,
 } from '../lib/utils'
-import { Badge, EmptyState, SectionTitle } from '../components/ui'
+import { Badge, categoryDisplayName, EmptyState, SectionTitle } from '../components/ui'
 
 export default function Oggi() {
   const { user } = useAuth()
@@ -45,6 +48,11 @@ export default function Oggi() {
   const shoppingQuery = useCollection<ShoppingItem>('shopping_items', {
     expand: 'category',
   })
+  const frequentQuery = useCollection<FrequentItem>('frequent_items', {
+    sort: '-is_favorite,-last_used_at',
+    expand: 'category',
+  })
+  const knownQuery = useCollection<KnownProduct>('known_products')
 
   const dueTasks = (tasksQuery.data ?? []).filter((task) => {
     const due = dateFromField(task.next_due_date)
@@ -63,6 +71,82 @@ export default function Oggi() {
     .filter((s) => s.status === 'to_buy')
     .sort((a, b) => (a.created ?? a.id).localeCompare(b.created ?? b.id))
   const firstName = (user?.name || user?.email || '').split(/[\s@]/)[0]
+
+  // Suggerimenti dalle abitudini: cosa compri spesso e cosa ruotare per variare.
+  const pantryItems = pantryQuery.data ?? []
+  const pantryNameSet = new Set(pantryItems.map((p) => normalizeProductName(p.name)))
+  const activeNameSet = new Set(toBuy.map((s) => normalizeName(s.name)))
+  const habits = computeHabits({
+    shoppingItems: shoppingQuery.data ?? [],
+    knownProducts: knownQuery.data ?? [],
+  })
+  const restock = suggestRestock(habits, pantryItems, activeNameSet, 3)
+  const varietyExcluded = new Set(restock.map((h) => normalizeProductName(h.name)))
+  const variety = suggestVariety(habits, pantryItems, activeNameSet, varietyExcluded, 2)
+  const suggestedNames = new Set(
+    [...restock, ...variety].map((h) => normalizeProductName(h.name)),
+  )
+  const seedSuggestions = (frequentQuery.data ?? [])
+    .filter((f) => {
+      const key = normalizeProductName(f.name)
+      return !pantryNameSet.has(key) && !activeNameSet.has(key) && !suggestedNames.has(key)
+    })
+    .slice(0, Math.max(0, 6 - restock.length - variety.length))
+
+  interface SuggestionItem {
+    key: string
+    name: string
+    reason: string
+    run: () => void
+  }
+  const addSuggestion = async (s: {
+    name: string
+    categoryId?: string
+    quantity?: number
+    unit?: string
+  }) => {
+    const sentNow = await addShoppingItem(queryClient, {
+      name: s.name,
+      quantity: s.quantity,
+      unit: s.unit,
+      category: s.categoryId,
+      added_by: user?.id,
+    })
+    toast(
+      sentNow
+        ? t('shopping.added', { name: s.name })
+        : t('shopping.addedOffline'),
+      sentNow ? 'ok' : 'offline',
+    )
+  }
+  const suggestions: SuggestionItem[] = [
+    ...restock.map((h) => ({
+      key: `r-${normalizeProductName(h.name)}`,
+      name: h.name,
+      reason: t('home.suggestionFrequent', { count: h.count }),
+      run: () => void addSuggestion({ name: h.name, categoryId: h.categoryId }),
+    })),
+    ...variety.map((h) => ({
+      key: `v-${normalizeProductName(h.name)}`,
+      name: h.name,
+      reason: h.lastSeen
+        ? t('home.suggestionVarietyLong', { when: relativeDueLabel(h.lastSeen) })
+        : t('home.suggestionVarietyGroup', { group: t(`groups.${h.foodGroup}.label`) }),
+      run: () => void addSuggestion({ name: h.name, categoryId: h.categoryId }),
+    })),
+    ...seedSuggestions.map((f) => ({
+      key: `s-${normalizeProductName(f.name)}`,
+      name: f.name,
+      reason: t('home.suggestionSeed'),
+      run: () =>
+        void addSuggestion({
+          name: f.name,
+          categoryId: f.category,
+          quantity: f.default_quantity,
+          unit: f.unit,
+        }),
+    })),
+  ]
 
   const onCompleteTask = async (task: Task) => {
     if (!user) return
@@ -245,6 +329,30 @@ export default function Oggi() {
             )}
           </section>
 
+          {suggestions.length > 0 && (
+            <section className="lg:col-span-2">
+              <SectionTitle>{t('home.suggestionsTitle')}</SectionTitle>
+              <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {suggestions.map((s) => (
+                  <li key={s.key} className="card flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-ink">{s.name}</p>
+                      <p className="truncate text-xs text-stone-500">{s.reason}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={s.run}
+                      className="btn-primary shrink-0 !min-h-10 !px-3 text-sm"
+                    >
+                      <Plus className="size-4" strokeWidth={3} />
+                      {t('shopping.addToList')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className="lg:col-span-2">
             <SectionTitle
               action={
@@ -275,7 +383,7 @@ export default function Oggi() {
                         )}
                       </span>
                       {item.expand?.category && (
-                        <Badge>{item.expand.category.name}</Badge>
+                        <Badge>{categoryDisplayName(item.expand.category, t)}</Badge>
                       )}
                     </li>
                   ))}

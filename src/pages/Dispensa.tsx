@@ -39,7 +39,8 @@ import {
 } from '../lib/nutrition'
 import { parseGs1 } from '../lib/gs1'
 import { localeTag } from '../lib/i18n'
-import type { Category, PantryItem, ShoppingItem } from '../lib/pb'
+import { computeHabits, type Habit } from '../lib/habits'
+import type { Category, KnownProduct, MealEntry, PantryItem, ShoppingItem } from '../lib/pb'
 import {
   addDaysISO,
   dateFieldValue,
@@ -52,8 +53,13 @@ import {
   normalizeName,
   todayISO,
 } from '../lib/utils'
-import { Badge, EmptyState, Label } from '../components/ui'
+import { Badge, categoryDisplayName, EmptyState, Label } from '../components/ui'
 import { cn } from '../lib/cn'
+
+/** Miniatura OFF: la stessa immagine a risoluzione piena spreca banda/CPU. */
+function thumbUrl(url?: string): string | undefined {
+  return url?.replace(/\.(\d+)\.jpg$/, '.200.jpg')
+}
 
 interface LookupMsg {
   tone: 'ok' | 'warn' | 'error'
@@ -85,6 +91,11 @@ export default function Dispensa() {
   const shoppingQuery = useCollection<ShoppingItem>('shopping_items', {
     filter: "status = 'to_buy'",
   })
+  const allShoppingQuery = useCollection<ShoppingItem>('shopping_items', {
+    expand: 'category',
+  })
+  const knownQuery = useCollection<KnownProduct>('known_products')
+  const mealsQuery = useCollection<MealEntry>('meal_entries')
 
   const items = useMemo(() => {
     const all = pantryQuery.data ?? []
@@ -111,6 +122,48 @@ export default function Dispensa() {
     [hintDays],
   )
   const coverage = useMemo(() => computeCoverage(items), [items])
+
+  // Per ogni gruppo mancante: il prodotto più frequente delle tue abitudini
+  // in quel gruppo, se non è già in dispensa o in lista.
+  const coverageSuggestions = useMemo(() => {
+    const habits = computeHabits({
+      shoppingItems: allShoppingQuery.data ?? [],
+      knownProducts: knownQuery.data ?? [],
+      mealEntries: mealsQuery.data ?? [],
+    })
+    const pantryNameSet = new Set(items.map((p) => normalizeName(p.name)))
+    const activeNameSet = new Set(
+      (shoppingQuery.data ?? []).map((s) => normalizeName(s.name)),
+    )
+    return coverage.missing.flatMap((group) => {
+      const candidate = habits.find(
+        (h) =>
+          h.foodGroup === group.id &&
+          !pantryNameSet.has(normalizeName(h.name)) &&
+          !activeNameSet.has(normalizeName(h.name)),
+      )
+      return candidate ? [{ group, habit: candidate }] : []
+    })
+  }, [allShoppingQuery.data, knownQuery.data, mealsQuery.data, items, shoppingQuery.data, coverage.missing])
+
+  const onAddHabitProduct = async (habit: Habit) => {
+    const active = shoppingQuery.data ?? []
+    if (active.some((s) => normalizeName(s.name) === normalizeName(habit.name))) {
+      toast(t('common.alreadyInList', { name: habit.name }))
+      return
+    }
+    const sentNow = await addShoppingItem(queryClient, {
+      name: habit.name,
+      category: habit.categoryId,
+      added_by: user?.id,
+    })
+    toast(
+      sentNow
+        ? t('pantry.groupAddedToList', { name: habit.name })
+        : t('pantry.groupAddedOffline'),
+      sentNow ? 'ok' : 'offline',
+    )
+  }
   const totals = useMemo(() => estimateTotals(items), [items])
   const groupLabel = (g: FoodGroup) => t(`groups.${g.id}.label`)
 
@@ -188,7 +241,7 @@ export default function Dispensa() {
       const suggestedCategory = GROUP_TO_CATEGORY_NAME[product.foodGroup]
       let suggestedCategoryId = ''
       if (suggestedCategory) {
-        const cat = categories.find((c) => c.name === suggestedCategory)
+        const cat = categories.find((c) => c.code === suggestedCategory)
         if (cat) {
           setCategoryId(cat.id)
           suggestedCategoryId = cat.id
@@ -534,7 +587,7 @@ export default function Dispensa() {
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.icon ? `${c.icon} ` : ''}
-                    {c.name}
+                    {categoryDisplayName(c, t)}
                   </option>
                 ))}
               </select>
@@ -638,6 +691,29 @@ export default function Dispensa() {
             ))}
           </div>
           {totalsLine && <p className="mt-3 text-xs text-stone-400">{totalsLine}</p>}
+          {coverageSuggestions.length > 0 && (
+            <div className="mt-4 border-t border-stone-200/70 pt-3">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
+                {t('pantry.coverageSuggestions')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {coverageSuggestions.map(({ group, habit }) => (
+                  <button
+                    key={habit.name}
+                    type="button"
+                    onClick={() => onAddHabitProduct(habit)}
+                    className="flex min-h-10 items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3 text-sm font-semibold text-ink transition active:scale-95"
+                  >
+                    <Plus className="size-4 text-leaf" />
+                    {habit.name}
+                    <span className="text-xs font-normal text-stone-400">
+                      · {t(`groups.${group.id}.label`)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -668,7 +744,7 @@ export default function Dispensa() {
                 <div className="flex items-start gap-3">
                   {item.image_url ? (
                     <img
-                      src={item.image_url}
+                      src={thumbUrl(item.image_url)}
                       alt=""
                       loading="lazy"
                       referrerPolicy="no-referrer"

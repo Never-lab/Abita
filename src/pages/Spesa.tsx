@@ -25,15 +25,17 @@ import {
   setShoppingStatus,
 } from '../lib/actions'
 import { mutateOrQueue } from '../lib/queue'
+import { computeHabits } from '../lib/habits'
 import type {
   Category,
   FrequentItem,
+  KnownProduct,
   ShoppingItem,
   ShoppingTemplate,
   TemplateItem,
 } from '../lib/pb'
 import { formatQuantity, normalizeName } from '../lib/utils'
-import { EmptyState, Label, SectionTitle } from '../components/ui'
+import { categoryDisplayName, EmptyState, Label, SectionTitle } from '../components/ui'
 import { cn } from '../lib/cn'
 
 export default function Spesa() {
@@ -58,6 +60,7 @@ export default function Spesa() {
     sort: '-is_favorite,-last_used_at',
     expand: 'category',
   })
+  const knownQuery = useCollection<KnownProduct>('known_products')
   const categoriesQuery = useCollection<Category>('categories', { sort: 'sort_order' })
   const templatesQuery = useCollection<ShoppingTemplate>('shopping_templates', {
     sort: 'name',
@@ -89,7 +92,7 @@ export default function Spesa() {
     for (const item of toBuy) {
       const cat = item.expand?.category ?? categories.find((c) => c.id === item.category)
       const key = cat?.id ?? 'altro'
-      const label = cat?.name ?? t('common.other')
+      const label = cat ? categoryDisplayName(cat, t) : t('common.other')
       if (!byKey.has(key)) {
         byKey.set(key, { label, icon: cat?.icon, sortOrder: cat?.sort_order ?? 999, items: [] })
       }
@@ -146,27 +149,66 @@ export default function Spesa() {
     resetForm()
   }
 
-  const onAddFrequent = async (freq: FrequentItem) => {
-    if (alreadyActive(freq.name)) {
-      toast(t('common.alreadyInList', { name: freq.name }))
+  interface FrequentChip {
+    key: string
+    name: string
+    quantity?: number
+    unit?: string
+    note?: string
+    categoryId?: string
+    frequentId?: string
+  }
+
+  // Chip unificate: prima le abitudini vere (storico acquisti + memoria
+  // prodotti), poi i prodotti abituali salvati a mano/seed.
+  const chips = useMemo<FrequentChip[]>(() => {
+    const habits = computeHabits({
+      shoppingItems: items,
+      knownProducts: knownQuery.data ?? [],
+    })
+    const fromHabits: FrequentChip[] = habits.slice(0, 8).map((h) => ({
+      key: `h-${normalizeName(h.name)}`,
+      name: h.name,
+      categoryId: h.categoryId,
+    }))
+    const seen = new Set(fromHabits.map((c) => normalizeName(c.name)))
+    const fromSeed: FrequentChip[] = frequent
+      .filter((f) => !seen.has(normalizeName(f.name)))
+      .map((f) => ({
+        key: `s-${normalizeName(f.name)}`,
+        name: f.name,
+        quantity: f.default_quantity,
+        unit: f.unit,
+        note: f.note,
+        categoryId: f.category,
+        frequentId: f.id,
+      }))
+    return [...fromHabits, ...fromSeed].slice(0, 10)
+  }, [items, knownQuery.data, frequent])
+
+  const onAddChip = async (chip: FrequentChip) => {
+    if (alreadyActive(chip.name)) {
+      toast(t('common.alreadyInList', { name: chip.name }))
       return
     }
     const sentNow = await addShoppingItem(queryClient, {
-      name: freq.name,
-      quantity: freq.default_quantity,
-      unit: freq.unit,
-      note: freq.note,
-      category: freq.category,
+      name: chip.name,
+      quantity: chip.quantity,
+      unit: chip.unit,
+      note: chip.note,
+      category: chip.categoryId,
       added_by: user?.id,
     })
-    updateRecord('frequent_items', freq.id, {
-      last_used_at: new Date().toISOString(),
-    })
-      .then(() => invalidate(queryClient, 'frequent_items'))
-      .catch(() => {})
+    if (chip.frequentId) {
+      updateRecord('frequent_items', chip.frequentId, {
+        last_used_at: new Date().toISOString(),
+      })
+        .then(() => invalidate(queryClient, 'frequent_items'))
+        .catch(() => {})
+    }
     toast(
       sentNow
-        ? t('shopping.added', { name: freq.name })
+        ? t('shopping.added', { name: chip.name })
         : t('shopping.addedOffline'),
       sentNow ? 'ok' : 'offline',
     )
@@ -303,7 +345,7 @@ export default function Spesa() {
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.icon ? `${c.icon} ` : ''}
-                  {c.name}
+                  {categoryDisplayName(c, t)}
                 </option>
               ))}
             </select>
@@ -324,22 +366,22 @@ export default function Spesa() {
         </form>
       )}
 
-      {frequent.length > 0 && (
+      {chips.length > 0 && (
         <section>
           <SectionTitle>{t('shopping.frequentTitle')}</SectionTitle>
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
-            {frequent.map((f) => (
+            {chips.map((chip) => (
               <button
-                key={f.id}
+                key={chip.key}
                 type="button"
-                onClick={() => onAddFrequent(f)}
+                onClick={() => onAddChip(chip)}
                 className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-stone-300 bg-paper px-4 text-sm font-semibold text-ink shadow-sm transition active:scale-95"
               >
                 <Sparkles className="size-4 text-leaf" />
-                {f.name}
-                {formatQuantity(f.default_quantity) && (
+                {chip.name}
+                {formatQuantity(chip.quantity) && (
                   <span className="font-normal text-stone-400">
-                    ×{formatQuantity(f.default_quantity)}
+                    ×{formatQuantity(chip.quantity)}
                   </span>
                 )}
               </button>

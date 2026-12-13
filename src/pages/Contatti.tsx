@@ -180,7 +180,7 @@ export default function Contatti() {
   }
 
   const docFileUrl = (doc: HouseholdDocument) =>
-    doc.file ? pb.files.getUrl(doc, doc.file) : ''
+    doc.file ? pb.files.getUrl(doc, doc.file, { thumb: '300x300' }) : ''
 
   return (
     <div className="flex flex-col gap-9">
