@@ -22,6 +22,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check locale parity
+        run: npm run check-locales
+
       - name: Lint
         run: npm run lint
 

@@ -5,8 +5,9 @@ import {
   type IScannerControls,
 } from '@zxing/browser'
 import { DecodeHintType } from '@zxing/library'
-import { Keyboard, X } from 'lucide-react'
+import { Flashlight, FlashlightOff, Keyboard, X } from 'lucide-react'
 import { useLocale } from '../lib/LocaleContext'
+import { cn } from '../lib/cn'
 
 interface Props {
   open: boolean
@@ -22,13 +23,39 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
   onDetectedRef.current = onDetected
   const [error, setError] = useState('')
   const [manualCode, setManualCode] = useState('')
+  const [torchOn, setTorchOn] = useState(false)
+  const [torchSupported, setTorchSupported] = useState(false)
   const tRef = useRef(t)
   tRef.current = t
+
+  const applyTorch = async (on: boolean) => {
+    try {
+      const controls = controlsRef.current
+      if (controls?.switchTorch) {
+        await controls.switchTorch(on)
+        setTorchOn(on)
+        return
+      }
+      const stream = videoRef.current?.srcObject as MediaStream | undefined
+      const track = stream?.getVideoTracks()[0]
+      if (track) {
+        // `torch` non è (ancora) nei tipi DOM standard: forzo il cast.
+        const constraints = { advanced: [{ torch: on }] } as unknown as MediaTrackConstraints
+        await track.applyConstraints(constraints)
+        setTorchOn(on)
+      }
+    } catch {
+      setTorchSupported(false)
+      setTorchOn(false)
+    }
+  }
 
   useEffect(() => {
     if (!open) return
     setError('')
     setManualCode('')
+    setTorchOn(false)
+    setTorchSupported(false)
     let cancelled = false
 
     if (!window.isSecureContext) {
@@ -73,6 +100,17 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
           },
         )
         controlsRef.current = controls
+        // Torcia disponibile solo se il browser/track la dichiara:
+        // su iOS Safari spesso non lo è, e il pulsante resta nascosto.
+        try {
+          const stream = videoRef.current?.srcObject as MediaStream | undefined
+          const caps = stream?.getVideoTracks()[0]?.getCapabilities?.() as
+            | (MediaTrackCapabilities & { torch?: boolean })
+            | undefined
+          if (controls.switchTorch || caps?.torch) setTorchSupported(true)
+        } catch {
+          /* supporto torcia non verificabile */
+        }
         if (cancelled) {
           try {
             controls.stop()
@@ -175,6 +213,20 @@ export default function BarcodeScanner({ open, onDetected, onClose }: Props) {
           >
             {t('scanner.useCode')}
           </button>
+          {torchSupported && (
+            <button
+              type="button"
+              onClick={() => void applyTorch(!torchOn)}
+              aria-pressed={torchOn}
+              aria-label={t(torchOn ? 'scanner.torchOff' : 'scanner.torchOn')}
+              className={cn(
+                'btn-ghost shrink-0 !border-white/20 !bg-white/10 !px-3.5 text-white',
+                torchOn && '!bg-amber-400/80 !text-black',
+              )}
+            >
+              {torchOn ? <FlashlightOff className="size-5" /> : <Flashlight className="size-5" />}
+            </button>
+          )}
         </div>
       </div>
     </div>

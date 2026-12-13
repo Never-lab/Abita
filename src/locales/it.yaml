@@ -22,6 +22,9 @@ common:
   alreadyInList: "«{name}» è già nella lista"
   offlineWillSync: "Sei offline: verrà sincronizzato al ritorno della rete"
   saveFailed: "Non sono riuscito a salvare. Controlla la connessione."
+  errorTitle: "Qualcosa è andato storto"
+  errorMessage: "L'app ha incontrato un errore imprevisto. I tuoi dati sono al sicuro: ricarica la pagina per riprovare."
+  errorReload: "Ricarica la pagina"
 
 settings:
   language: Lingua
@@ -246,6 +249,8 @@ scanner:
   hint: "Inquadra il codice a barre — anche quello sul lato con la data di scadenza"
   manualPlaceholder: "Oppure digita il codice EAN"
   manualAria: "Codice a barre manuale"
+  torchOn: "Accendi torcia"
+  torchOff: "Spegni torcia"
   useCode: "Usa codice"
   insecureError: "La fotocamera richiede una connessione sicura (HTTPS). Da telefono usa il dominio HTTPS, oppure digita il codice qui sotto."
   cameraError: "Fotocamera non disponibile o permesso negato. Controlla i permessi del browser, oppure digita il codice qui sotto."

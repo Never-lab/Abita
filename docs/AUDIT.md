@@ -1,0 +1,184 @@
+# Audit di prodotto — Abita
+
+> Analisi completa dello stato attuale (dicembre 2026): cosa esiste, cosa va
+> rivisto, cosa manca e in che ordine di priorità — con attenzione a
+> **famiglie numerose** e a **chi vive da solo**.
+> Metodo: ispezione del codice, test API (`scripts/smoke-test.mjs`, 19 controlli),
+> test UI nel browser (desktop e mobile emulato), deploy reale su Railway.
+
+## Sintesi
+
+Abita copre già il ciclo domestico quotidiano: spesa condivisa realtime con
+coda offline, dispensa con scadenze e scansione barcode (EAN + GS1 2D),
+copertura alimentare, task ricorrenti, menu settimanale, spese con saldi,
+contatti e documenti con allegati. Tre lingue complete (IT/EN/ES) con
+controllo di parità in CI.
+
+I limiti principali non sono nelle funzioni base, ma attorno ad esse:
+**gestione account e membri** (hard limit di 2 account creabili da setup/env),
+**gestione dei dati di appoggio** (prodotti frequenti, template spesa,
+categorie esistono solo via seed/PocketBase admin), **promemoria** (nessuna
+notifica push) e **maturità dei test** (manca una suite automatica su logica
+pura e flussi UI; camera/torcia/GS1 certificati solo in emulazione).
+
+## Inventario attuale
+
+| Modulo | Stato | Note |
+|---|---|---|
+| Home «Oggi» | ✅ | Task dovuti, scadenze ≤3gg, spesa aperta |
+| Spesa realtime + offline | ✅ | Coda offline solo per la spesa |
+| Prodotti abituali / template | ⚠️ | Seed da bootstrap; nessuna UI di gestione |
+| Dispensa + scadenze | ✅ | Batch separati per scadenza possibili |
+| Scansione EAN → Open Food Facts | ✅ | 404 gestito come «non trovato» |
+| Scansione GS1 2D → scadenza | ✅ (da confermare su device) | Parser testato su 4 formati; lettura camera non certificata su hardware reale |
+| Memoria locale prodotti | ✅ | Upsert per EAN canonico in `known_products` |
+| Copertura alimentare + stime | ✅ | Euristica tag/parole chiave; stime macro (kcal, proteine) |
+| Task ricorrenti | ✅ | 4 tipi di frequenza, assegnatario, storico |
+| Menu settimanale | ✅ | Ingredienti → spesa; niente ricette riutilizzabili |
+| Spese + saldi | ⚠️ | Split pari tra utenti; niente modifica voce, valuta fissa EUR |
+| Contatti | ✅ | Tipi, chiamata/mailto, modifica |
+| Documenti (foto/PDF) | ✅ | Expiry alert nelle card e badge sidebar |
+| i18n IT/EN/ES + setup guidato | ✅ | YAML a build-time, scelta al primo avvio |
+| Notifiche push / promemoria esterni | ❌ | Solo badge in-app |
+
+## Correzioni applicate durante l'audit (già nel codice)
+
+- **Torcia nello scanner** con rilevamento supporto reale del dispositivo
+  (nascosta dove il browser non la dichiara, tipicamente iOS Safari).
+- **ErrorBoundary globale**: un errore di render non lascia più pagina bianca.
+- **Controllo parità lingue in CI** (`npm run check-locales`): YAML validi,
+  stesse chiavi nei 3 dizionari, chiavi statiche referenziate tutte presenti.
+- Nei giri precedenti: fix deploy Railway (`VOLUME` rimosso), fix crash
+  ordinamento `created` su PocketBase 0.40, gestione 404 di Open Food Facts,
+  canonicalizzazione EAN↔GTIN, setup guidato al primo avvio.
+
+---
+
+## P0 — prima di presentarlo ad altre famiglie
+
+| # | Intervento | Perché | Criterio di accettazione |
+|---|---|---|---|
+| P0-1 | **Test su device reali** (Android Chrome, iPhone Safari): camera, torcia, DataMatrix su confezioni curve, installazione PWA, aggiornamento SW | Tutta la parte camera è provata solo in emulazione; iOS ha vincoli diversi (niente torcia via API, `getUserMedia` solo in contesto sicuro) | Checklist firmata per device: EAN, DataMatrix GS1 con scadenza, torcia on/off, installazione home |
+| P0-2 | **Backup esterno programmato** | Il volume Railway non è un backup (perso una volta in questo progetto, per fortuna a vuoto); i backup PocketBase programmati restano sullo stesso volume | Export schedulato fuori dal volume (es. dump JSON + storage) con restore provato su istanza vuota |
+| P0-3 | **Recupero password / gestione account** | Senza SMTP configurato né UI account, un familiare che perde la password resta fuori: oggi si entra solo dal pannello superuser | Flusso documentato e provato: reset via email (SMTP) oppure reset assistito da un admin in UI |
+| P0-4 | **Onboarding a prova di errore sui tomi stati backend** | Matrice stati: env impostate / superuser generato / superuser pre-esistente senza env / volume vuoto — ogni stato deve avere login o setup funzionante, mai vicoli ciechi | Tabella stati testata riga per riga su istanze pulite (già coperta in gran parte: env, generato, superuser pre-esistente con avviso) |
+
+## P1 — prossima release (0.2): gestione completa in UI
+
+Per un progetto open source "da scaricare e usare", tutto ciò che oggi
+richiede il pannello PocketBase o le variabili d'ambiente deve avere una UI:
+
+1. **Gestione membri della famiglia** — oggi hard limit: wizard e bootstrap
+   creano al massimo **2 account**. Per famiglie numerose serve: aggiungi
+   membro (nome/email/password temporanea), rinomina, disattiva. Decisione
+   di sicurezza da prendere: creazione riservata a un admin (superuser
+   re-autenticato) o aperta ai membri autenticati (istanza familiare
+   singola, rischio accettabile e documentato).
+2. **Gestione prodotti abituali e template di spesa** — oggi solo seed.
+   Serve CRUD completo (anche "aggiungi questo prodotto agli abituali"
+   direttamente dalla lista spesa).
+3. **Gestione categorie/reparti** — oggi seed in italiano nel DB:
+   rinominare/aggiungere reparti dalla UI, altrimenti restano nomi italiani
+   anche con UI inglese/spagnola.
+4. **Modifica completa degli oggetti**: spesa (mancante), prodotto in
+   dispensa (nome/scadenza/categoria oggi non editabili senza ricreare),
+   voce di menu esistente ✓ (già c'è).
+5. **Valuta impostabile** nelle spese (oggi EUR fisso nelle formattazioni).
+6. **Export/import JSON** di tutti i dati (portabilità e backup lato utente,
+   coerente con la filosofia self-hosted).
+7. **Documenti in scadenza in Home** (oggi solo badge sidebar desktop):
+   la home deve mostrare anche garanzie/bollette in scadenza ≤30 giorni.
+8. **Ricerca prodotto per nome** come fallback quando l'EAN non è in
+   Open Food Facts: l'endpoint di ricerca pubblico ora richiede login,
+   quindi serve un token account *opzionale dell'utente* oppure restare a
+   inserimento manuale + memoria locale (già presente). Da valutare.
+9. **Coda offline estesa** a dispensa/task/menu/spese (oggi solo spesa):
+   almeno le creazioni, con gli stessi toast di sincronizzazione.
+
+## P2 — crescita (0.3)
+
+- **Ruoli**: admin familiare vs membro vs "sola lettura/spunta" (bambini e
+  ragazzi): oggi chiunque entra può cancellare documenti e spese.
+- **Notifiche push** (Web Push/VAPID): task dovuti, prodotti in scadenza,
+  documenti in scadenza, promemoria spesa completata. È la funzione più
+  chiesta in assoluto per questo tipo di app; in alternativa ponte
+  calendariale (sotto).
+- **Esportazione calendario (.ics)** per task e menu: compatibilità totale
+  con Google/Apple Calendar senza account né segreti.
+- **Impostazione dimensione famiglia** per le stime nutrizionali: target
+  indicativi (kcal/proteine a settimana) proporzionali ai membri.
+- **Insight nutrizionali estesi**: fibra, zuccheri, sale già presenti nei
+  `nutriments` salvati — esporli in copertura (es. «zuccheri alti: 3 prodotti»).
+- **Anteprima documenti in-app** (lightbox foto/PDF) e collegamento
+  spesa ↔ scontrino fotografato.
+- **Copia settimana / ripeti piatto** nel menu, e template piatti frequenti.
+- **Dark mode** (oggi solo tema chiaro) con preferenza di sistema.
+- **Code-splitting per rotta** (il chunk principale è ~550 kB, precache ~1 MB)
+  e budget di performance in CI.
+- **Container non-root** e aggiornamenti dipendenze (audit npm: 4 moderate
+  transitive); policy di aggiornamento PocketBase pinnato documentata.
+
+## P3 — esplorazioni
+
+- Suggerimenti "svuota-frigo" da prodotti in scadenza (euristici, non AI generativa)
+- Dettatura vocale nei campi dell'app (Web Speech API) — utile in cucina
+- Foto→decode barcode come fallback dove la camera live è difficile (iOS)
+- Multi-istanza/single sign-on "household" per chi ospita più famiglie
+  (oggi un deploy = una famiglia: per il self-hosted è corretto, va solo
+  dichiarato)
+
+---
+
+## Famiglie numerose vs chi vive da solo
+
+| Esigenza | Famiglia numerosa (3+) | Single |
+|---|---|---|
+| Account | ❌ Ferma a 2 (wizard/env) → P1-1 | ✅ 1 account basta, secondo facoltativo |
+| Task assegnabili | ✅ a chiunque, ma lista persone max da P1-1 | ✅ assegnarsi i task; "Entrambi" equivale a sé |
+| Spese/saldi | ✅ algoritmo N persone; nomi uguali ambigui (due "Famiglia"!) → mostrare email quando i nomi collidono | ✅ nessun saldo con 1 utente (già gestito) |
+| Menu/quantità | Ingredienti per N persone non guidati (quantità libere) | Porzioni singole: i chip quantità aiutano poco → template ricette P2 |
+| Dispensa | ✅ batch multipli stesso EAN | ✅ memoria locale già ottima |
+| Promemoria | Push diventerà pressoché indispensabile | Idem, specie scadenze dimenticate da soli |
+
+## Test e qualità: cosa manca
+
+| Area | Oggi | Da aggiungere |
+|---|---|---|
+| Logica pura (`gs1`, `nutrition`, `barcode`) | Test manuali ad hoc (parser GS1 provato a mano su 4 formati) | Unit test in CI (vitest) per: GS1 tutti i formati, mapFoodGroup, quantità multipack, coverage/totals, date relative |
+| Flussi UI | Smoke API (19 check) + prove manuali nel browser | E2E Playwright: setup→login, scansione manuale, menu→spesa, spesa→saldo, upload documento |
+| Device reali | Emulazione CDP 390px | Matrice fisica Android/iOS/desktop (P0-1) |
+| Offline | Coda spesa provata a codice | Test airplane-mode su device |
+| Lingue | Parità chiavi in CI ✓ | Controllo anche dei nuovi testi a ogni PR (già attivo) |
+| Accessibilità | Touch target ≥44px, contrasto base | `htmlFor`/id su tutte le Label dei form, focus-visible, `prefers-reduced-motion`, audit contrasto testi ambra |
+
+## Sicurezza e privacy (note)
+
+- Segreti solo in variabili Railway/dashboard; mai in git (nemmeno nel repo
+  privato `Abita-Family`): password superuser generata vive nei log del
+  primo avvio → va ruotata/salvata in `PB_ADMIN_*` dopo il setup.
+- `app_meta` è leggibile pubblicamente di proposito (solo `initialized`)
+  — nessun dato personale.
+- Le foto documenti stanno nel volume insieme al DB: includerle nel backup
+  esterno (P0-2) o un export che le perde è un backup incompleto.
+- A Open Food Facts va solo il numero di barcode; le foto prodotto sono
+  hotlink dal loro CDN (potenziale tracciamento di terze parti, accettato e
+  documentato).
+- Rate-limit e lockout tentativi login: affidati a PocketBase; valutare
+  messaggio anti-enumerazione già presente lato UI.
+
+## Ordine di esecuzione suggerito
+
+1. **0.2** — P0-2 backup esterno documentato/provato, P1-1/2/3 gestione
+   utenti/abituali/categorie in UI, P1-4 modifica spesa e dispensa,
+   P1-7 documenti in Home. Criterio: un'installazione fresca si usa
+   senza mai aprire PocketBase admin né variabili BE.
+2. **0.3** — P1-5/6/8/9 (valuta, export, offline esteso), P2 ruoli,
+   calendario .ics, insight nutrizionali estesi, dark mode.
+3. **1.0** — push notifications, matrice device certificata, E2E in CI,
+   documentazione completa per terzi (installazione in 1 comando,
+   aggiornamenti, backup/restore provato).
+
+Ogni voce sopra è scritta perché emersa da uso reale o da test di questo
+progetto (crash da pagina bianca → ErrorBoundary, 404 scambiato per rete,
+overflow pulsanti in inglese, formati GS1 reali): la lista è la fotografia
+del gap tra "funziona per noi" e "funziona per chiunque".

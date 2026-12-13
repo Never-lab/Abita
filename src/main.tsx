@@ -8,6 +8,7 @@ import App from './App.tsx'
 import { AuthProvider } from './lib/AuthContext.tsx'
 import { LocaleProvider } from './lib/LocaleContext.tsx'
 import { ToastProvider } from './components/Toast.tsx'
+import ErrorBoundary from './components/ErrorBoundary.tsx'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +47,9 @@ createRoot(document.getElementById('root')!).render(
         <AuthProvider>
           <ToastProvider>
             <BrowserRouter>
-              <App />
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
             </BrowserRouter>
           </ToastProvider>
         </AuthProvider>

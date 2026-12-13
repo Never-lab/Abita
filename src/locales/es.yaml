@@ -22,6 +22,9 @@ common:
   alreadyInList: "\"{name}\" ya está en la lista"
   offlineWillSync: "Estás sin conexión: se sincronizará al volver la red"
   saveFailed: "No he podido guardarlo. Revisa tu conexión."
+  errorTitle: "Algo salió mal"
+  errorMessage: "La app encontró un error inesperado. Tus datos están a salvo: recarga la página para intentarlo de nuevo."
+  errorReload: "Recargar la página"
 
 settings:
   language: Idioma
@@ -246,6 +249,8 @@ scanner:
   hint: "Encuadra el código de barras, también el del lateral con la fecha de caducidad"
   manualPlaceholder: "O escribe el código EAN"
   manualAria: "Código de barras manual"
+  torchOn: "Encender linterna"
+  torchOff: "Apagar linterna"
   useCode: "Usar código"
   insecureError: "La cámara necesita una conexión segura (HTTPS). Desde el móvil usa el dominio HTTPS, o escribe el código abajo."
   cameraError: "Cámara no disponible o permiso denegado. Revisa los permisos del navegador, o escribe el código abajo."

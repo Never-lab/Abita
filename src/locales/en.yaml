@@ -22,6 +22,9 @@ common:
   alreadyInList: "\"{name}\" is already on the list"
   offlineWillSync: "You're offline: it will sync when the connection returns"
   saveFailed: "Couldn't save. Check your connection."
+  errorTitle: "Something went wrong"
+  errorMessage: "The app hit an unexpected error. Your data is safe: reload the page to try again."
+  errorReload: "Reload the page"
 
 settings:
   language: Language
@@ -246,6 +249,8 @@ scanner:
   hint: "Frame the barcode — including the one on the side with the expiry date"
   manualPlaceholder: "Or type the EAN code"
   manualAria: "Manual barcode"
+  torchOn: "Turn flashlight on"
+  torchOff: "Turn flashlight off"
   useCode: "Use code"
   insecureError: "The camera needs a secure connection (HTTPS). On your phone use the HTTPS domain, or type the code below."
   cameraError: "Camera unavailable or permission denied. Check your browser permissions, or type the code below."
