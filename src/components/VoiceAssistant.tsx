@@ -10,8 +10,9 @@ import { addShoppingItem, invalidate } from '../lib/actions'
 import { parseVoiceCommand, type VoiceAction } from '../lib/voiceCommands'
 import { buildCalendarEvents, nearestUpcoming } from '../lib/calendar'
 import { formatMoney, storedCurrency } from '../lib/currency'
+import { convertAmount, fetchRates, type Rates } from '../lib/rates'
 import { localeTag } from '../lib/i18n'
-import type { Expense, Flyer, HouseholdDocument, PantryItem, ShoppingItem, Task } from '../lib/pb'
+import type { CalendarNote, Expense, Flyer, HouseholdDocument, MealEntry, PantryItem, ShoppingItem, Task } from '../lib/pb'
 import { dateFieldValue, expiryLabel, formatDateIT, normalizeName, todayISO, addDaysISO } from '../lib/utils'
 import { cn } from '../lib/cn'
 
@@ -91,6 +92,19 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
   const documentsQuery = useCollection<HouseholdDocument>('documents')
   const expensesQuery = useCollection<Expense>('expenses')
   const flyersQuery = useCollection<Flyer>('flyers')
+  const mealsQuery = useCollection<MealEntry>('meal_entries')
+  const notesQuery = useCollection<CalendarNote>('calendar_notes')
+  const [rates, setRates] = useState<Rates | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void fetchRates(currency).then((r) => {
+      if (alive) setRates(r)
+    })
+    return () => {
+      alive = false
+    }
+  }, [currency])
 
   useEffect(() => {
     return () => {
@@ -195,22 +209,69 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
     ]
   }
 
+  const answerAgendaToday = (): string[] => {
+    const myTasks = (tasksQuery.data ?? []).filter((task) => {
+      const due = (task.next_due_date ?? '').slice(0, 10)
+      return due && due <= today && task.assigned_to === user?.id
+    })
+    const meals = (mealsQuery.data ?? []).filter(
+      (m) => (m.entry_date ?? '').slice(0, 10) === today,
+    )
+    const notes = (notesQuery.data ?? []).filter(
+      (n) => (n.date ?? '').slice(0, 10) === today,
+    )
+    const lines: string[] = []
+    for (const task of myTasks) lines.push(`• ${task.title}`)
+    for (const meal of meals) {
+      lines.push(`• ${meal.title}${meal.slot ? ` (${t(`menu.${meal.slot}`)})` : ''}`)
+    }
+    for (const note of notes) lines.push(`• ${note.title}`)
+    return lines.length > 0 ? [t('voice.answerAgendaToday'), ...lines] : [t('voice.answerTasksNone')]
+  }
+
+  const answerMonthTotal = (): string[] => {
+    const monthKey = today.slice(0, 7)
+    const total = (expensesQuery.data ?? [])
+      .filter((e) => (e.paid_at ?? '').slice(0, 7) === monthKey)
+      .reduce((sum, e) => sum + convertAmount(e.amount ?? 0, e.currency || currency, currency, rates), 0)
+    return [t('voice.answerMonthTotal', { amount: money(total) })]
+  }
+
+  const answerOpenTasks = (): string[] => {
+    const count = (tasksQuery.data ?? []).filter((task) => task.assigned_to === user?.id).length
+    return [t('voice.answerOpenTasks', { count })]
+  }
+
   const handleText = (text: string) => {
     setTranscript(text)
     setErrorMsg(null)
     const actions = parseVoiceCommand(text, locale, today)
     const writes = actions.filter(
-      (a) => a.kind === 'addShopping' || a.kind === 'addPantry' || a.kind === 'addTask' || a.kind === 'addExpense',
+      (a) =>
+        a.kind === 'addShopping' ||
+        a.kind === 'addPantry' ||
+        a.kind === 'addTask' ||
+        a.kind === 'addExpense' ||
+        a.kind === 'addEvent',
     )
     const reads = actions.filter(
-      (a) => a.kind === 'queryTasksToday' || a.kind === 'queryShoppingList' || a.kind === 'queryExpiring',
+      (a) =>
+        a.kind === 'queryTasksToday' ||
+        a.kind === 'queryAgendaToday' ||
+        a.kind === 'queryShoppingList' ||
+        a.kind === 'queryExpiring' ||
+        a.kind === 'queryMonthTotal' ||
+        a.kind === 'queryOpenTasks',
     )
     const navigates = actions.filter((a) => a.kind === 'navigate')
     const lines: string[] = []
     for (const action of reads) {
       if (action.kind === 'queryTasksToday') lines.push(...answerTasksToday())
+      if (action.kind === 'queryAgendaToday') lines.push(...answerAgendaToday())
       if (action.kind === 'queryShoppingList') lines.push(...answerShoppingList())
       if (action.kind === 'queryExpiring') lines.push(...answerExpiring())
+      if (action.kind === 'queryMonthTotal') lines.push(...answerMonthTotal())
+      if (action.kind === 'queryOpenTasks') lines.push(...answerOpenTasks())
     }
     setAnswerLines(lines)
     if (actions.some((a) => a.kind === 'unknown')) {
@@ -236,6 +297,11 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
         return t('voice.previewTask', { title: action.title, date: formatDateIT(action.date) })
       case 'addExpense':
         return t('voice.previewExpense', { title: action.title, amount: money(action.amount) })
+      case 'addEvent':
+        return t('voice.previewEvent', {
+          title: action.title,
+          when: `${formatDateIT(action.date)}${action.time ? ` ${action.time}` : ''}`,
+        })
       default:
         return ''
     }
@@ -285,6 +351,15 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
           })
           invalidate(queryClient, 'tasks')
           done++
+        } else if (action.kind === 'addEvent') {
+          await createRecord('calendar_notes', {
+            title: action.title,
+            date: dateFieldValue(action.date),
+            ...(action.time ? { note: action.time } : {}),
+            added_by: user?.id,
+          })
+          invalidate(queryClient, 'calendar_notes')
+          done++
         } else if (action.kind === 'addExpense') {
           const isBill = /bollett|fattur|bill|invoice|factura/i.test(action.title)
           await createRecord('expenses', {
@@ -313,7 +388,13 @@ function AssistantSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const examples = [t('voice.exampleAdd'), t('voice.exampleTasks'), t('voice.exampleExpiring')]
+  const examples = [
+    t('voice.exampleAdd'),
+    t('voice.exampleTasks'),
+    t('voice.exampleExpiring'),
+    t('voice.exampleEvent'),
+    t('voice.exampleBill'),
+  ]
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('voice.title')}>

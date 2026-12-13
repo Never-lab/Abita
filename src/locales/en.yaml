@@ -505,6 +505,12 @@ voice:
   exampleAdd: "add to the shopping list milk and eggs"
   exampleTasks: "what tasks do I have today?"
   exampleExpiring: "what's expiring this week?"
+  previewEvent: "Event \"{title}\" — {when}"
+  answerAgendaToday: "Your schedule for today:"
+  answerMonthTotal: "You've spent {amount} this month."
+  answerOpenTasks: "You have {count} open tasks assigned to you."
+  exampleEvent: "add an event tomorrow at 10 call the plumber"
+  exampleBill: "new electricity bill 62 euros due Friday"
 
 contacts:
   subtitle: "Useful numbers and important documents, always at hand"

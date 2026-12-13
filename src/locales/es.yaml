@@ -505,6 +505,12 @@ voice:
   exampleAdd: "añade a la lista de la compra leche y huevos"
   exampleTasks: "¿qué tareas tengo hoy?"
   exampleExpiring: "¿qué caduca esta semana?"
+  previewEvent: "Evento \"{title}\" — {when}"
+  answerAgendaToday: "Tu agenda de hoy:"
+  answerMonthTotal: "Has gastado {amount} este mes."
+  answerOpenTasks: "Tienes {count} tareas abiertas asignadas a ti."
+  exampleEvent: "añade un evento mañana a las 10 llama al fontanero"
+  exampleBill: "nueva factura de luz 62 euros para pagar antes del viernes"
 
 contacts:
   subtitle: "Números útiles y documentos importantes, siempre a mano"

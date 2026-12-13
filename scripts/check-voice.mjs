@@ -120,4 +120,97 @@ check(
   JSON.stringify(mixed),
 )
 
+const eventDomani = parse("aggiungi un evento domani alle 10 chiamare l'idraulico")
+check(
+  'evento domani alle 10',
+  eventDomani[0]?.kind === 'addEvent' &&
+    eventDomani[0].date === '2026-12-14' &&
+    eventDomani[0].time === '10:00' &&
+    /idraulico/i.test(eventDomani[0].title),
+  JSON.stringify(eventDomani),
+)
+
+const promemoria = parse('segna un promemoria il 20 dicembre comprare il regalo')
+check(
+  'promemoria con data testuale esplicita',
+  promemoria[0]?.kind === 'addEvent' && promemoria[0].date === '2026-12-20',
+  JSON.stringify(promemoria),
+)
+
+const bill = parse('nuova bolletta luce 62 euro da pagare entro venerdì')
+check(
+  'nuova bolletta con scadenza a giorno della settimana (venerdì 18/12)',
+  bill[0]?.kind === 'addExpense' &&
+    bill[0].amount === 62 &&
+    bill[0].dueDate === '2026-12-18' &&
+    /luce/i.test(bill[0].title),
+  JSON.stringify(bill),
+)
+
+const spentWords = parse('ho speso cinquanta euro per la benzina')
+check(
+  'spesa a parole: "ho speso cinquanta euro per la benzina"',
+  spentWords[0]?.kind === 'addExpense' &&
+    spentWords[0].amount === 50 &&
+    /benzina/i.test(spentWords[0].title),
+  JSON.stringify(spentWords),
+)
+
+const compound = parse('ho speso sessantadue euro di benzina')
+check(
+  'importo composto: "sessantadue euro" = 62',
+  compound[0]?.kind === 'addExpense' && compound[0].amount === 62,
+  JSON.stringify(compound),
+)
+
+const synonyms = parse('compra il pane e prendi il latte')
+check(
+  'sinonimi compra/prendi: due voci in lista',
+  synonyms.length === 2 &&
+    synonyms.every((a) => a.kind === 'addShopping') &&
+    synonyms[0].items[0]?.name === 'Pane' &&
+    synonyms[1].items[0]?.name === 'Latte',
+  JSON.stringify(synonyms),
+)
+
+const manca = parse('mi manca il latte')
+check(
+  '"mi manca il latte" -> aggiunta in lista',
+  manca[0]?.kind === 'addShopping' && manca[0].items[0]?.name === 'Latte',
+  JSON.stringify(manca),
+)
+
+const ricorda = parse('ricordami di chiamare il dentista')
+check(
+  '"ricordami di…" -> task di oggi',
+  ricorda[0]?.kind === 'addTask' && ricorda[0].date === TODAY && /dentista/i.test(ricorda[0].title),
+  JSON.stringify(ricorda),
+)
+
+check(
+  'interrogazione agenda di oggi',
+  parse('cosa ho in programma oggi?')[0]?.kind === 'queryAgendaToday',
+)
+check(
+  'interrogazione totale del mese (nessuna azione spuria da "speso")',
+  parse('quanto ho speso questo mese?').length === 1 &&
+    parse('quanto ho speso questo mese?')[0]?.kind === 'queryMonthTotal',
+  JSON.stringify(parse('quanto ho speso questo mese?')),
+)
+check(
+  'interrogazione task aperti',
+  parse('quanti task aperti ho?')[0]?.kind === 'queryOpenTasks',
+)
+check(
+  'navigazione "vai alla lista" -> /spesa',
+  parse('vai alla lista')[0]?.kind === 'navigate' && parse('vai alla lista')[0].route === '/spesa',
+)
+
+const eventNumeric = parse('aggiungi un evento il 24/12/2026 pranzo in famiglia')
+check(
+  'evento con data numerica esplicita',
+  eventNumeric[0]?.kind === 'addEvent' && eventNumeric[0].date === '2026-12-24',
+  JSON.stringify(eventNumeric),
+)
+
 process.exit(failed ? 1 : 0)
