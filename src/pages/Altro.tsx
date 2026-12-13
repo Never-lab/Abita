@@ -459,7 +459,7 @@ export default function Altro() {
                 ref={importInputRef}
                 type="file"
                 accept="application/json,.json"
-                className="hidden"
+                className="field"
                 aria-label={t('more.backupImport')}
                 onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
               />
